@@ -10,6 +10,7 @@ import { sentryDataCollection } from "~/misc/sentry";
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN as string,
   tracesSampleRate: 0.1,
+  traceLifecycle: "static",
   environment: (import.meta.env.VITE_VERCEL_ENV ??
     import.meta.env.MODE) as string,
   release: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA as string,
