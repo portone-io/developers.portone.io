@@ -13,6 +13,7 @@ declare module "*/_authors.yaml" {
         | { medium: string }
         | { hashnode: string }
         | { tistory: string }
+        | { website: string }
       )[];
     }
   >;
