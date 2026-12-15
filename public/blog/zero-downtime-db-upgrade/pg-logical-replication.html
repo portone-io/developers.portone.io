@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aurora Clone 으로 logical replication 을 받는 새 DB 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 원래 블로그 본문 스타일 중 figure 에 영향을 주는 부분만 옮겨온 것 */
+html, body { margin: 0; padding: 0; background: transparent; color-scheme: light; }
+body {
+  display: flow-root;
+  font: 300 16px/1.7 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", Helvetica, Arial, sans-serif;
+  color: #111;
+  -webkit-text-size-adjust: 100%;
+  font-kerning: normal;
+  letter-spacing: 1px;
+  word-wrap: break-word;
+  word-break: keep-all;
+}
+figure { margin: 0; padding: 0; }
+figcaption { font-size: 14px; text-align: center; color: #828282; }
+</style>
+</head>
+<body>
+<style>
+.vz {
+  --vz-blue: #2563eb;
+  --vz-green: #2B8728;
+  --vz-red: #BA313B;
+  --vz-amber: #BA6C31;
+  --vz-grey: #9aa0a6;
+  --vz-line: #d7dade;
+  border: 1px solid var(--vz-line);
+  border-radius: 10px;
+  padding: 14px 16px 12px;
+  background: #fff;
+  letter-spacing: 0;
+  text-align: left;
+}
+.vz-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; font-size: 12px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.vz-stepno { color: var(--vz-grey); font-weight: 500; }
+.vz-status {
+  font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid currentColor; white-space: nowrap; color: var(--vz-green);
+}
+.vz.tone-warn .vz-status { color: var(--vz-amber); background: #fdf2e9; }
+.vz.tone-bad .vz-status { color: var(--vz-red); background: #fdeeef; }
+.vz.tone-ok .vz-status { color: var(--vz-green); background: #eef6ed; }
+
+.vz-seg { display: flex; border: 1px solid var(--vz-line); border-radius: 8px; overflow: hidden; }
+.vz-seg button {
+  font: inherit; font-size: 12.5px; line-height: 1; font-weight: 500;
+  border: 0; background: #fff; color: #6b7076; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+}
+.vz-seg button + button { border-left: 1px solid var(--vz-line); }
+.vz-seg button:hover { background: #f7f8f9; }
+.vz-seg button[aria-pressed="true"] { background: #111; color: #fff; }
+
+.vz svg { display: block; width: 100%; height: auto; }
+.vz text { font-family: inherit; fill: #111; transition: fill .3s; }
+.vz .t-title { font-size: 15px; font-weight: 600; }
+.vz .t-sub { font-size: 12px; fill: #6b7076; }
+.vz .t-hdr { font-size: 11.5px; font-weight: 600; fill: #9aa0a6; letter-spacing: .3px; }
+.vz .t-tag { font-size: 12px; font-weight: 600; }
+.vz .t-note { font-size: 11.5px; fill: #8b9097; }
+.vz .t-mono { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #444; }
+
+/* 가로폭이 좁은 viewBox 를 쓰는 viz 용 큰 글씨 */
+.vz-lg .t-title { font-size: 17px; }
+.vz-lg .t-sub, .vz-lg .t-tag { font-size: 13.5px; }
+.vz-lg .t-mono { font-size: 13px; }
+.vz-lg .t-note, .vz-lg .t-hdr { font-size: 12.5px; }
+.vz-lg .pill text { font-size: 12.5px; }
+
+.vz .box { fill: #fff; stroke: var(--vz-line); stroke-width: 1.5px; transition: stroke .3s, fill .3s, opacity .3s; }
+.vz .box-proxy { fill: #fbfbfc; stroke: #8b9097; }
+.vz .box-blue { fill: #eff4fe; stroke: var(--vz-blue); }
+.vz .box-green { fill: #eef6ed; stroke: var(--vz-green); }
+.vz .box-amber { fill: #fdf7f1; stroke: var(--vz-amber); }
+.vz .box-off { fill: #f4f5f6; stroke: var(--vz-line); }
+.vz .box-dash { stroke-dasharray: 4 4; fill: #fafbfb; }
+.vz .box-wait { stroke-dasharray: 4 4; stroke: var(--vz-amber); fill: #fdf7f1; }
+.vz .box-on { stroke: var(--vz-blue); fill: #eff4fe; }
+.vz .box-own { stroke: var(--vz-green); fill: #eef6ed; }
+
+.vz .link { fill: none; stroke: var(--vz-line); stroke-width: 2px; transition: opacity .3s, stroke .3s; }
+.vz .link.run { stroke: var(--vz-blue); stroke-dasharray: 7 6; animation: vz-flow .9s linear infinite; }
+.vz .link.recv { stroke: var(--vz-green); stroke-dasharray: 7 6; animation: vz-flow .9s linear infinite; }
+.vz .link.hold { stroke: var(--vz-amber); stroke-dasharray: 2 8; animation: vz-flow 2.4s linear infinite; }
+.vz .link.warn { stroke: var(--vz-amber); stroke-dasharray: 7 6; animation: vz-flow .9s linear infinite; }
+.vz .link.fast { stroke-width: 3px; animation-duration: .5s; }
+.vz .link.off { stroke: #c9ced3; stroke-dasharray: 3 6; }
+.vz .link.hide { opacity: 0; }
+@keyframes vz-flow { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+
+.vz .fade { transition: opacity .35s; }
+.vz .hide { opacity: 0; }
+.vz .dim { opacity: .3; }
+
+.vz .pill rect { fill: #fff; stroke: var(--vz-grey); stroke-width: 1px; transition: fill .3s, stroke .3s; }
+.vz .pill text { fill: #6b7076; }
+.vz .pill.on rect { fill: #eff4fe; stroke: var(--vz-blue); }
+.vz .pill.on text { fill: #2563eb; }
+.vz .pill.warn rect { fill: #fdf2e9; stroke: var(--vz-amber); }
+.vz .pill.warn text { fill: #8a4f22; }
+.vz .pill.go rect { fill: #eef6ed; stroke: var(--vz-green); }
+.vz .pill.go text { fill: #2B6E27; }
+.vz .pill.bad rect { fill: #fdeeef; stroke: var(--vz-red); }
+.vz .pill.bad text { fill: #9b2830; }
+.vz .pill.off rect { fill: #f4f5f6; stroke: var(--vz-line); }
+.vz .pill.off text { fill: #9aa0a6; }
+
+.vz-meter { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-top: 10px; }
+.vz-meter-label { color: #6b7076; white-space: nowrap; }
+.vz-bar { position: relative; flex: 1; height: 8px; border-radius: 4px; background: #eef0f2; overflow: hidden; }
+.vz-bar-fill { height: 100%; width: 0; border-radius: 4px; background: var(--vz-green); transition: width .5s ease, background-color .35s; }
+.vz.tone-warn .vz-bar-fill { background: var(--vz-amber); }
+.vz.tone-bad .vz-bar-fill { background: var(--vz-red); }
+.vz-meter-val { font-variant-numeric: tabular-nums; color: #444; font-weight: 600; min-width: 4.2em; text-align: right; }
+
+.vz-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 13px; }
+.vz-checks-label { color: #6b7076; margin-right: 2px; }
+.vz-check {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; line-height: 1.4;
+  border: 1px solid var(--vz-line); border-radius: 999px; color: #6b7076; background: #fff;
+  transition: color .3s, background-color .3s, border-color .3s;
+}
+.vz-check::before { content: '·'; font-weight: 700; }
+.vz-check.no { color: var(--vz-red); border-color: #f1c4c8; background: #fdeeef; }
+.vz-check.no::before { content: '✗'; }
+.vz-check.ok { color: #2B6E27; border-color: #bcd9ba; background: #eef6ed; font-weight: 600; }
+.vz-check.ok::before { content: '✓'; }
+
+.vz-desc { font-size: 14px; line-height: 1.6; text-align: left; margin: 10px 0 12px; min-height: 4.8em; }
+.vz-desc b { font-weight: 600; }
+.vz-desc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; background: #f3f4f5; padding: 1px 4px; border: 0; border-radius: 3px;
+}
+.vz-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vz-ctrl button {
+  font: inherit; font-size: 13px; line-height: 1;
+  border: 1px solid var(--vz-line); background: #fff; color: #444;
+  border-radius: 6px; padding: 7px 10px; cursor: pointer;
+}
+.vz-ctrl button:hover { border-color: #b4b8bd; background: #f7f8f9; }
+.vz-ctrl button[disabled] { opacity: .4; cursor: default; }
+.vz-dots { display: flex; gap: 4px; margin: 0 4px; flex-wrap: wrap; }
+.vz-dots button { padding: 6px 8px; color: #888; }
+.vz-dots button[aria-current="true"] { background: #111; border-color: #111; color: #fff; }
+.vz-play { margin-left: auto; }
+
+@media screen and (max-width: 600px) {
+  .vz { padding: 12px 10px 10px; }
+  .vz-desc { font-size: 13px; min-height: 6.4em; }
+  .vz-dots button { padding: 6px 6px; }
+  .vz-seg button { padding: 8px 9px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vz .link { animation: none !important; }
+}
+</style>
+
+<script>
+// 여러 viz 가 같은 page 에서 include 해도 한번만 정의한다.
+// cfg.modes: { key: { label, steps } } 또는 cfg.steps. cfg.status 는 step 에 status 가 없을 때 쓰는 값 ('' 이면 숨김).
+// step.set 은 앞 step 들의 set 위에 누적해서 적용된다.
+// set 값: 문자열이면 class 추가, 객체면 { c: class, t: text, h: html, f: fill, o: opacity, tr: transform }.
+// markup 에서 text 색을 정할 때도 fill attribute 가 아니라 style="fill:..." 를 쓴다.
+window.vzStepper = window.vzStepper || function (cfg) {
+  var root = document.getElementById(cfg.id);
+  if (!root) return;
+
+  var modes = cfg.modes || { only: { steps: cfg.steps } };
+  var modeKeys = Object.keys(modes);
+  var mode = modeKeys[0];
+  var cur = 0;
+  var timer = null;
+
+  function q(k) { return root.querySelector('[data-vz="' + k + '"]'); }
+  var ui = { stepno: q('stepno'), status: q('status'), desc: q('desc'), bar: q('bar'), barval: q('barval'),
+             prev: q('prev'), next: q('next'), play: q('play'), dots: q('dots'), seg: q('seg') };
+
+  var nodes = {};
+  root.querySelectorAll('[data-k]').forEach(function (n) {
+    nodes[n.getAttribute('data-k')] = n;
+    n.__base = n.getAttribute('class') || '';
+    n.__style = n.getAttribute('style');
+    n.__tr = n.getAttribute('transform');
+    // child element 가 있는 node (g 등) 는 text 를 건드리지 않는다
+    n.__text = n.children.length ? null : n.textContent;
+  });
+
+  function apply(key, v) {
+    var n = nodes[key];
+    if (!n) return;
+    if (typeof v === 'string') v = { c: v };
+    if (v.c !== undefined) n.setAttribute('class', (n.__base + ' ' + v.c).trim());
+    if (v.t !== undefined) n.textContent = v.t;
+    if (v.h !== undefined) n.innerHTML = v.h;
+    // CSS 의 fill 이 attribute 보다 우선이라 inline style 로 넣는다
+    if (v.f !== undefined) { if (n instanceof SVGElement) n.style.fill = v.f; else n.style.color = v.f; }
+    if (v.o !== undefined) n.style.opacity = String(v.o);
+    if (v.tr !== undefined) n.setAttribute('transform', v.tr);
+  }
+
+  if (ui.seg && modeKeys.length > 1) {
+    modeKeys.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = modes[k].label;
+      b.addEventListener('click', function () { stop(); mode = k; buildDots(); render(Math.min(cur, modes[k].steps.length - 1)); });
+      ui.seg.appendChild(b);
+      modes[k].btn = b;
+    });
+  }
+
+  var dots = [];
+  function buildDots() {
+    ui.dots.innerHTML = '';
+    dots = modes[mode].steps.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', (i + 1) + '단계: ' + s.title);
+      b.addEventListener('click', function () { stop(); render(i); });
+      ui.dots.appendChild(b);
+      return b;
+    });
+  }
+
+  function render(i) {
+    var steps = modes[mode].steps;
+    cur = Math.max(0, Math.min(i, steps.length - 1));
+
+    Object.keys(nodes).forEach(function (k) {
+      var n = nodes[k];
+      n.setAttribute('class', n.__base);
+      if (n.__text !== null) n.textContent = n.__text;
+      if (n.__tr !== null) n.setAttribute('transform', n.__tr); else n.removeAttribute('transform');
+      if (n.__style !== null) n.setAttribute('style', n.__style); else n.removeAttribute('style');
+    });
+    var all = [cfg.base || {}].concat(steps.slice(0, cur + 1).map(function (s) { return s.set || {}; }));
+    all.forEach(function (set) { Object.keys(set).forEach(function (k) { apply(k, set[k]); }); });
+
+    var s = steps[cur];
+    root.classList.remove('tone-warn', 'tone-bad', 'tone-ok');
+    if (s.tone) root.classList.add('tone-' + s.tone);
+    var status = s.status !== undefined ? s.status : (cfg.status !== undefined ? cfg.status : '서비스 정상');
+    ui.status.textContent = status;
+    ui.status.style.visibility = status ? '' : 'hidden';
+    ui.stepno.textContent = 'STEP ' + (cur + 1) + ' / ' + steps.length;
+    ui.desc.innerHTML = '<b>' + s.title + '</b> — ' + s.desc;
+    if (ui.bar && s.meter) {
+      ui.bar.style.width = s.meter[0] + '%';
+      ui.barval.textContent = s.meter[1];
+    }
+
+    modeKeys.forEach(function (k) { if (modes[k].btn) modes[k].btn.setAttribute('aria-pressed', k === mode ? 'true' : 'false'); });
+    dots.forEach(function (b, n) { b.setAttribute('aria-current', n === cur ? 'true' : 'false'); });
+    ui.prev.disabled = cur === 0;
+    ui.next.disabled = cur === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    ui.play.textContent = '▶ 자동 재생';
+  }
+
+  ui.prev.addEventListener('click', function () { stop(); render(cur - 1); });
+  ui.next.addEventListener('click', function () { stop(); render(cur + 1); });
+  ui.play.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    var last = modes[mode].steps.length - 1;
+    if (cur === last) render(0);
+    ui.play.textContent = '❚❚ 정지';
+    timer = setInterval(function () {
+      if (cur === modes[mode].steps.length - 1) { stop(); return; }
+      render(cur + 1);
+    }, cfg.interval || 2600);
+  });
+
+  buildDots();
+  render(0);
+};
+</script>
+<figure>
+<div class="vz" id="pgr1">
+  <div class="vz-head">
+    <span class="vz-stepno" data-vz="stepno"></span>
+    <span class="vz-status" data-vz="status"></span>
+  </div>
+
+  <svg viewBox="0 0 860 310" role="img" aria-label="Aurora Clone 으로 logical replication 을 받는 새 DB 만들기">
+    <defs>
+      <marker id="pgr1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#2B8728"></path>
+      </marker>
+      <marker id="pgr1-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#8b9097"></path>
+      </marker>
+    </defs>
+
+    <!-- 이전 DB -->
+    <rect class="box box-blue" x="20" y="24" width="280" height="168" rx="10"></rect>
+    <text class="t-title" x="160" y="52" text-anchor="middle" style="fill:#2563eb">이전 DB</text>
+    <text class="t-sub" x="160" y="72" text-anchor="middle">Aurora PostgreSQL · 이전 버전</text>
+    <g class="pill on fade" data-k="opub">
+      <rect x="40" y="90" width="240" height="26" rx="13"></rect>
+      <text class="t-tag" x="160" y="107" text-anchor="middle">publication</text>
+    </g>
+    <g class="pill on fade" data-k="oslot">
+      <rect x="40" y="124" width="240" height="26" rx="13"></rect>
+      <text class="t-tag" x="160" y="141" text-anchor="middle">replication slot (WAL 보존)</text>
+    </g>
+    <text class="t-note" x="160" y="176" text-anchor="middle" data-k="onote"></text>
+
+    <!-- 가운데 화살표 -->
+    <g class="fade" data-k="gclone">
+      <path d="M304 66 L 552 66" fill="none" stroke="#8b9097" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#pgr1-k)"></path>
+      <text class="t-tag" x="428" y="56" text-anchor="middle" style="fill:#6b7076">Aurora Clone</text>
+    </g>
+    <path class="link" data-k="sub" d="M304 150 L 552 150" marker-end="url(#pgr1-g)"></path>
+    <text class="t-tag fade" x="428" y="140" text-anchor="middle" data-k="subt">logical replication</text>
+
+    <!-- 새 DB -->
+    <g class="fade" data-k="gnew">
+      <rect class="box box-green" x="556" y="24" width="284" height="168" rx="10"></rect>
+      <text class="t-title" x="698" y="52" text-anchor="middle" style="fill:#2B8728">새 DB</text>
+      <text class="t-sub" x="698" y="72" text-anchor="middle" data-k="nver">Aurora PostgreSQL · 이전 버전</text>
+      <g class="pill off fade" data-k="npub">
+        <rect x="578" y="90" width="240" height="26" rx="13"></rect>
+        <text class="t-tag" x="698" y="107" text-anchor="middle">publication (복사됨)</text>
+      </g>
+      <g class="pill off fade" data-k="nslot">
+        <rect x="578" y="124" width="240" height="26" rx="13"></rect>
+        <text class="t-tag" x="698" y="141" text-anchor="middle">replication slot (복사됨)</text>
+      </g>
+      <g class="pill fade" data-k="nsub">
+        <rect x="578" y="90" width="240" height="26" rx="13"></rect>
+        <text class="t-tag" x="698" y="107" text-anchor="middle" data-k="nsubt">subscription (disabled)</text>
+      </g>
+      <g class="pill on fade" data-k="norg">
+        <rect x="578" y="124" width="240" height="26" rx="13"></rect>
+        <text class="t-tag" x="698" y="141" text-anchor="middle">replication origin → B</text>
+      </g>
+      <text class="t-note" x="698" y="176" text-anchor="middle" data-k="nnote"></text>
+    </g>
+
+    <!-- WAL timeline -->
+    <text class="t-hdr" x="40" y="226">이전 DB 의 WAL</text>
+    <line x1="40" y1="262" x2="820" y2="262" stroke="#d7dade" stroke-width="2"></line>
+    <rect class="fade" data-k="segab" x="180" y="256" width="220" height="12" rx="3" style="fill:#d7dade"></rect>
+    <text class="t-note fade" x="290" y="248" text-anchor="middle" data-k="segabt">Clone 에 이미 포함 → 건너뜀</text>
+    <rect class="fade" data-k="segbh" x="400" y="256" width="360" height="12" rx="3" style="fill:rgba(43,135,40,.35)"></rect>
+    <text class="t-note fade" x="580" y="248" text-anchor="middle" data-k="segbht" style="fill:#2B8728">subscription 으로 받는 변경</text>
+    <g class="fade" data-k="ma">
+      <circle cx="180" cy="262" r="6" style="fill:#2563eb"></circle>
+      <text class="t-tag" x="180" y="290" text-anchor="middle" style="fill:#2563eb">A · slot 생성</text>
+    </g>
+    <g class="fade" data-k="mb">
+      <circle cx="400" cy="262" r="6" style="fill:#2B8728"></circle>
+      <text class="t-tag" x="400" y="290" text-anchor="middle" style="fill:#2B8728" data-k="mbt">B · Clone 시점</text>
+    </g>
+    <g data-k="head" transform="translate(240,0)">
+      <path d="M0 250 L 0 274" stroke="#111" stroke-width="2"></path>
+      <text class="t-sub" x="0" y="306" text-anchor="middle">현재</text>
+    </g>
+  </svg>
+
+  <p class="vz-desc" data-vz="desc"></p>
+
+  <div class="vz-ctrl">
+    <button type="button" data-vz="prev" aria-label="이전 단계">◀</button>
+    <div class="vz-dots" data-vz="dots"></div>
+    <button type="button" data-vz="next" aria-label="다음 단계">▶</button>
+    <button type="button" class="vz-play" data-vz="play">▶ 자동 재생</button>
+  </div>
+</div>
+<figcaption>Aurora Clone 으로 logical replication 을 받는 새 DB 만들기</figcaption>
+</figure>
+
+<script>
+vzStepper({
+  id: 'pgr1',
+  status: '서비스 영향 없음',
+  base: { opub: 'hide', oslot: 'hide', gclone: 'hide', sub: 'hide', subt: 'hide', gnew: 'hide',
+          npub: 'hide', nslot: 'hide', nsub: 'hide', norg: 'hide',
+          segab: 'hide', segabt: 'hide', segbh: 'hide', segbht: 'hide', ma: 'hide', mb: 'hide' },
+  steps: [
+    { title: '1. publication, slot 생성',
+      set: { opub: '', oslot: '', ma: '', onote: { t: '이 시점(A) 부터 WAL 이 지워지지 않음' } },
+      desc: '이전 DB 에 publication 과 replication slot 을 만듭니다. slot 을 <b>미리</b> 만들어야, 이 시점(A) 이후의 WAL 이 지워지지 않고 남아 있습니다.' },
+
+    { title: '2. Clone DB 생성',
+      set: { gclone: '', gnew: '', npub: '', nslot: '', mb: '', head: { tr: 'translate(424,0)' }, onote: { t: '' },
+             nnote: { t: 'B 시점까지의 데이터가 들어 있음' } },
+      desc: 'AWS 의 Create Clone 으로 새 DB 를 만듭니다. 새 DB 는 Clone 시점(B) 까지의 데이터를 가지고 있고, 이전 DB 의 publication 과 slot 도 <b>같이 복사</b>되어 있습니다.' },
+
+    { title: '3. 초기 LSN 확인',
+      set: { head: { tr: 'translate(450,0)' }, mbt: { t: 'B · 초기 LSN' },
+             nnote: { t: 'aurora_volume_logical_start_lsn() = B' } },
+      desc: '새 DB 에서 <code>aurora_volume_logical_start_lsn()</code> 으로 <b>초기 LSN (B)</b> 을 확인합니다. 새 DB 가 이전 DB 의 WAL 을 어디까지 가지고 있는지 알려주는 값입니다.' },
+
+    { title: '4. 복사된 publication, slot 삭제',
+      set: { gclone: 'hide', npub: 'hide', nslot: 'hide', head: { tr: 'translate(480,0)' }, nnote: { t: '' } },
+      desc: '새 DB 에 같이 복사된 publication 과 replication slot 은 쓰지 않기 때문에 지웁니다.' },
+
+    { title: '5. 새 DB 버전 업그레이드',
+      set: { nver: { t: 'Aurora PostgreSQL · 새 버전', f: '#2B8728' }, head: { tr: 'translate(560,0)' },
+             onote: { t: 'slot 덕분에 그 동안의 WAL 도 남아 있음' } },
+      desc: 'AWS 콘솔에서 새 DB 의 버전을 업그레이드합니다. 그 동안에도 이전 DB 에는 변경이 쌓이지만, slot 이 있어서 WAL 은 지워지지 않습니다.' },
+
+    { title: '6. Subscription 생성 (disabled)',
+      set: { nsub: '', sub: 'off', subt: '', head: { tr: 'translate(600,0)' }, onote: { t: '' } },
+      desc: '새 DB 에 이전 DB 의 publication 을 받는 Subscription 을 만듭니다. <code>enabled = false</code> 로 만들어서, 시작 위치를 정하기 전에는 replication 이 시작되지 않게 합니다.' },
+
+    { title: '7. 시작 LSN 을 B 로 설정',
+      set: { norg: '', segab: '', segabt: '', head: { tr: 'translate(640,0)' },
+             nnote: { t: 'pg_replication_origin_advance(…, B)' } },
+      desc: '<code>pg_replication_origin_advance</code> 로 replication 을 <b>B 부터</b> 받도록 설정합니다. A ~ B 사이의 변경은 Clone 에 이미 들어 있기 때문에 건너뛰어야 같은 변경이 두번 들어가지 않습니다.' },
+
+    { title: '8. 논리 복제 활성화',
+      set: { nsub: 'go', nsubt: { t: 'subscription (enabled)' }, sub: 'recv', segbh: '', segbht: '',
+             head: { tr: 'translate(760,0)' }, nnote: { t: '이전 DB 의 변경사항을 따라가는 중' } },
+      tone: 'ok', status: 'replication 진행중',
+      desc: 'Subscription 을 enable 합니다. 이제 새 DB 는 B 이후의 변경사항을 logical replication 으로 받으면서, 이전 DB 를 계속 따라갑니다.' }
+  ]
+});
+</script>
+<script>
+// 부모 페이지(HtmlEmbed)에 내용 높이를 알려서 iframe 높이를 맞춘다.
+(function () {
+  if (window.parent === window) return;
+  var last = -1;
+  function post() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h === last) return;
+    last = h;
+    window.parent.postMessage({ type: "html-embed:height", height: h }, window.location.origin);
+  }
+  window.addEventListener("load", post);
+  window.addEventListener("message", function (e) {
+    if (e.source === window.parent && e.data && e.data.type === "html-embed:ping") { last = -1; post(); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(post).observe(document.body);
+  post();
+})();
+</script>
+</body>
+</html>
