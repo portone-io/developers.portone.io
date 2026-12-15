@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { subscribe } from "@parcel/watcher";
+import { remarkSdkFields } from "@portone-io/browser-sdk-mdx-codegen";
 import remarkParamTree from "@portone-io/remark-param-tree";
 import fastGlob from "fast-glob";
 import Slugger from "github-slugger";
@@ -107,6 +108,7 @@ async function parseMdx(
     .use(remarkStringify)
     .use(remarkMdx)
     .use(remarkGfm)
+    .use(remarkSdkFields)
     .use(remarkFrontmatter)
     .use(remarkParamTree)
     .use(remarkHeadings)

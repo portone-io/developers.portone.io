@@ -7,6 +7,7 @@ import { readSchema, resolveResources } from "./resolver.ts";
 import { type Parameter, type Schema } from "./schema.ts";
 import type { SdkVersion } from "./version.ts";
 
+export { remarkSdkFields } from "./remark-sdk-fields.ts";
 export { schemaFiles, sdkVersion } from "./version.ts";
 
 export function generate(root: string, schemas: Record<SdkVersion, Schema>) {
