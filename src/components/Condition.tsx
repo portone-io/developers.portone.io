@@ -2,12 +2,12 @@ import { createMemo, on, type ParentProps, Show, useContext } from "solid-js";
 import { match, P } from "ts-pattern";
 
 import { usePaymentGateway } from "~/state/payment-gateway";
-import type { Flags } from "~/types/__generated__/flags";
+import type { PaymentGateway } from "~/type";
 
 import { ParameterContext } from "./parameter/Parameter";
 
 export type ConditionProps = ParentProps<{
-  flag?: (flag: Flags) => boolean;
+  flag?: (flag: PaymentGateway) => boolean;
 }>;
 
 export const Condition = (props: ConditionProps) => {

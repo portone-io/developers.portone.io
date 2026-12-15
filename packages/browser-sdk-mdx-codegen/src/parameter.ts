@@ -99,20 +99,18 @@ function generateTypeDef({
 }): string {
   const writer = TypescriptWriter();
 
-  const hasFlagCondition =
-    parameter.flagOptions && Object.keys(parameter.flagOptions).length > 0;
-  const visibleFlags =
-    hasFlagCondition && parameter.flagOptions
-      ? Object.entries(parameter.flagOptions)
-          .filter(([_, spec]) => spec.visible === true)
-          .map(([flag]) => flag)
-      : [];
-
-  if (hasFlagCondition && visibleFlags.length > 0) {
+  const flags = Object.entries(parameter.flagOptions ?? {});
+  const hasFlagCondition = flags.length > 0;
+  if (hasFlagCondition) {
+    const visible = flags
+      .filter(([, spec]) => spec.visible)
+      .map(([flag]) => flag);
+    // A field with no enabled PG stays available only in the unfiltered reference.
+    const predicate = visible.length
+      ? `(flag) => ${JSON.stringify(visible)}.includes(flag)`
+      : "() => false";
     imports.add('import { Condition } from "~/components/Condition";');
-    writer.writeLine(
-      `<Condition flag={(flag) => [${visibleFlags.map((flag) => `"${flag}"`).join(", ")}].includes(flag)}>`,
-    );
+    writer.writeLine(`<Condition flag={${predicate}}>`);
     writer.indent();
   }
 
@@ -145,7 +143,7 @@ function generateTypeDef({
     writer.outdent();
     writer.writeLine("/>");
 
-    if (hasFlagCondition && visibleFlags.length > 0) {
+    if (hasFlagCondition) {
       writer.outdent();
       writer.writeLine("</Condition>");
     }
@@ -225,7 +223,7 @@ function generateTypeDef({
   writer.outdent();
   writer.writeLine("</Parameter.TypeDef>");
 
-  if (hasFlagCondition && visibleFlags.length > 0) {
+  if (hasFlagCondition) {
     writer.outdent();
     writer.writeLine("</Condition>");
   }

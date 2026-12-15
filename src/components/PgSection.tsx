@@ -1,13 +1,12 @@
 import { createMemo, For, type ParentProps, Show, splitProps } from "solid-js";
 
 import { PaymentGateway } from "~/type";
-import type { Flags } from "~/types/__generated__/flags";
 
 import { Condition } from "./Condition";
-import { PgOptions } from "./PgSelect";
+import { PgIcon, PgOptions } from "./PgSelect";
 
 export type PgSectionProps = ParentProps<{
-  pgName: (pgName: Flags) => boolean;
+  pgName: (pgName: PaymentGateway) => boolean;
 }>;
 
 export const PgSection = (props: PgSectionProps) => {
@@ -27,11 +26,7 @@ export const PgSection = (props: PgSectionProps) => {
             <For each={[...targetPgSet()]}>
               {(pg) => (
                 <div class="flex items-center gap-1">
-                  <img
-                    src={PgOptions[pg].icon.img.src}
-                    alt={PgOptions[pg].label}
-                    class="h-6 w-6 rounded-full"
-                  />
+                  <PgIcon pg={pg} class="h-6 w-6" />
                   <span class="text-sm text-gray-700">
                     {PgOptions[pg].label}
                   </span>
