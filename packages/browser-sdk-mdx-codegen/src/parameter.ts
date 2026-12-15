@@ -9,6 +9,21 @@ import { getNonEmptyFlags } from "./flags.ts";
 import { getResourceRef, type Parameter } from "./schema.ts";
 import { getComponentName } from "./utils.ts";
 
+// Match the SDK generator: arrays and aliases inherit the referenced type's status.
+function isDeprecated(
+  parameter: Parameter,
+  resourceMap: Record<string, Parameter>,
+): boolean {
+  if (parameter.deprecated) return true;
+  if (parameter.type === "array")
+    return isDeprecated(parameter.items, resourceMap);
+  if (parameter.type === "resourceRef") {
+    const target = resourceMap[getResourceRef(parameter.$ref)];
+    return target !== undefined && isDeprecated(target, resourceMap);
+  }
+  return false;
+}
+
 function shouldUseDefaultExpanded(
   parameter: Parameter,
   resourceMap: Record<string, Parameter>,
@@ -111,6 +126,7 @@ function generateTypeDef({
     if (parameter.optional === true) {
       writer.writeLine("optional");
     }
+    if (parameter.deprecated) writer.writeLine("deprecated");
     if (ident !== undefined) {
       writer.writeLine(`ident="${ident}"`);
     }
@@ -144,6 +160,7 @@ function generateTypeDef({
   if (parameter.optional === true) {
     writer.writeLine("optional");
   }
+  if (isDeprecated(parameter, resourceMap)) writer.writeLine("deprecated");
   if (ident !== undefined) {
     writer.writeLine(`ident="${ident}"`);
   }
@@ -359,10 +376,14 @@ function generateTypeDetails({
     .with(
       { type: "string" },
       { type: "stringLiteral" },
+      { type: "booleanLiteral" },
+      { type: "nullLiteral" },
       { type: "integer" },
+      { type: "number" },
       { type: "boolean" },
       { type: "emptyObject" },
       { type: "json" },
+      { type: "jsonValue" },
       () => {},
     )
     .exhaustive();
@@ -382,20 +403,30 @@ function generateInlineType({
     .with(
       { type: "string" },
       { type: "integer" },
+      { type: "number" },
       { type: "boolean" },
       { type: "emptyObject" },
       { type: "json" },
+      { type: "jsonValue" },
       (param) => {
         const typeMap = {
           string: "string",
           integer: "number",
+          number: "number",
           boolean: "boolean",
           emptyObject: "{}",
           json: "json",
+          jsonValue: "JsonValue",
         };
         writer.writeLine(`{"${typeMap[param.type]}"}`);
       },
     )
+    .with({ type: "booleanLiteral" }, ({ value }) => {
+      writer.writeLine(String(value));
+    })
+    .with({ type: "nullLiteral" }, () => {
+      writer.writeLine("null");
+    })
     .with({ type: "stringLiteral" }, ({ value }) => {
       writer.writeLine(`"${value}"`);
     })
@@ -522,6 +553,7 @@ export function generateParameter({
   writer.indent();
   writer.writeLine("ident?: string;");
   writer.writeLine("optional?: boolean;");
+  writer.writeLine("deprecated?: boolean;");
   writer.writeLine("leadingDescription?: JSXElement;");
   writer.writeLine("defaultExpanded?: boolean;");
   writer.outdent();
@@ -554,6 +586,7 @@ export function generateParameter({
     if (parameter.optional === true) {
       writer.writeLine("optional");
     }
+    if (parameter.deprecated) writer.writeLine("deprecated");
     writer.outdent();
     writer.writeLine("/>");
   } else {
@@ -561,6 +594,7 @@ export function generateParameter({
     writer.indent();
     writer.writeLine("type={<Type {...props} />}");
     writer.writeLine("{...props}");
+    if (isDeprecated(parameter, resourceMap)) writer.writeLine("deprecated");
     if (shouldUseDefaultExpanded(parameter, resourceMap)) {
       writer.writeLine("defaultExpanded={false}");
     }
@@ -584,7 +618,7 @@ export function generateParameter({
   writer.writeLine("}");
   writer.writeLine("");
 
-  writer.writeLine("export function Type(props: TypeDefProps) {");
+  writer.writeLine("export function Type(_props: TypeDefProps) {");
   writer.indent();
   writer.writeLine("return (");
   writer.indent();
@@ -600,7 +634,7 @@ export function generateParameter({
       { type: "array" },
       () => {
         writer.writeLine(
-          "<Parameter.Hover content={() => <TypeDef {...props} />}>",
+          "<Parameter.Hover content={() => <TypeDef {..._props} />}>",
         );
         writer.indent();
         writer.writeLine("<Parameter.Type>");
@@ -639,7 +673,7 @@ export function generateParameter({
   writer.writeLine("}");
   writer.writeLine("");
 
-  writer.writeLine("export function Details(props: TypeDefProps) {");
+  writer.writeLine("export function Details(_props: TypeDefProps) {");
   writer.indent();
   writer.writeLine("return (<>");
   writer.indent();

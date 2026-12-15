@@ -101,7 +101,6 @@ export default function Parameter(props: ParameterProps) {
 interface TypeDefProps {
   ident?: JSXElement;
   optional?: boolean;
-  // TODO: deprecated
   deprecated?: boolean;
   type: JSXElement;
   children?: JSXElement;
@@ -178,6 +177,7 @@ Parameter.TypeDef = function TypeDef(props: TypeDefProps) {
           ident={others.ident}
           type={others.type}
           optional={others.optional}
+          deprecated={others.deprecated}
         />
         <div class="overflow-x-auto">
           {others.leadingDescription}

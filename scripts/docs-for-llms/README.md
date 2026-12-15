@@ -63,6 +63,7 @@ pnpm docs-for-llms
   - `schema/`: API 스키마 파일이 저장되는 디렉토리
     - `v1.openapi.yml`, `v1.openapi.json`: V1 API 스키마
     - `v2.graphql`, `v2.openapi.yml`, `v2.openapi.json`: V2 API 스키마
+    - `browser-sdk-v1.yml`: V1 브라우저 SDK 스키마
     - `browser-sdk.yml`: V2 브라우저 SDK 스키마
   - 각 문서별 마크다운 파일 (원본 경로 구조 유지)
 - `public/docs-for-llms.zip`: 압축된 디렉토리

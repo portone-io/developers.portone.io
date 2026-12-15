@@ -3,25 +3,25 @@ import path from "node:path";
 
 import { TypescriptWriter } from "./common.ts";
 import { generateParameter } from "./parameter.ts";
-import {
-  makeResourceMap,
-  type Parameter,
-  parseSchema,
-  type Schema,
-} from "./schema.ts";
+import { readSchema, resolveResources } from "./resolver.ts";
+import { type Parameter, type Schema } from "./schema.ts";
+import type { SdkVersion } from "./version.ts";
 
-export function generate(root: string, schema: Schema) {
+export { schemaFiles, sdkVersion } from "./version.ts";
+
+export function generate(root: string, schemas: Record<SdkVersion, Schema>) {
+  const { resources, maps } = resolveResources(schemas);
   const srcPath = path.resolve(root, "__generated__");
   if (fs.existsSync(srcPath)) {
     fs.rmSync(srcPath, { recursive: true });
   }
   fs.mkdirSync(srcPath, { recursive: true });
-  const resourceMap = makeResourceMap(schema.resources);
-  generateParameterDirectory(srcPath, resourceMap);
-  generateIndex(srcPath, resourceMap);
+  generateParameterDirectory(srcPath, resources);
+  generateIndex(path.join(srcPath, "v1"), maps.v1);
+  generateIndex(path.join(srcPath, "v2"), maps.v2);
 }
 
-function generateFlagsFile(schema: Schema, outputPath: string) {
+function generateFlagsFile(flags: Schema["flags"], outputPath: string) {
   const writer = TypescriptWriter();
 
   writer.writeLine("// @vinxi-ignore-style-collection");
@@ -30,7 +30,7 @@ function generateFlagsFile(schema: Schema, outputPath: string) {
   writer.writeLine('import { z } from "zod";');
   writer.writeLine("");
 
-  const flagKeys = Object.keys(schema.flags || {});
+  const flagKeys = Object.keys(flags);
 
   writer.writeLine("export const Flags = z.enum([");
   writer.indent();
@@ -69,6 +69,7 @@ function generateIndex(
   srcPath: string,
   resourceMap: Record<string, Parameter>,
 ) {
+  fs.mkdirSync(srcPath, { recursive: true });
   const writer = TypescriptWriter();
   writer.writeLine('import { lazy } from "solid-js";');
   writer.writeLine("");
@@ -121,22 +122,18 @@ function generateIndex(
   fs.writeFileSync(path.posix.join(srcPath, "index.ts"), writer.content);
 }
 
-const yamlText: string = fs.readFileSync(
-  path.resolve(import.meta.dirname, "../../../src/schema/browser-sdk.yml"),
-  { encoding: "utf-8" },
-);
-
-const schema = parseSchema(yamlText);
-
-generate(
-  path.resolve(import.meta.dirname, "../../../src/components/parameter"),
-  schema,
-);
-
-generateFlagsFile(
-  schema,
-  path.resolve(
-    import.meta.dirname,
-    "../../../src/types/__generated__/flags.ts",
-  ),
-);
+if (import.meta.main) {
+  const v1 = readSchema("v1");
+  const v2 = readSchema("v2");
+  generate(
+    path.resolve(import.meta.dirname, "../../../src/components/parameter"),
+    { v1, v2 },
+  );
+  generateFlagsFile(
+    { ...v2.flags, ...v1.flags },
+    path.resolve(
+      import.meta.dirname,
+      "../../../src/types/__generated__/flags.ts",
+    ),
+  );
+}
