@@ -2,6 +2,7 @@
 title: 페이팔
 description: 페이팔 결제 연동 방법을 안내합니다.
 targetVersions: ["v2"]
+targetPg: paypal
 versionVariants:
   v1: /opi/ko/integration/pg/v1/spb/readme
 ---
@@ -683,8 +684,8 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
   <Details.Summary>파라미터 사용 시 유의사항</Details.Summary>
 
   <Details.Content>
-    <Parameter flatten>
-      - orderName: string
+    <Parameter sdk="v2/request/LoadPaymentUIRequest" flatten>
+      - `orderName`
 
         **주문명**
 
@@ -752,11 +753,9 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
         <Figure src={image11} width="360" caption="예시) 결제창 내 구매 상품 상세 정보 화면" />
 
         <Parameter.Details>
-          - name: string
+          - `name`
 
-            **상품명**
-
-          - amount: number
+          - `amount`
 
             **상품 단위 가격**
 
@@ -765,12 +764,10 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
             - 1.50 만큼 달러(USD) 결제를 하는 경우, scale factor가 2이기 때문에 **1.50 \* (10의 2승) = 150**을 전달해야 합니다.
             - 이렇게 전달 된 값은 실제로 PG사에 결제를 요청할때 currency에 따라 올바른 값으로 변환되기 때문에 반드시 currency값을 필수로 입력해야 합니다.
 
-          - quantity: number
-
-            상품 수량
+          - `quantity`
         </Parameter.Details>
 
-      - currency: string
+      - `currency`
 
         **결제 통화**
 
@@ -778,7 +775,7 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
 
         <Figure src="/gitbook-assets/ko/image (9).png" caption="사용 가능한 결제 통화" />
 
-      - customer?: object
+      - `customer`
 
         **고객 정보**
 
@@ -788,19 +785,19 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
         <Figure src="/gitbook-assets/ko/image (13).png" />
 
         <Parameter.Details>
-          - fullName?: string
+          - `fullName`
 
             **구매자 전체 이름**
 
             `fullName`과 `firstName` / `lastName`이 모두 입력된 경우 `fullName`으로 기록됩니다.
 
-          - firstName?: string
+          - `firstName`
 
             **구매자 이름**
 
             `firstName`을 입력하는 경우 `lastName`도 필수로 입력해야 합니다. `fullName`이 없고, `firstName`과 `lastName`을 입력한 경우 `{firstName} {lastName}`으로 저장됩니다.
 
-          - lastName?: string
+          - `lastName`
 
             **구매자 성**
 
@@ -812,19 +809,19 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
         **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
 
         <Parameter.Details>
-          - paypal\_v2?: object
+          - `paypal_v2`
 
             **페이팔에서 제공하는 파라미터 모음**
 
             <Parameter.Details>
-              - style?: object
+              - `style`
 
                 **페이팔 버튼 커스텀마이징**
 
                 페이팔 결제 버튼을 커스텀마이징 할 경우 자세한 내용은 페이팔에서 제공하는 문서([https://developer.paypal.com/sdk/js/reference/#link-style](http://developer.paypal.com/sdk/js/reference/#link-style))를 참고하세요.
 
                 <Parameter.Details>
-                  - layout?: string
+                  - `layout`
 
                     **페이팔 버튼 렌더링 방향**
 
@@ -853,26 +850,26 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                       <Figure src="/gitbook-assets/ko/image (1) (1).png" caption="예시) horizontal style 버튼 표시 화면" />
                     </div>
 
-                  - color?: string
+                  - `color`
 
                     **페이팔 버튼 색상**
 
                     - `gold`, `blue`, `silver`, `white`, `black` 중 선택할 수 있습니다.
                     - 기본적으로는 `gold`로 표시됩니다.
 
-                  - height?: number
+                  - `height`
 
                     **페이팔 버튼 크기**
 
                     크기 변경은 25\~55 사이의 값으로만 지정할 수 있습니다.
 
-                  - shape?: string
+                  - `shape`
 
                     **페이팔 버튼 모양**
 
                     `rect`(사각 모양)과 `pill`(둥근 모양) 중에 선택할 수 있으며, 기본적으로 `rect` 모양으로 표시됩니다.
 
-                  - label?: string
+                  - `label`
 
                     **페이팔 버튼 라벨**
 
@@ -880,13 +877,13 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                     - 기본적으로 `paypal`로 표시됩니다.
                     - `installment`는 결제 국가가 `MX`혹은 `BR`인 경우에만 유효합니다.
 
-                  - period?: string
+                  - `period`
 
                     **페이팔 버튼에 할부 결제 표시**
 
                     `label` 파라미터가 `installment`인 경우 버튼에 표시됩니다.
 
-                  - tagline?: boolean
+                  - `tagline`
 
                     **페이팔 버튼에 제공되는 추가 설명**
 
@@ -935,7 +932,7 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                   <Figure src="/gitbook-assets/ko/image (25).png" caption="예시) 접속 국가: 이탈리아, enable-funding: 'paylater', disable-funding: 'mybank' 설정 시 화면" />
                 </div>
 
-              - purchase\_units?: object\[]
+              - `purchase_units`
 
                 **페이팔 주문 상세 정보**
 
@@ -943,12 +940,12 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                 - 포트원을 통해 페이팔을 연동하는 고객사는 **`purchase_units`의 길이가 항상 0 또는 1이어야** 합니다.
 
                 <Parameter.Details>
-                  - shipping?: object
+                  - `shipping`
 
                     **상품 배송지 정보**
 
                     <Parameter.Details>
-                      - address?: object
+                      - `address`
 
                         **상품 수령 주소**
 
@@ -1015,15 +1012,15 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                         </Details>
 
                         <Parameter.Details>
-                          - address\_line\_1: string
+                          - `address_line_1`
 
                             **도로명 주소, ex) `200 N Spring St`**
 
-                          - address\_line\_2?: string
+                          - `address_line_2`
 
                             **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
 
-                          - admin\_area\_1?: string
+                          - `admin_area_1`
 
                             **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
 
@@ -1036,23 +1033,23 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
 
                             **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
 
-                          - postal\_code?: string
+                          - `postal_code`
 
                             **우편 번호**
 
-                          - country\_code: string
+                          - `country_code`
 
                             **국가 코드, ex) `KR`**
                         </Parameter.Details>
                     </Parameter.Details>
                 </Parameter.Details>
 
-              - payer?: object
+              - `payer`
 
                 **구매자 상세정보**
 
                 <Parameter.Details>
-                  - tax\_info?: object
+                  - `tax_info`
 
                     **구매자 세금 정보**
 
@@ -1077,7 +1074,7 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                         ```
                     </Parameter.Details>
 
-                  - address?: object
+                  - `address`
 
                     **구매자의 결제 금액 청구지 주소 정보(billing address)**
 
@@ -1248,15 +1245,15 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                     </Details>
 
                     <Parameter.Details>
-                      - address\_line\_1?: string
+                      - `address_line_1`
 
                         **도로명 주소, ex) `200 N Spring St`**
 
-                      - address\_line\_2?: string
+                      - `address_line_2`
 
                         **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
 
-                      - admin\_area\_1?: string
+                      - `admin_area_1`
 
                         **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
 
@@ -1265,15 +1262,13 @@ STC 기능을 사용하기 위해 다음 정보를 확인해 주세요.
                         - province(Canada)
                         - 특별시/광역시/도(Korea)
 
-                      - admin\_area\_2?: string
+                      - `admin_area_2`
 
                         **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
 
-                      - postal\_code?: string
+                      - `postal_code`
 
-                        **우편 번호**
-
-                      - country\_code: string
+                      - `country_code`
 
                         **국가 코드, ex) `KR`**
                     </Parameter.Details>
