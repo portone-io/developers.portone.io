@@ -146,39 +146,13 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
       <Condition when={({ payMethod }) => payMethod === "virtualAccount"}>
         - `virtualAccount`
 
-          **가상계좌 발급 추가 정보**
-
-          `payMethod`가 `VIRTUAL_ACCOUNT`인 경우 가상계좌와 관련한 추가 정보를 입력할 수 있습니다.
-
           <Parameter.Details>
             <Condition pgName={(name) => name !== 'kcp'}>
               - `cashReceiptType`
-
-                **결제창에서 발급 가능한 현금영수증 발급 유형**
-
-                - `PERSONAL` (소득공제용)
-                - `CORPORATE` (지출증빙용)
-                - `ANONYMOUS` (미발행(국세청번호 자동발급))
-
-                <Condition pgName={(name) => name === 'smartro'}>
-                  <Hint style="warning">
-                    스마트로의 경우 `cashReceiptType`과 `bankCode`를 같이 사용해야 합니다.
-                  </Hint>
-                </Condition>
             </Condition>
 
             <Condition pgName={(name) => !['kpn', 'kcp'].includes(name)}>
               - `customerIdentifier`
-
-                **현금영수증 발행 대상 식별 정보**
-
-                소득공제용(`PERSONAL`)의 경우 전화번호를, 지출증빙용(`CORPORATE`)의 경우 사업자번호를 입력하며, 미발행(`ANONYMOUS`)의 경우 무시됩니다.
-
-                <Condition pgName={(name) => name === 'smartro'}>
-                  <Hint style="warning">
-                    스마트로의 경우 `cashReceiptType`에 `ANONYMOUS` 외의 값이 설정되면 올바른 `customerIdentifier`를 반드시 입력해야 합니다.
-                  </Hint>
-                </Condition>
             </Condition>
 
             <Condition pgName={(name) => !['kcp', 'kpn'].includes(name)}>
@@ -201,129 +175,14 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
 
             <Condition pgName={(name) => !['kcp', 'kpn'].includes(name)}>
               - `bankCode`
-
-                **단독 노출 은행**
-
-                구매자가 은행을 선택하지 않고 입력한 은행이 자동 선택되도록 합니다.
-
-                <Details>
-                  <Details.Summary>지원 은행 코드</Details.Summary>
-
-                  <Details.Content>
-                    <Condition pgName={(name) => name === 'toss'}>
-                      - `KYONGNAM_BANK` (경남은행)
-                      - `GWANGJU_BANK` (광주은행)
-                      - `KOOKMIN_BANK` (국민은행)
-                      - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
-                      - `NH_NONGHYUP_BANK` (NH농협은행)
-                      - `DAEGU_BANK` (대구은행)
-                      - `BUSAN_BANK` (부산은행)
-                      - `KFCC` (새마을금고)
-                      - `SUHYUP_BANK` (수협은행)
-                      - `SHINHAN_BANK` (신한은행)
-                      - `WOORI_BANK` (우리은행)
-                      - `EPOST` (우체국)
-                      - `HANA_BANK` (하나은행)
-                    </Condition>
-
-                    <Condition pgName={(name) => name === 'nice'}>
-                      - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
-                      - `KOOKMIN_BANK` (국민은행)
-                      - `NH_NONGHYUP_BANK` (NH농협은행)
-                      - `WOORI_BANK` (우리은행)
-                      - `SC_BANK_KOREA` (SC제일은행)
-                      - `DAEGU_BANK` (대구은행)
-                      - `BUSAN_BANK` (부산은행)
-                      - `GWANGJU_BANK` (광주은행)
-                      - `EPOST` (우체국)
-                      - `HANA_BANK` (하나은행)
-                      - `SHINHAN_BANK` (신한은행)
-                      - `K_BANK` (케이뱅크)
-                    </Condition>
-
-                    <Condition pgName={(name) => name === 'smartro'}>
-                      - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
-                      - `KOOKMIN_BANK` (국민은행)
-                      - `NH_NONGHYUP_BANK` (NH농협은행)
-                      - `WOORI_BANK` (우리은행)
-                      - `SC_BANK_KOREA` (SC제일은행)
-                      - `DAEGU_BANK` (대구은행)
-                      - `BUSAN_BANK` (부산은행)
-                      - `GWANGJU_BANK` (광주은행)
-                      - `EPOST` (우체국)
-                      - `HANA_BANK` (하나은행)
-                      - `SHINHAN_BANK` (신한은행)
-                      - `K_BANK` (케이뱅크)
-                      - `SUHYUP_BANK` (수협은행)
-                      - `JEONBUK_BANK` (전북은행)
-                      - `KYONGNAM_BANK` (경남은행)
-                    </Condition>
-
-                    <Condition pgName={(name) => name === 'kpn'}>
-                      - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
-                      - `KOOKMIN_BANK` (국민은행)
-                      - `NH_NONGHYUP_BANK` (NH농협은행)
-                      - `WOORI_BANK` (우리은행)
-                      - `SC_BANK_KOREA` (SC제일은행)
-                      - `CITI_BANK_KOREA` (한국씨티은행)
-                      - `DAEGU_BANK` (대구은행)
-                      - `BUSAN_BANK` (부산은행)
-                      - `GWANGJU_BANK` (광주은행)
-                      - `EPOST` (우체국)
-                      - `HANA_BANK` (하나은행)
-                      - `SHINHAN_BANK` (신한은행)
-                      - `KYONGNAM_BANK` (경남은행)
-                    </Condition>
-
-                    <Condition pgName={(name) => name === 'ksnet'}>
-                      - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
-                      - `KOOKMIN_BANK` (국민은행)
-                      - `NH_NONGHYUP_BANK` (NH농협은행)
-                      - `WOORI_BANK` (우리은행)
-                      - `SC_BANK_KOREA` (SC제일은행)
-                      - `DAEGU_BANK` (대구은행)
-                      - `BUSAN_BANK` (부산은행)
-                      - `GWANGJU_BANK` (광주은행)
-                      - `EPOST` (우체국)
-                      - `HANA_BANK` (하나은행)
-                      - `SHINHAN_BANK` (신한은행)
-                      - `JEONBUK_BANK` (전북은행)
-                      - `KYONGNAM_BANK` (경남은행)
-                    </Condition>
-                  </Details.Content>
-                </Details>
             </Condition>
 
             - `accountExpiry`
 
-              **가상계좌 입금 만료기한**
-
-              `validHours`와 `dueDate` 중 하나만 입력해주세요.
-
-              <Condition pgName={(name) => name === 'nice'}>
-                <Hint style="warning">
-                  나이스정보통신의 경우 입금 만료기한을 필수로 입력해야 합니다.
-                </Hint>
-              </Condition>
-
               <Parameter.Details>
                 - validHours?: number
 
-                  **가상계좌 입금 유효 시간**
-
-                  가상계좌 입금 유효기간을 시간 단위로 입력해주세요.
-
-                  - `3`을 전달하면 지금으로부터 3시간 후에 만료됩니다.
-
                 - dueDate?: string
-
-                  **가상계좌 입금 만료 시각**
-
-                  - 아래 형식 중 하나로 입력해주세요.
-                    - `YYYYMMDD`
-                    - `YYYYMMDDHHmmss`
-                    - `YYYY-MM-DD`
-                    - `YYYY-MM-DD HH:mm:ss`
               </Parameter.Details>
           </Parameter.Details>
       </Condition>
@@ -331,30 +190,11 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
       <Condition when={({ payMethod }) => payMethod === "transfer"}>
         - `transfer`
 
-          **계좌이체 추가 정보**
-
-          `payMethod`가 `TRANSFER`인 경우 계좌이체와 관련한 추가 정보를 입력할 수 있습니다.
-
           <Parameter.Details>
             - `cashReceiptType`
 
-              **결제창에서 발급 가능한 현금영수증 발급 유형**
-
-              - `PERSONAL` (소득공제용)
-              - `CORPORATE` (지출증빙용)
-              - `ANONYMOUS` (미발행(국세청번호 자동발급))
-
             <Condition pgName={(name) => !['inicis', 'kcp'].includes(name)}>
               - `customerIdentifier`
-
-                **현금영수증 발행 대상 식별 정보**
-
-                휴대폰 번호 또는 사업자번호를 입력합니다.
-
-                <Condition pgName={(name) => name === 'ksnet'}>
-                  KSNET의 경우 휴대폰 번호 및 사업자번호는 숫자만 입력해야 합니다.
-                  하이픈(`-`)을 포함한 다른 문자가 포함되는 경우 별다른 에러 표시 없이 결제는 정상승인되지만 현금영수증이 발급되지 않습니다.
-                </Condition>
             </Condition>
 
             <Condition pgName={(name) => name === 'smartro'}>
@@ -393,24 +233,9 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
       <Condition when={({ payMethod }) => payMethod === "mobile"}>
         - `mobile`
 
-          **휴대폰 소액결제 추가 정보**
-
-          `payMethod`가 `MOBILE`인 경우 휴대폰 소액결제와 관련한 추가 정보를 입력할 수 있습니다.
-
           <Parameter.Details>
             <Condition pgName={(name) => !['kpn', 'inicis'].includes(name)}>
               - `carrier`
-
-                **단독 호출 통신사**
-
-                구매자가 통신사를 선택하지 않고 입력한 통신사가 자동 선택되도록 합니다.
-
-                - `SKT` (SKT)
-                - `KT` (KT)
-                - `LGU` (LGU)
-                - `HELLO` (LG 헬로모바일)
-                - `KCT` (티플러스)
-                - `SK7` (SK 세븐모바일)
             </Condition>
 
             <Condition pgName={(name) => !['kpn', 'kcp'].includes(name)}>
@@ -432,53 +257,8 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
       <Condition when={({ payMethod }) => payMethod === "giftCertificate"}>
         - `giftCertificate`
 
-          **상품권 추가 정보**
-
-          `payMethod`가 `GIFT_CERTIFICATE`인 경우 상품권과 관련한 추가 정보를 입력할 수 있습니다.
-
           <Parameter.Details>
             - `giftCertificateType`
-
-              **상품권 유형**
-
-              <Condition pgName={(name) => name === "toss"}>
-                <Hint style="warning">
-                  토스페이먼츠의 경우 상품권 유형을 필수로 지정해야 합니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === "nice"}>
-                <Hint style="warning">
-                  나이스정보통신의 경우 상품권 유형을 필수로 지정해야 합니다.s
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'inicis'}>
-                <Hint style="warning">
-                  KG이니시스 모바일 환경의 경우 상품권 유형을 필수로 지정해야 합니다.
-                </Hint>
-              </Condition>
-
-              <Details>
-                <Details.Summary>지원 상품권 유형 코드</Details.Summary>
-
-                <Details.Content>
-                  <Condition pgName={(name) => ['toss', 'inicis'].includes(name)}>
-                    - `BOOKNLIFE` (도서문화상품권)
-                    - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
-                    - `CULTURELAND` (컬쳐랜드 문화상품권)
-                  </Condition>
-
-                  <Condition pgName={(name) => name === "nice"}>
-                    - `CULTURELAND` (컬쳐랜드 문화상품권)
-                  </Condition>
-
-                  <Condition pgName={(name) => name === 'kcp'}>
-                    - `CULTURELAND` (컬쳐랜드 문화상품권)
-                    - `BOOKNLIFE` (도서문화상품권)
-                  </Condition>
-                </Details.Content>
-              </Details>
           </Parameter.Details>
       </Condition>
 
