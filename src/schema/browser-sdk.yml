@@ -1966,6 +1966,10 @@ resources:
             <PgSection pgName={(name) => ['toss_brandpay'].includes(name)}>
             토스 브랜드페이에서 고정 할부만 지원합니다. `availableMonthList`에 2개 이상의 값이 있으면 오류가 발생합니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET 간편결제에서는 네이버페이, 카카오페이, L페이만 할부 개월 수를 설정할 수 있습니다.
+            </PgSection>
           flagOptions:
             toss:
               visible: true
@@ -6007,6 +6011,10 @@ resources:
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠에서는 현대카드는 1만원, 그 외 카드는 5만원 이상 결제에만 적용됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kakao'].includes(name)}>
+            카카오페이에서는 결제 금액이 5만원 미만이어도 이 값이 있으면 체크카드로 결제할 수 없습니다.
+            </PgSection>
           optional: true
         availableMonthList:
           type: array
@@ -7378,15 +7386,39 @@ resources:
             type: resourceRef
             $ref: '#/resources/entity/Carrier'
     IssueBillingKeyRequestUnionEasyPay:
+      description: |
+        **간편결제 설정**
+
+        `billingKeyMethod`가 `EASY_PAY`일 때 사용합니다.
       type: object
       properties:
         availableCards:
+          description: |
+            **노출할 카드사 목록**
+
+            입력할 수 있는 카드사 코드는 결제 요청의 `card.cardCompany`와 같습니다.
           type: array
           optional: true
           items:
             type: resourceRef
             $ref: '#/resources/entity/CardCompany'
         easyPayProvider:
+          description: |
+            **간편결제 수단**
+
+            PG 제휴 간편결제로 빌링키를 발급할 간편결제 서비스를 지정합니다.
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서는 카카오페이(`KAKAOPAY`)만 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 카카오페이(`KAKAOPAY`)와 네이버페이(`NAVERPAY`)를 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 네이버페이(`NAVERPAY`)만 지원합니다.
+            </PgSection>
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/EasyPayProvider'
@@ -7397,7 +7429,21 @@ resources:
             type: resourceRef
             $ref: '#/resources/entity/EasyPayPaymentMethod'
           description: |
-            노출을 허용할 결제 수단의 종류
+            **노출을 허용할 결제 수단의 종류**
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠 네이버페이 빌링키 발급에서는 카드와 포인트 중 하나를 선택해야 합니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 네이버페이 빌링키 발급에서는 반드시 입력해야 하며, 목록의 첫 번째 값만 사용됩니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트·머니
+            </PgSection>
     IssueBillingKeyRequestUnionPaypal:
       type: emptyObject
     IssueBillingKeyAndPayRequestUnionMobile:
@@ -7756,6 +7802,10 @@ resources:
           optional: true
           $ref: '#/resources/entity/GiftCertificateType'
     PaymentRequestUnionEasyPay:
+      description: |
+        **간편결제 설정**
+
+        `payMethod`가 `EASY_PAY`일 때 사용합니다.
       type: object
       properties:
         easyPayProvider:
@@ -7766,10 +7816,144 @@ resources:
             **간편결제 UI 직접 호출**
 
             PG 제휴 간편결제의 UI를 직접 호출하기 위해, 간편결제 서비스를 지정합니다.
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `PAYCO` (페이코)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `SSGPAY` (SSG페이)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYPAL` (페이팔)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `PAYCO` (페이코)
+            - `SKPAY` (11페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `SSGPAY` (SSG페이)
+            - `APPLEPAY` (애플페이)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서 지원하는 간편결제는 아래와 같습니다. 네이버페이는 카드 결제만 가능하며, 네이버페이 포인트 및 머니 결제는 결제수단을 `CARD`로 설정해 주세요.
+
+            - `PAYCO` (페이코)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `SKPAY` (11페이)
+            - `LPAY` (L페이)
+            - `PINPAY` (핀페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `TOSSPAY` (토스페이)
+            - `LINEPAY` (라인페이)
+            - `TMONEY` (티머니)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kpn'].includes(name)}>
+            한국결제네트웍스에서 간편결제 수단을 직접 지정하려면 별도 계약이 필요합니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서 간편결제 수단을 지정하려면 별도 계약이 필요합니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `SSGPAY` (SSG페이)
+            - `APPLEPAY` (애플페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `NAVERPAY` (네이버페이)
+            - `PAYCO` (페이코)
+            - `KAKAOPAY` (카카오페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `LPAY` (L페이)
+            - `SSGPAY` (SSG페이)
+            - `TOSSPAY` (토스페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 지원하는 간편결제는 아래와 같습니다. 카카오페이를 사용하려면 앱 또는 웹 하단에 대표자명, 주소, 전화번호와 같은 상점 정보를 입력해야 합니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `LPAY` (L페이)
+            - `NAVERPAY` (네이버페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 국내 결제에서는 간편결제 시 필수이며, 지정한 간편결제사의 결제창을 엽니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 간편결제 시 필수이며, 지정한 간편결제사의 결제창을 엽니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            - `SAMSUNGPAY` (삼성페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `AUPAY` (auPAY)
+            - `PAYPAY` (PayPay)
+            - `RAKUTENPAY` (라쿠텐페이)
+            - `MERPAY` (Merpay)
+            - `APPLEPAY` (애플페이)
+            - `GOOGLE_PAY` (구글페이)
+            </PgSection>
         useFreeInterestFromMall:
           optional: true
           description: |
             **상점분담 무이자 활성화 여부**
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 카카오페이, 네이버페이, 애플페이, L페이를 사용할 때는 상점 분담 무이자를 사용할 수 없습니다.
+            </PgSection>
           type: boolean
         availableCards:
           optional: true
@@ -7777,6 +7961,12 @@ resources:
             **일부 카드사만 노출 설정**
 
             일부 카드사만을 선택 가능하게 하고 싶은 경우 사용하는 옵션입니다.
+
+            입력할 수 있는 카드사 코드는 `card.cardCompany`와 같습니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 카드사 1곳만 입력할 수 있습니다.
+            </PgSection>
           type: array
           items:
             type: resourceRef
@@ -7801,6 +7991,10 @@ resources:
             <PgSection pgName={(name) => ['toss_brandpay'].includes(name)}>
             토스페이먼츠 브랜드페이에서 사용됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `customerIdentifier`와 함께 입력해야 하며, 소득공제용(`PERSONAL`)과 지출증빙용(`CORPORATE`)을 지원합니다.
+            </PgSection>
         customerIdentifier:
           optional: true
           type: string
@@ -7811,6 +8005,10 @@ resources:
             카드일련번호, 주민등록번호, 사업자등록번호, 휴대전화번호 중 하나입니다.
 
             `cashReceiptType`이 있고 `ANONYMOUS`가 아닐 때 필수입니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 카드번호, 사업자번호, 휴대폰번호 중 하나를 하이픈 없이 숫자만 입력합니다.
+            </PgSection>
         useCardPoint:
           optional: true
           type: boolean
@@ -7852,7 +8050,7 @@ resources:
             - `CHARGE` 또는 `MONEY`: 토스페이 포인트 결제 UI를 엽니다.
             - 둘 모두 지정: 카드 또는 포인트 결제 중 하나를 선택하는 UI를 엽니다.
 
-            SSGPAY UI를 직접 호출하실 때에는 파라미터 관련 문의 바랍니다.
+            SSGPAY UI를 직접 호출할 때에는 계좌 결제를 표시하는 `TRANSFER`만 유효하며, 카드 또는 머니 결제는 `availablePayMethods`를 생략해야 합니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -7869,6 +8067,13 @@ resources:
             - `CARD`: 카카오페이 카드 결제 UI를 엽니다.
             - `CHARGE` 또는 `MONEY`: 카카오페이 포인트 결제 UI를 엽니다.
             - 둘 모두 지정: 카드 또는 포인트 결제 중 하나를 선택하는 UI를 엽니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 네이버페이 결제 시 사용합니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트·머니
             </PgSection>
         useInstallment:
           optional: true
