@@ -6303,6 +6303,111 @@
         "x-portone-error": {
           "$ref": "#/components/schemas/GetIdentityVerificationError"
         }
+      },
+      "delete": {
+        "summary": "본인인증 삭제",
+        "description": "본인인증 삭제\n\n인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.",
+        "operationId": "deleteIdentityVerification",
+        "parameters": [
+          {
+            "name": "identityVerificationId",
+            "in": "path",
+            "description": "본인인증 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "본인인증 아이디"
+          },
+          {
+            "name": "storeId",
+            "in": "query",
+            "description": "상점 아이디\n\n접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "상점 아이디",
+            "x-portone-description": "접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationResponse"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `IdentityVerificationNotFoundError`: 요청된 본인인증 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `IdentityVerificationNotVerifiedError`: 본인인증 건이 인증 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "identityVerification",
+        "x-portone-title": "본인인증 삭제",
+        "x-portone-description": "인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/DeleteIdentityVerificationError"
+        }
       }
     },
     "/identity-verifications": {
@@ -32596,6 +32701,42 @@
         },
         "x-portone-title": "빌링키 삭제 성공 응답"
       },
+      "DeleteIdentityVerificationError": {
+        "title": "DeleteIdentityVerificationError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/IdentityVerificationNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/IdentityVerificationNotVerifiedError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "IDENTITY_VERIFICATION_NOT_FOUND": "#/components/schemas/IdentityVerificationNotFoundError",
+            "IDENTITY_VERIFICATION_NOT_VERIFIED": "#/components/schemas/IdentityVerificationNotVerifiedError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "DeleteIdentityVerificationResponse": {
+        "title": "본인인증 삭제 성공 응답",
+        "description": "본인인증 삭제 성공 응답",
+        "type": "object",
+        "x-portone-title": "본인인증 삭제 성공 응답"
+      },
       "DeletePlatformPartnerSettlementsBody": {
         "title": "DeletePlatformPartnerSettlementsBody",
         "type": "object",
@@ -38301,6 +38442,24 @@
         },
         "x-portone-title": "본인인증 건이 API로 요청된 상태가 아닌 경우",
         "x-portone-status-code": 404
+      },
+      "IdentityVerificationNotVerifiedError": {
+        "title": "본인인증 건이 인증 완료되지 않은 경우",
+        "description": "본인인증 건이 인증 완료되지 않은 경우",
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "x-portone-title": "본인인증 건이 인증 완료되지 않은 경우",
+        "x-portone-status-code": 409
       },
       "IdentityVerificationOperator": {
         "title": "본인인증 통신사",
