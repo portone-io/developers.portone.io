@@ -98,281 +98,47 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
       <Condition pgName={(name) => name === 'eximbay'} when={({ payMethod }) => payMethod === 'card'}>
         - `card`
 
-          **카드 결제 추가 정보**
-
-          `payMethod`가 `CARD`인 경우 카드 결제와 관련한 추가 정보를 입력할 수 있습니다.
-
           <Parameter.Details>
             - `cardCompany`
 
-              **단독 노출 카드사**
-
-              구매자가 카드사를 선택하지 않고 입력한 카드사 화면으로 바로 이동하도록 합니다.
-
-              <Condition pgName={(name) => name === 'toss'}>
-                <Hint style="warning">
-                  토스페이먼츠의 경우 카드사 단독 노출과 동시에 할부를 설정하려면 `card.installment.monthOption.fixedMonth`를 반드시 전달해야 하며, 그렇지 않을 경우 일시불로 결제됩니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'nice'}>
-                <Hint style="warning">
-                  나이스정보통신의 경우 카드사 단독 노출 시 `card.installment.monthOption.fixedMonth`를 필수로 지정해야 합니다.
-                  결제 금액이 할부 지원 금액 미만인 경우 할부 개월 수를 `0`으로 전달해야 합니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'smartro'}>
-                <Hint style="warning">
-                  스마트로의 경우 전북카드, 카카오뱅크 카드는 Windows에서만 단독 노출이 가능합니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'kcp'}>
-                <Hint style="warning">
-                  KCP의 경우 카드사 단독 노출 시 `bypass.kcp_v2.site_name`을 필수로 지정해야 할 수 있습니다.
-                  자세한 사항은 해당 파라미터 설명을 참조해 주세요.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'kpn'}>
-                <Hint style="warning">
-                  한국결제네트웍스의 경우 카드사 단독 노출 시에 아래 3가지 약관 동의 절차가 고객사 페이지 내에 있어야 합니다.
-
-                  - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=1` (전자금융거래 이용약관)
-                  - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=3` (개인정보 수집 및 이용처리 동의)
-                  - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=4` (개인정보 제3자 제공 동의)
-
-                  영어 약관이 필요한 경우 URL 뒤에 `&langType=ENG`을 추가하여 사용할 수 있습니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'inicis'}>
-                <Hint style="warning">
-                  KG이니시스의 경우 카드사 단독 노출 시 별도 계약이 필요합니다.
-                </Hint>
-              </Condition>
-
-              <Details>
-                <Details.Summary>지원 카드사 코드 목록</Details.Summary>
-
-                <Details.Content>
-                  <Condition pgName={(name) => name === 'toss'}>
-                    - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
-                    - `KFCC` (새마을금고 카드)
-                    - `SHINHYUP` (신협 카드)
-                    - `EPOST`(우체국 카드)
-                    - `SAVINGS_BANK_KOREA` (저축은행 카드)
-                    - `KAKAO_BANK` (카카오뱅크 카드)
-                    - `WOORI_CARD` (우리카드)
-                    - `BC_CARD` (BC카드)
-                    - `GWANGJU_CARD` (광주카드)
-                    - `SAMSUNG_CARD` (삼성카드)
-                    - `SHINHAN_CARD` (신한카드)
-                    - `HYUNDAI_CARD` (현대카드)
-                    - `LOTTE_CARD` (롯데카드)
-                    - `SUHYUP_CARD` (수협카드)
-                    - `CITI_CARD` (씨티카드)
-                    - `NH_CARD` (NH농협카드)
-                    - `JEONBUK_CARD` (전북카드)
-                    - `JEJU_CARD` (제주카드)
-                    - `HANA_CARD` (하나카드)
-                    - `KOOKMIN_CARD` (국민카드)
-                    - `K_BANK` (케이뱅크 카드)
-                    - `TOSS_BANK` (토스뱅크 카드)
-                  </Condition>
-
-                  <Condition pgName={(name) => ['nice', 'smartro', 'kpn', 'inicis', 'ksnet'].includes(name)}>
-                    - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
-                    - `KFCC` (새마을금고 카드)
-                    - `SHINHYUP` (신협 카드)
-                    - `EPOST` (우체국 카드)
-                    - `SAVINGS_BANK_KOREA` (저축은행 카드)
-                    - `KAKAO_BANK` (카카오뱅크 카드)
-                    - `WOORI_CARD` (우리카드)
-                    - `BC_CARD` (BC카드)
-                    - `GWANGJU_CARD` (광주카드)
-                    - `SAMSUNG_CARD` (삼성카드)
-                    - `SHINHAN_CARD` (신한카드)
-                    - `HYUNDAI_CARD` (현대카드)
-                    - `LOTTE_CARD` (롯데카드)
-                    - `SUHYUP_CARD` (수협카드)
-                    - `CITI_CARD` (씨티카드)
-                    - `NH_CARD` (NH농협카드)
-                    - `JEONBUK_CARD` (전북카드)
-                    - `JEJU_CARD` (제주카드)
-                    - `HANA_CARD` (하나카드)
-                    - `KOOKMIN_CARD` (국민카드)
-                    - `K_BANK` (케이뱅크 카드)
-                    - `TOSS_BANK` (토스뱅크 카드)
-                  </Condition>
-
-                  <Condition pgName={(name) => name === 'kcp'}>
-                    - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
-                    - `KFCC` (새마을금고 카드)
-                    - `SHINHYUP` (신협 카드)
-                    - `EPOST` (우체국 카드)
-                    - `SAVINGS_BANK_KOREA` (저축은행 카드)
-                    - `KAKAO_BANK` (카카오뱅크 카드)
-                    - `WOORI_CARD` (우리카드)
-                    - `BC_CARD` (BC카드)
-                    - `GWANGJU_CARD` (광주카드)
-                    - `SAMSUNG_CARD` (삼성카드)
-                    - `SHINHAN_CARD` (신한카드)
-                    - `HYUNDAI_CARD` (현대카드)
-                    - `LOTTE_CARD` (롯데카드)
-                    - `SUHYUP_CARD` (수협카드)
-                    - `CITI_CARD` (씨티카드)
-                    - `NH_CARD` (NH농협카드)
-                    - `JEJU_CARD` (제주카드)
-                    - `HANA_CARD` (하나카드)
-                    - `KOOKMIN_CARD` (국민카드)
-                    - `K_BANK` (케이뱅크 카드)
-                    - `TOSS_BANK` (토스뱅크 카드)
-                  </Condition>
-                </Details.Content>
-              </Details>
-
             - `availableCards`
-
-              **카드사 일부 노출**
-
-              지정한 일부 카드사만을 목록에 노출할 수 있습니다. 상단의 카드사 식별 값 항목을 참고해주세요.
 
             <Condition pgName={(name) => !['kcp', 'kpn', 'inicis'].includes(name)}>
               - `useFreeInterestFromMall`
-
-                **상점 분담 무이자 활성화 여부**
-
-                <Condition pgName={(name) => name === 'toss'}>
-                  <Hint style="warning">
-                    토스페이먼츠의 경우 상점 분담 무이자 할부 이용 시 별도 계약이 필요합니다.
-                  </Hint>
-                </Condition>
             </Condition>
 
             <Condition pgName={(name) => !['kcp', 'inicis'].includes(name)}>
               - `useInstallment`
-
-                **할부 사용 여부**
             </Condition>
 
             - `installment`
 
-              **할부 설정**
-
-              <Condition pgName={(name) => name === 'toss'}>
-                <Hint style="warning">
-                  토스페이먼츠의 경우 신용카드 할부 이용 시 별도 계약이 필요합니다.
-                </Hint>
-              </Condition>
-
-              <Condition pgName={(name) => name === 'smartro'}>
-                <Hint style="warning">
-                  스마트로의 경우 신용카드 할부 이용 시 별도 계약이 필요합니다.
-                </Hint>
-              </Condition>
-
               <Parameter.Details>
                 - `freeInstallmentPlans`
 
-                  **무이자 할부 설정**
-
-                  고객사가 부담하는 무이자 할부 설정입니다.
-
-                  <Condition pgName={(name) => name === 'smartro'}>
-                    <Hint style="warning">
-                      스마트로의 경우 상점 부담 무이자 할부 이용 시 별도 계약이 필요합니다.
-                    </Hint>
-                  </Condition>
-
-                  <Condition pgName={(name) => name === 'kpn'}>
-                    <Hint style="warning">
-                      한국결제네트웍스의 경우 상점 부담 무이자 할부 이용 시 별도 계약이 필요합니다.
-                    </Hint>
-                  </Condition>
-
-                  <Condition pgName={(name) => name === 'inicis'}>
-                    <Hint style="warning">
-                      KG이니시스의 경우 상점 부담 무이자 할부 이용 시 별도 계약이 필요합니다.
-                    </Hint>
-                  </Condition>
-
                   <Parameter.Details>
                     - `cardCompany`
-
-                      **무이자 할부를 제공하는 카드사 식별 값**
-
-                      상단의 카드사 식별 값 항목을 참고해주세요.
 
                     - `months`
                   </Parameter.Details>
 
                 - `monthOption`
 
-                  **할부 개월 수 설정**
-
-                  할부 결제 시 할부 개월 수를 설정할 수 있습니다.
-
-                  <Condition pgName={(name) => name !== 'kcp'}>
-                    `fixedMonth`와 `availableMonthList` 중 하나만 제공해주세요.
-                  </Condition>
-
                   <Parameter.Details>
                     - fixedMonth: number
 
-                      **구매자가 선택할 수 없도록 고정된 할부 개월 수**
-
-                      구매자가 할부 개월 수를 선택할 수 있도록 하려면 `availableMonthList`를 사용해주세요.
-
-                      <Condition pgName={(name) => name === 'toss'}>
-                        <Hint style="warning">
-                          토스페이먼츠의 경우 현대카드는 1만원, 그 외는 5만원 이상 결제에 대해서만 적용됩니다.
-                        </Hint>
-                      </Condition>
-
                     <Condition pgName={(name) => !['kcp', 'smartro', 'inicis'].includes(name)}>
                       - availableMonthList: number\[]
-
-                        **구매자가 선택할 수 있는 할부 개월 수 목록**
                     </Condition>
                   </Parameter.Details>
               </Parameter.Details>
 
             <Condition pgName={(name) => !['kcp', 'smartro'].includes(name)}>
               - `useCardPoint`
-
-                **카드사 포인트 사용 여부**
-
-                <Condition pgName={(name) => name === 'toss'}>
-                  <Hint style="warning">
-                    토스페이먼츠의 경우 카드사 포인트 사용 시 별도 계약이 필요합니다.
-                  </Hint>
-                </Condition>
-
-                <Condition pgName={(name) => name === 'nice'}>
-                  <Hint style="warning">
-                    나이스정보통신의 경우 카드사 포인트 사용 시 별도 계약이 필요합니다.
-                  </Hint>
-                </Condition>
-
-                <Condition pgName={(name) => name === 'inicis'}>
-                  <Hint style="warning">
-                    KG이니시스의 경우 카드사 포인트 사용 시 별도 계약이 필요합니다.
-                  </Hint>
-                </Condition>
             </Condition>
 
             <Condition pgName={(name) => !['kpn', 'inicis'].includes(name)}>
               - `useAppCardOnly`
-
-                **앱 카드만 허용할지 여부**
-
-                <Condition pgName={(name) => name === 'toss'}>
-                  <Hint style="warning">
-                    토스페이먼츠의 경우 씨티카드는 적용이 불가능합니다.
-                  </Hint>
-                </Condition>
             </Condition>
           </Parameter.Details>
       </Condition>
@@ -950,14 +716,6 @@ import { Condition, InteractiveDoc, Section } from "./_preview";
 
             <Condition pgName={(name) => !['kpn', 'naverpay'].includes(name)}>
               - `installment`
-
-                **할부 설정**
-
-                <Condition pgName={(name) => name === 'nice'}>
-                  <Hint style="warning">
-                    나이스정보통신의 경우 할부 사용 시 별도 계약이 필요합니다.
-                  </Hint>
-                </Condition>
 
                 <Parameter.Details>
                   <Condition pgName={(name) => !['ksnet', 'kakao'].includes(name)}>
