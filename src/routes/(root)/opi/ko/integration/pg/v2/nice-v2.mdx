@@ -292,14 +292,14 @@ import Parameter from "~/components/parameter/Parameter";
 
 ## API 수기(키인)결제 요청하기
 
-수기(키인)로 결제하기 위해서는 `POST /payments/${PAYMENT_ID_HERE}/instant`를 이용하여 결제 요청을 해야합니다.
+수기(키인)로 결제하기 위해서는 `POST /payments/{paymentId}/instant`를 이용하여 결제 요청을 해야합니다.
 
 <Tabs>
   <Tabs.Tab title="API 수기(키인) 결제 요청">
     ```ts
     // ... 수기(키인) 결제
     const issueResponse = await axios({
-      url: `https://api.portone.io/payments/${PAYMENT_ID_HERE}/instant`,
+      url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/instant`,
       method: "post",
       headers: { Authorization: `PortOne ${PORTONE_API_SECRET}` },
       data: {
@@ -435,7 +435,7 @@ import Parameter from "~/components/parameter/Parameter";
 ## API 빌링키 발급 및 예약/반복 결제 요청하기
 
 빌링키를 발급하기 위해서는 `POST /billing-keys`를 이용하여 빌링키 발급 요청을 해야합니다. 이후
-발급된 빌링키로 예약/반복 결제를 하기위해 `POST /payments/${PAYMENT_ID_HERE}/schedule` 를 이용하여
+발급된 빌링키로 예약/반복 결제를 하기위해 `POST /payments/{paymentId}/schedule` 를 이용하여
 결제를 예약합니다.
 
 <Tabs>
@@ -469,7 +469,7 @@ import Parameter from "~/components/parameter/Parameter";
   <Tabs.Tab title="API 예약/반복 결제">
     ```ts
     const response = await axios({
-      url: `https://api.portone.io/payments/${PAYMENT_ID_HERE}/schedule`,
+      url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/schedule`,
       method: "post",
       headers: { Authorization: `PortOne ${PORTONE_API_SECRET}` },
       data: {
