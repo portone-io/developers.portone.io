@@ -3283,7 +3283,9 @@ resources:
             BLUE: {}
             PURPLE: {}
           description: |
-            UI 스타일(기본: RED)
+            **결제창 색상**
+
+            `RED`, `GREEN`, `BLUE`, `PURPLE` 중 하나를 입력하며, 기본값은 `RED`입니다.
         SmartroV2IsPwdPass:
           type: enum
           variants:
@@ -3294,7 +3296,10 @@ resources:
               description: |
                 비밀번호 설정 사용
           description: |
-            결제 비밀번호 등록 Skip 여부
+            **결제 비밀번호 등록 생략 여부**
+
+            - `Y`: 비밀번호 설정 미사용
+            - `N`: 비밀번호 설정 사용 (기본값)
         InicisV2CardUse:
           type: enum
           variants:
@@ -3319,6 +3324,8 @@ resources:
             결제창에서 주민번호/사업자 번호 고정여부 설정
       IssueBillingKeyBypass:
         type: object
+        description: |
+          **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
         properties:
           inicis_v2:
             type: resourceRef
@@ -3462,14 +3469,18 @@ resources:
             payment_method:
               type: string
               description: |
-                결제수단 단독 노출
+                **결제수단 단독 노출**
+
+                엑심베이의 결제수단 코드는 포트원 코드와 상이하므로, [EXIMBAY Docs](https://developer.eximbay.com/eximbay/api_sdk/code-organization.html#paymentCode)에서 확인 후 입력해야 합니다.
               optional: true
             multi_payment_method:
               type: array
               items:
                 type: string
               description: |
-                결제수단 노출 목록
+                **결제수단 노출 목록**
+
+                여러 결제수단을 노출합니다.
               optional: true
         EximbayV2Merchant:
           type: object
@@ -4001,7 +4012,10 @@ resources:
             purchase_units:
               type: array
               description: |
-                create order API 호출에 필요한 파라미터
+                **페이팔 주문 상세 정보**
+
+                - 각각의 element에 배송 정보를 담을 수 있습니다.
+                - 포트원을 통해 페이팔을 연동하는 고객사는 **`purchase_units`의 길이가 항상 0 또는 1이어야** 합니다.
               optional: true
               items:
                 type: resourceRef
@@ -4021,7 +4035,9 @@ resources:
         PaypalV2Style:
           type: object
           description: |
-            SPB 버튼 렌더링에 필요한 파라미터
+            **페이팔 버튼 커스터마이징**
+
+            페이팔 결제 버튼을 커스터마이징 할 경우 자세한 내용은 페이팔에서 제공하는 문서([https://developer.paypal.com/sdk/js/reference/#link-style](https://developer.paypal.com/sdk/js/reference/#link-style))를 참고하세요.
           properties:
             color:
               type: resourceRef
@@ -4030,7 +4046,9 @@ resources:
             height:
               type: integer
               description: |
-                버튼 높이
+                **페이팔 버튼 크기**
+
+                크기 변경은 25~55 사이의 값으로만 지정할 수 있습니다.
               optional: true
             label:
               type: resourceRef
@@ -4047,12 +4065,16 @@ resources:
             period:
               type: string
               description: |
-                label이 installment일 때 할부 결제 되는 월
+                **페이팔 버튼에 할부 결제 표시**
+
+                `label` 파라미터가 `installment`인 경우 버튼에 표시됩니다.
               optional: true
             tagline:
               type: boolean
               description: |
-                버튼 하위에 문구 노출 여부
+                **페이팔 버튼에 제공되는 추가 설명**
+
+                해당 파라미터를 사용하시기 위해서는 `layout` 파라미터를 `horizontal`로 지정해야 사용하실 수 있습니다.
               optional: true
         PaypalV2PurchaseUnit:
           type: object
@@ -4063,6 +4085,8 @@ resources:
               optional: true
         PaypalV2Payer:
           type: object
+          description: |
+            **구매자 상세정보**
           properties:
             tax_info:
               type: resourceRef
@@ -4088,7 +4112,10 @@ resources:
             white: {}
             black: {}
           description: |
-            버튼 색상
+            **페이팔 버튼 색상**
+
+            - `gold`, `blue`, `silver`, `white`, `black` 중 선택할 수 있습니다.
+            - 기본적으로는 `gold`로 표시됩니다.
         PaypalV2StyleLabel:
           type: enum
           variants:
@@ -4100,7 +4127,11 @@ resources:
             subscribe: {}
             donate: {}
           description: |
-            버튼 라벨
+            **페이팔 버튼 라벨**
+
+            - `paypal`, `checkout`, `buynow`, `pay`, `installment` 중 선택할 수 있습니다.
+            - 기본적으로 `paypal`로 표시됩니다.
+            - `installment`는 결제 국가가 `MX`혹은 `BR`인 경우에만 유효합니다.
         PaypalV2StyleLayout:
           type: enum
           variants:
@@ -4114,11 +4145,13 @@ resources:
             rect: {}
             pill: {}
           description: |
-            버튼 모양
+            **페이팔 버튼 모양**
+
+            `rect`(사각 모양)과 `pill`(둥근 모양) 중에 선택할 수 있으며, 기본적으로 `rect` 모양으로 표시됩니다.
         PaypalV2PurchaseUnitShipping:
           type: object
           description: |
-            구매 상품 정보
+            **상품 배송지 정보**
           properties:
             address:
               type: resourceRef
@@ -4127,31 +4160,55 @@ resources:
         PaypalV2PayerTaxInfo:
           type: object
           description: |
-            구매자 정보
+            **구매자 세금 정보**
           properties:
             tax_id:
               type: string
               description: |
-                구매자 세금 정보 (브라질 구매자의 경우 필수 입력)
+                **구매자 세금 ID**
+
+                브라질 구매자는 필수로 입력해야 합니다.
             tax_id_type:
               type: string
+              description: |
+                **구매자 세금 유형**
+
+                브라질(에서 접속한 또는 브라질 계정으로 로그인 한) 구매자인 경우 `bypass.paypal_v2.payer.tax_info` 정보를 필수로 입력해야 합니다.
+
+                ```ts
+                tax_info: {
+                  tax_id: "examplestring",
+                  tax_id_type: "BR_CPF",
+                }
+                ```
         PaypalV2PayerAddress:
           type: object
           properties:
             address_line_1:
               type: string
               description: |
-                구매자 주소지 정보
+                **도로명 주소, ex) `200 N Spring St`**
               optional: true
             address_line_2:
               type: string
               optional: true
+              description: |
+                **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
             admin_area_1:
               type: string
               optional: true
+              description: |
+                **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
+
+                - country(UK)
+                - state(US)
+                - province(Canada)
+                - 특별시/광역시/도(Korea)
             admin_area_2:
               type: string
               optional: true
+              description: |
+                **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
             postal_code:
               type: string
               description: |
@@ -4160,7 +4217,7 @@ resources:
             country_code:
               type: resourceRef
               description: |
-                국가 코드
+                **국가 코드, ex) `KR`**
               $ref: '#/resources/entity/Country'
         PaypalV2PurchaseUnitShippingAddress:
           type: object
@@ -4170,27 +4227,44 @@ resources:
             address_line_1:
               type: string
               description: |
-                수령지 주소. 미 입력 시 입력된 주소로 override되지 않음
+                **도로명 주소, ex) `200 N Spring St`**
+
+                입력하지 않으면 구매자가 입력한 주소를 덮어쓰지 않습니다.
             address_line_2:
               type: string
               optional: true
+              description: |
+                **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
             admin_area_1:
               type: string
               optional: true
+              description: |
+                **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
+
+                - country(UK)
+                - state(US)
+                - province(Canada)
+                - 특별시/광역시/도(Korea)
             admin_area_2:
               type: string
               description: |
-                필수 입력. 미 입력 시 create order 실패
+                **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
+
+                필수입니다. 입력하지 않으면 주문 생성에 실패합니다.
             postal_code:
               type: string
               optional: true
+              description: |
+                **우편 번호**
             country_code:
               type: resourceRef
               description: |
-                국가 코드
+                **국가 코드, ex) `KR`**
               $ref: '#/resources/entity/Country'
       LoadPaymentUIBypass:
         type: object
+        description: |
+          **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
         properties:
           paypal_v2:
             type: resourceRef
@@ -4200,17 +4274,50 @@ resources:
         Tosspayments:
           type: object
           name: TosspaymentsPaymentBypass
-          description: '토스페이먼츠 bypass 파라미터'
+          description: |
+            **토스페이먼츠 bypass 파라미터**
+
+            예시:
+
+            ```json
+            {
+              "tosspayments": {
+                "discountCode": "즉시 할인 코드(카드사 고유 번호)",
+                "useInternationalCardOnly": true,
+                "paypal": {
+                  "shipping": {
+                    "fullName": "John Smith",
+                    "address": {
+                      "country": "US",
+                      "line1": "706 E Alisal St",
+                      "area1": "CA",
+                      "area2": "Salinas",
+                      "postalCode": "93905"
+                    }
+                  },
+                  "setTransactionContext": {
+                    "sender_account_id": "10000600",
+                    "sender_email": "john@example.com",
+                    "sender_country_code": "US"
+                  }
+                }
+              }
+            }
+            ```
           properties:
             discountCode:
               type: string
               description: |
-                토스페이먼츠 \<-> 고객사 계약에 따라 프로모션 적용이 가능한 코드
+                **즉시 할인 코드**
+
+                토스페이먼츠와 고객사 간의 계약에 따라 결제수단에 프로모션을 적용할 때, 토스페이먼츠로부터 제공받은 코드(카드사 고유 번호)를 입력합니다.
               optional: true
             useInternationalCardOnly:
               type: boolean
               description: |
-                해외 카드로만 결제가 가능하도록 할 지 여부
+                **해외 카드 전용 결제 여부**
+
+                `true`로 설정하면 해외 카드로만 결제할 수 있습니다.
               optional: true
             paypal:
               type: resourceRef
@@ -4229,50 +4336,73 @@ resources:
               type: json
               optional: true
               description: |
-                페이팔 STC로 전달되어 부정거래/리스크 평가에 활용됩니다.
-                키 정의는 [페이팔 STC 문서](https://static.tosspayments.com/public/STC.pdf)를 참고하세요.
+                **Set Transaction Context (STC)**
+
+                페이팔의 부정 거래·결제 취소·환불 등 리스크 관리에 활용되는 자유 JSON 객체입니다. 결제 거래의 안전성과 신뢰성 확보를 위해 반드시 전달해야 합니다.
+
+                업종별 권장 STC 키 정의는 [페이팔 STC 가이드](https://static.tosspayments.com/public/STC.pdf)를 참고해 업종(industry)에 맞는 파라미터를 추가합니다. 문서 표의 `Data Field Name` 컬럼 값을 객체의 key로, 같은 행의 `Description`에 부합하는 값을 객체의 value로 입력합니다.
         TosspaymentsPaypalShipping:
           type: object
+          description: |
+            **배송 정보**
+
+            페이팔 Seller Protection 자격 충족을 위해 권장되는 배송지 정보입니다.
           properties:
             fullName:
               type: string
               optional: true
               description: |
-                구매자 전체 이름
+                **수령인 이름**
+
+                페이팔 결제창/배송 라벨에 표시됩니다.
             address:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/TosspaymentsPaypalShippingAddress'
         TosspaymentsPaypalShippingAddress:
           type: object
+          description: |
+            **배송지 주소**
           properties:
             country:
               type: string
               description: |
-                국가 코드 (ISO-3166 alpha-2, 예: "US")
+                **국가 코드**
+
+                배송지 국가의 ISO 3166-1 alpha-2 코드를 입력합니다. (예: 미국 `"US"`, 한국 `"KR"`) `address` 객체를 전달할 경우 반드시 입력해야 합니다.
             line1:
               type: string
               optional: true
               description: |
-                도로명/건물/번지
+                **주소 첫 번째 줄**
+
+                도로명/번지 등 기본 주소를 입력합니다. (예: `"706 E Alisal St"`)
             line2:
               type: string
               optional: true
               description: |
-                상세 주소
+                **주소 두 번째 줄**
+
+                동·호수, 빌딩명 등 상세 주소를 입력합니다. (예: `"Suite 200"`)
             area1:
               type: string
               optional: true
               description: |
-                주/도 (예: "CA")
+                **상위 행정구역**
+
+                주(state) / 도(province) / 광역시 등 국가별 상위 행정구역을 입력합니다. (예: 미국 캘리포니아주 `"CA"`)
             area2:
               type: string
               description: |
-                도시명 (예: "San Jose")
+                **도시(city) 명**
+
+                도시명을 입력합니다. (예: `"Salinas"`)
             postalCode:
               type: string
               optional: true
               description: |
-                우편번호 (중국, 일본, 프랑스, 독일 등은 필수)
+                **우편번호**
+
+                중국, 일본, 프랑스, 독일 등 페이팔이 요구하는 일부 국가에서는 필수이며, 그 외 국가에서는 선택입니다.
         Ksnet:
           type: object
           description: 'KSNET bypass 파라미터'
@@ -4285,7 +4415,11 @@ resources:
             easyPayDirect:
               type: boolean
               description: |
-                **KSNET 간편결제 다이렉트 여부**
+                **간편결제 직접 호출 여부**
+
+                - `true`로 설정하면 KSNET 결제창을 표시하지 않고 간편결제 화면을 바로 표시합니다.
+                - 간편결제 직접 호출 시 `productType` 파라미터는 필수입니다.
+                - 카카오페이 직접 호출 시 `storeDetails.ceoFullName`, `storeDetails.address`, `storeDetails.phoneNumber` 값이 필수입니다.
               optional: true
             sndKakaopayType:
               type: resourceRef
@@ -4383,13 +4517,14 @@ resources:
               optional: true
         SmartroV2:
           type: object
-          description: '스마트로 V2 bypass 파라미터'
+          description: |
+            **스마트로 V2 bypass 파라미터**
           name: SmartroV2PaymentBypass
           properties:
             GoodsCnt:
               type: integer
               description: |
-                결제 상품 품목 개수
+                **결제 상품 품목 개수**
               optional: true
             SkinColor:
               type: resourceRef
@@ -4431,7 +4566,7 @@ resources:
             LogoImage:
               type: string
               description: |
-                결제창 로고 이미지 URL
+                **결제창 로고 이미지 URL**
               optional: true
             NPDisableScroll:
               type: resourceRef
@@ -4444,12 +4579,16 @@ resources:
             UserCI:
               type: string
               description: |
-                문화 상품권 결제시 결제 고객 사용자 인증 CI 정보. 아이디/비밀번호 외 추가로 CI 인증이 필요한 경우 사용. 사용 전 영업 담당자와 사전 협의 필수
+                **문화상품권 결제 시 구매자 CI 정보**
+
+                아이디/비밀번호 외 추가로 CI 인증이 필요한 경우 사용합니다. 나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             MallUserID:
               type: string
               description: |
-                상점 사용자 아이디. 문화 상품권 결제시 경우 필수 입력
+                **구매자 식별 번호**
+
+                문화 상품권 결제 시 필수 입력입니다.
               optional: true
             DirectCouponYN:
               type: resourceRef
@@ -4462,24 +4601,43 @@ resources:
             CardShowOpt:
               type: string
               description: |
-                카드사 별 호출 방식
+                **카드사별 호출 방식**
 
-                형식) 카드코드:노출유형|카드코드:노출유형
+                `카드 코드:노출 유형` 값의 목록을 `|`로 구분하여 입력해주세요.
 
-                예시) 08:3|02:3 → 롯데카드와 국민카드 선택시 앱 카드 직접 호출 방식으로 렌더링
+                - 카드 코드
+                - `02` (국민)
+                - `04` (삼성)
+                - `06` (신한)
+                - `07` (현대)
+                - `08` (롯데)
+                - `12` (NH)
+                - `15` (우리)
 
-                - 노출 유형: 1(안심클릭), 2(간편결제), 3(앱 카드 직접 호출)
-                - 카드 코드: 02(국민), 04(삼성), 06(신한), 07(현대), 08(롯데), 12(NH), 15(우리)만 가능
+                - 노출 유형
+                - `1` (안심클릭)
+                - `2` (간편결제)
+                - `3` (앱카드 직접 호출)
+
+                - `08:3|02:3`의 경우 롯데카드와 국민카드 선택시 앱카드를 직접 호출합니다.
               optional: true
             PaycoClientId:
               type: string
               description: |
-                페이코 계정 자동 로그인 기능 사용하기 위해 페이코에서 고객사에 발급한 ClientId
+                **페이코에서 고객사에 발급한 Client Id**
+
+                페이코 계정 자동 로그인 기능을 사용하는 경우 입력합니다.
+
+                나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             PaycoAccessToken:
               type: string
               description: |
-                페이코 계정 자동 로그인 기능 사용을 위한 접속 토큰
+                **페이코 접속 토큰**
+
+                페이코 계정 자동 로그인 기능을 사용하는 경우 입력합니다.
+
+                나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             SamPayMallType:
               type: resourceRef
@@ -4510,7 +4668,34 @@ resources:
               optional: true
         Welcome:
           type: object
-          description: '웰컴페이먼츠 bypass 파라미터'
+          description: |
+            **웰컴페이먼츠 bypass 파라미터**
+
+            웰컴페이먼츠는 PC 결제 모듈과 모바일 결제 모듈이 분리되어 있기 때문에 bypass 파라미터 또한 PC용과 모바일용이 분리되어 있습니다.
+
+            예시:
+
+            ```json
+            {
+              "bypass": {
+                "welcome": {
+                  "logo_url": "https://portone.io/assets/portone.87061e94.avif",
+                  "logo_2nd": "https://admin.portone.io/assets/img/auth/lock.png",
+                  "acceptmethod": [
+                    "SKIN(#C1272C)",
+                    "below1000",
+                    "ocb"
+                  ],
+                  "P_CARD_OPTION": "selcode=14",
+                  "P_MNAME": "포트원",
+                  "P_RESERVED": [
+                    "below1000=Y",
+                    "noeasypay=Y"
+                  ]
+                }
+              }
+            }
+            ```
           name: WelcomePaymentBypass
           properties:
             logo_url:
@@ -4614,13 +4799,16 @@ resources:
               optional: true
         TosspayV2:
           type: object
-          description: '토스페이 bypass 파라미터'
+          description: |
+            **토스페이 bypass 파라미터**
           name: TosspayV2PaymentBypass
           properties:
             expiredTime:
               type: string
               description: |
-                결제 만료 기한 (yyyy-MM-dd HH:mm:ss)
+                **결제 만료 기한**
+
+                `yyyy-MM-dd HH:mm:ss` 형식으로 입력합니다. 입력하지 않으면 15분으로 설정되며, 최대 60분까지 설정할 수 있습니다.
               optional: true
             cashReceiptTradeOption:
               type: resourceRef
@@ -4629,9 +4817,35 @@ resources:
         InicisV2:
           type: object
           description: |
-            KG이니시스 bypass 파라미터
+            **KG이니시스 bypass 파라미터**
 
             KG이니시스는 PC 결제 모듈과 모바일 결제 모듈이 분리되어 있기 때문에 bypass 파라미터 또한 PC용과 모바일용이 분리되어 있습니다.
+
+            예시:
+
+            ```json
+            {
+              "bypass": {
+                "inicis_v2": {
+                  "logo_url": "https://portone.io/assets/portone.87061e94.avif",
+                  "logo_2nd": "https://admin.portone.io/assets/img/auth/lock.png",
+                  "parentemail": "parentemail",
+                  "Ini_SSGPAY_MDN": "01012341234",
+                  "acceptmethod": [
+                    "SKIN(#C1272C)",
+                    "below1000",
+                    "ocb"
+                  ],
+                  "P_CARD_OPTION": "selcode=14",
+                  "P_MNAME": "포트원",
+                  "P_RESERVED": [
+                    "below1000=Y",
+                    "noeasypay=Y"
+                  ]
+                }
+              }
+            }
+            ```
           name: InicisV2Bypass
           properties:
             logo_url:
@@ -4772,7 +4986,8 @@ resources:
               optional: true
         Kpn:
           type: object
-          description: 'KPN bypass 파라미터'
+          description: |
+            **KPN bypass 파라미터**
           name: KpnBypass
           properties:
             CardSelect:
@@ -4781,27 +4996,61 @@ resources:
                 type: resourceRef
                 $ref: '#/resources/entity/bypass/payment/KpnCardSelect'
               description: |
-                - 해외카드 (VISA + MASTER + JCB) : `GLOBAL`
-                - 11Pay (SKPay) : `11PAY`
-                - 구인증 : `LEGACY_AUTH`
-                - 키인 : `KEY_IN`
+                **카드 결제 특수 결제방식 노출**
+
+                카드 결제 시 특정 카드사에 해당하지 않는 특수 결제방식을 노출합니다.
+
+                - `GLOBAL`: 해외 카드(Visa, Mastercard, JCB)
+                - `11PAY`: 11Pay(SK Pay)
+                - `LEGACY_AUTH`: 구 인증 결제
+                - `KEY_IN`: 키인 결제
               optional: true
         KcpV2:
           type: object
-          description: 'NHN KCP bypass 파라미터'
+          description: |
+            **NHN KCP bypass 파라미터**
           name: KcpV2Bypass
           properties:
             skin_indx:
               type: string
               optional: true
+              description: |
+                **결제창 색상**
+
+                PC로 결제창을 호출할 때 결제창 색상을 변경합니다. `1`부터 `12`까지 설정할 수 있습니다.
+
+                - 1: 청색 (#207bba, 기본값)
+                - 2: 자주색 (#b52ecb)
+                - 3: 갈색 (#9a6d3f)
+                - 4: 분홍색 (#e41f7d)
+                - 5: 남색 (#284c8c)
+                - 6: 청록색 (#319cb9)
+                - 7: 황토색 (#a77f1d)
+                - 8: 주황색 (#b2b2b2)
+                - 9: 초록색 (#3cc871)
+                - 10: 다홍색 (#ee3b34)
+                - 11: 검은색 (#000000)
+                - 12: 은색 (#f4f4f4)
             site_logo:
               type: string
               optional: true
+              description: |
+                **결제창 로고 URL**
+
+                결제창 좌측 상단에 표시됩니다. 이미지 크기는 가로 150px, 세로 50px 미만이어야 하며, GIF, JPG 파일만 지원합니다.
             shop_user_id:
               type: string
+              description: |
+                **리스크 관리를 위한 고객사 회원 ID**
+
+                KCP에서 부정거래를 신속하게 탐지하기 위한 파라미터로, 고객사에서 관리하는 구매자의 회원 ID를 입력합니다. 상품권, 휴대폰 결제 시 필수입니다.
             kcp_pay_title:
               type: string
               optional: true
+              description: |
+                **결제창 상단 문구**
+
+                결제창의 상단에 `NHN KCP - 결제의 중심!` 대신 표시될 문구입니다.
             complex_pnt_yn:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/KcpV2ComplexPnt'
@@ -4809,6 +5058,10 @@ resources:
             pt_memcorp_cd:
               type: string
               optional: true
+              description: |
+                **베네피아 회원소속사코드**
+
+                베네피아 복지포인트를 사용하는 경우 필수로 입력합니다.
             disp_tax_yn:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/KcpV2DispTax'
@@ -4816,12 +5069,22 @@ resources:
             site_name:
               type: string
               description: |
-                결제창에 노출될 고객사 상호명
+                **결제창에 표기될 상호명**
+
+                카드사 단독 노출(다이렉트 호출) 시 결제창에 표기됩니다.
+
+                - PC에서는 신한, 현대, 삼성, 농협, 하나, 외환, 롯데, 씨티, 우리카드를 단독 노출할 때 필수입니다.
+                - 모바일에서는 필수입니다.
               optional: true
             deli_term:
               type: string
               description: |
-                에스크로 배송 예상 소요일
+                **에스크로 결제 예상 배송 소요일**
+
+                에스크로 결제 시 결제 상품의 예상 배송 소요일입니다. 에스크로 결제 시 입력을 권장합니다.
+
+                - 기본값은 `00`입니다.
+                - 항상 두 자리 수로 입력합니다. 예상 배송 소요기간이 3일이면 `03`으로 입력합니다.
               optional: true
         Hyphen:
           type: object
@@ -4834,7 +5097,8 @@ resources:
               optional: true
         EximbayV2:
           type: object
-          description: '엑심베이 V2 bypass 파라미터'
+          description: |
+            **엑심베이 V2 bypass 파라미터**
           name: EximbayV2Bypass
           properties:
             payment:
@@ -4926,7 +5190,12 @@ resources:
               description: |
                 간편 결제 미표시
           description: |
-            간편 결제 표시 구분
+            **간편결제 표시 구분**
+
+            카드 결제 시 결제창에 간편결제 수단을 표시할지 설정합니다.
+
+            - `0`: 표시하지 않음
+            - `1`: 표시
         KsnetSndKakaopayType:
           type: enum
           variants:
@@ -4935,7 +5204,12 @@ resources:
             'MONEY':
               description: 카카오머니 결제만 허용
           description: |
-            카드 결제창에서 카카오페이 결제시 허용할 결제수단
+            **카카오페이 결제 시 허용할 결제수단**
+
+            - `CARD`: 카드 결제만 허용
+            - `MONEY`: 카카오머니 결제만 허용
+
+            입력하지 않으면 모든 결제수단을 허용합니다.
         SmartroV2SkinColor:
           type: enum
           variants:
@@ -4944,18 +5218,19 @@ resources:
             BLUE: {}
             PURPLE: {}
           description: |
-            UI 스타일 (기본값: `"RED"`)
+            **결제창 색상**
 
-            `"RED"`, `"GREEN"`, `"BLUE"`, `"PURPLE"` 중 하나의 값으로 입력해주세요.
+            `RED`, `GREEN`, `BLUE`, `PURPLE` 중 하나를 입력하며, 기본값은 `RED`입니다.
         SmartroV2OpenType:
           type: enum
           variants:
             KR: {}
             EN: {}
           description: |
-            해외 카드만 결제를 허용할지 여부(기본값: `"KR"`)
+            **허용 카드 국가 설정**
 
-            `"KR"`, `"EN"` 중 하나의 값으로 입력해주세요.
+            - `KR`: 국내 카드만 허용 (기본값)
+            - `EN`: 해외 카드만 허용
         NaverpayProductItem:
           type: object
           properties:
@@ -5033,7 +5308,12 @@ resources:
             Y: {}
             N: {}
           description: |
-            결제창 스크롤 미사용 여부 (PC Only, Y: 미사용 / N(default): 사용)
+            **PC환경 결제창 스크롤 미사용 여부**
+
+            기본값은 `N`입니다.
+
+            - `Y`: 미사용
+            - `N`: 사용
         NiceV2SkinType:
           type: enum
           variants:
@@ -5043,9 +5323,9 @@ resources:
             gray: {}
             dark: {}
           description: |
-            결제창 스킨 색상 설정
+            **결제창 스킨 색상**
 
-            `"red", "green", "purple", "gray", "dark"` 중 하나의 값으로 입력해주세요.
+            `red`, `green`, `purple`, `gray`, `dark` 중 하나를 입력해주세요.
         NiceV2DirectCoupon:
           type: enum
           variants:
@@ -5054,9 +5334,14 @@ resources:
             N:
               description: 쿠폰 미적용(기본값)
           description: |
-            신용카드 쿠폰 자동 적용 여부 (Y: 사전 등록된 선 할인 쿠폰을 자동 적용 / N: 쿠폰 미적용(기본값))
+            **신용카드 쿠폰 자동 적용 여부**
 
-            할부 거래 요청 시 할인 적용 후 승인 금액이 할부 가능 금액 (50,000) 미만인 경우 인증 실패 처리
+            기본값은 `N`입니다.
+
+            - `Y`: 사전 등록된 선 할인 쿠폰을 자동 적용
+            - `N`: 쿠폰 미적용
+
+            할부 거래 요청 시 할인 적용 후 승인 금액이 할부 가능 금액(50,000원) 미만이면 인증에 실패합니다. 나이스페이먼츠와 별도 계약이 필요합니다.
         NiceV2DirectShow:
           type: enum
           variants:
@@ -5065,7 +5350,10 @@ resources:
             CELLPHONE:
               description: 휴대폰 소액결제
           description: |
-            다이렉트 호출 결제 수단 (BANK: 계좌이체/CELLPHONE: 휴대폰 소액결제)
+            **단독 호출 결제 수단**
+
+            - `BANK`: 계좌이체
+            - `CELLPHONE`: 휴대폰 소액결제
         NiceV2SamPayMallType:
           type: enum
           variants:
@@ -5112,10 +5400,11 @@ resources:
             PUBLIC_TP:
               description: 교통비
           description: |
-            현금영수증 발급타입
-            - CULTURE: 문화비
-            - GENERAL: 일반 (기본값)
-            - PUBLIC_TP: 교통비
+            **현금영수증 발급 대상 타입**
+
+            - `GENERAL`: 일반 (기본값)
+            - `CULTURE`: 문화비
+            - `PUBLIC_TP`: 교통비
         KpnCardSelect:
           type: enum
           variants:
@@ -5133,7 +5422,10 @@ resources:
             Y: {}
             N: {}
           description: |
-            포인트 결제의 경우 신용카드 + 포인트 결제인데, N으로 설정 시 포인트로만 결제가 이루어짐
+            **복합 포인트 사용 여부**
+
+            - `Y`: 카드 및 포인트 결제
+            - `N`: 포인트로만 결제
         KcpV2DispTax:
           type: enum
           variants:
@@ -5142,7 +5434,14 @@ resources:
             R: {}
             E: {}
           description: |
-            가상계좌, 계좌이체 시 현금영수증 노출 여부
+            **가상계좌 및 계좌이체 현금영수증 노출 여부**
+
+            결제창에서 현금영수증 노출 여부를 설정합니다. 실시간 계좌이체 또는 가상계좌 결제 시 사용할 수 있습니다.
+
+            - `Y`: 노출
+            - `N`: 노출하지 않음
+            - `R`: 소득공제로 노출
+            - `E`: 지출증빙으로 노출
         HyphenDesignCd:
           type: string
         EximbayV2Payment:
@@ -5153,14 +5452,18 @@ resources:
             payment_method:
               type: string
               description: |
-                결제수단 단독 노출
+                **결제수단 단독 노출**
+
+                엑심베이의 결제수단 코드는 포트원 코드와 상이하므로, [EXIMBAY Docs](https://developer.eximbay.com/eximbay/api_sdk/code-organization.html#paymentCode)에서 확인 후 입력해야 합니다.
               optional: true
             multi_payment_method:
               type: array
               items:
                 type: string
               description: |
-                결제수단 노출 목록
+                **결제수단 노출 목록**
+
+                여러 결제수단을 노출합니다.
               optional: true
         EximbayV2Merchant:
           type: object
@@ -5207,7 +5510,9 @@ resources:
         EximbayV2ShipTo:
           type: object
           description: |
-            배송지 정보
+            **배송지 정보**
+
+            PayPal 실물 상품 결제, 혹은 디지털/실물 상품 혼합 결제 시 필수입니다.
           properties:
             city:
               type: string
@@ -5252,7 +5557,9 @@ resources:
         EximbayV2BillTo:
           type: object
           description: |
-            청구지 정보
+            **청구지 정보**
+
+            Klarna 결제 시 구매자의 정확한 주소 정보를 필수로 전달해야 합니다.
           properties:
             city:
               type: string
@@ -5306,10 +5613,10 @@ resources:
         EximbayV2PaypalIspp:
           type: object
           description: |
-            PayPal ISPP 정보
+            **PayPal ISPP 정보**
 
             ISPP 서비스를 신청하여 엑심베이 및 PayPal의 심사를 통과한 경우 사용합니다.
-            기본적으로 모든 값이 필수이며, 전송 불가능할 경우 엑심베이에 사전 문의해야 합니다.
+            기본적으로 모든 하위 값이 필수이며, 전송이 불가능한 값이 있는 경우 엑심베이에 사전 문의해야 합니다.
           properties:
             sender_account_id:
               type: string
@@ -5335,21 +5642,21 @@ resources:
               type: string
               optional: true
               description: |
-                구매자 전화번호
+                **구매자 전화번호**
 
                 [E.123 international format](https://www.itu.int/rec/t-rec-e.123/en) 형식입니다.
             sender_country_code:
               type: string
               optional: true
               description: |
-                구매자 국가 코드
+                **구매자 국가 코드**
 
                 [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) 코드입니다.
             sender_create_date:
               type: string
               optional: true
               description: |
-                구매자 계정 생성 일자
+                **구매자 계정 생성 일자**
 
                 `YYYY-MM-DD HH:mm:ss` 형식으로 입력합니다.
         EximbayV2Settings:
@@ -5364,7 +5671,9 @@ resources:
             issuer_country:
               type: string
               description: |
-                해외 결제 가맹점에서 국내 결제를 사용할 경우 `KR`
+                **발급 국가**
+
+                해외 결제 가맹점에서 국내 결제를 사용할 경우 `KR`을 입력합니다.
               optional: true
             virtualaccount_expiry_date:
               type: string
@@ -5428,14 +5737,24 @@ resources:
             Y: {}
             N: {}
           description: |
-            현금영수증 발급 여부
+            **현금영수증 발급 여부**
+
+            - `Y`: 발급
+            - `N`: 미발급
+
+            네이버페이 결제 시 필수이며, 계좌이체 사용 시에는 반드시 `Y`로 입력해야 합니다.
         EximbayV2SettingsCallFromApp:
           type: enum
           variants:
             Y: {}
             N: {}
           description: |
-            인앱 웹뷰 여부
+            **인앱 웹뷰 여부**
+
+            모바일 앱 내에서 결제를 연동할 때 설정합니다.
+
+            - `Y`: 모바일 앱 환경인 경우
+            - `N`: 모바일 앱 환경이 아닌 경우
         TossBrandpayBrandpayOptionsUiButtonStyle:
           type: enum
           variants:
@@ -5794,7 +6113,8 @@ resources:
               optional: true
         TripleA:
           type: object
-          description: 'Triple-A bypass 파라미터'
+          description: |
+            **Triple-A bypass 파라미터**
           name: TripleABypass
           properties:
             payer_poi:
@@ -5839,23 +6159,30 @@ resources:
               optional: true
         Paymentwall:
           type: object
-          description: 'Paymentwall bypass 파라미터'
+          description: |
+            **Paymentwall bypass 파라미터**
           name: PaymentwallBypass
           properties:
             widget:
               type: string
               description: |
                 **위젯 코드**
+
+                `pw_1`과 `t3_1`만 입력 가능하며, 미설정시 기본(`pw_1`) 결제창이 활성화됩니다.
               optional: true
             ps:
               type: string
               description: |
-                **결제수단 코드**
+                **결제수단 단독 노출**
+
+                페이먼트월 결제수단 코드는 포트원 코드와 상이하므로, [PAYMENTWALL Docs](https://docs.paymentwall.com/reference/payment-system-shortcodes)에서 `Payment System short code`를 확인 후 입력해야 합니다.
               optional: true
             country_code:
               type: string
               description: |
-                **국가 코드 (ISO 3166 두 자리)**
+                **국가 코드**
+
+                지정된 국가에서 지원되는 결제수단이 결제창에 노출됩니다. [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)를 참고하여 해당하는 국가코드를 입력해야 합니다.
               optional: true
       PaymentBypass:
         type: object
@@ -8474,9 +8801,9 @@ resources:
           type: union
           name: SubscriptionRegistrationBypass
           description: |
-            **PG사별 추가 파라미터**
+            **결제대행사별 추가 파라미터**
 
-            PG사에 따라 빌링키 발급 또는 빌링키 발급 및 결제 파라미터를 사용합니다.
+            결제대행사에 따라 빌링키 발급 또는 빌링키 발급 및 결제 파라미터를 사용합니다. 각 결제대행사 연동 가이드를 참고해 주세요.
           types:
             - type: resourceRef
               $ref: '#/resources/entity/bypass/IssueBillingKeyBypass'
