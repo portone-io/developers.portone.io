@@ -1,4 +1,5 @@
 import type { ConvertToPgParam, PgOptions } from "~/state/interactive-docs";
+import { PaymentGateway } from "~/type";
 
 export const pgOptions = {
   toss: {
@@ -63,6 +64,10 @@ export const pgOptions = {
     payMethods: ["card"],
   },
 } as const satisfies PgOptions;
+
+export const QuickGuidePaymentGateway = PaymentGateway.extract(
+  Object.keys(pgOptions) as (keyof typeof pgOptions)[],
+);
 
 export type Params = {
   // Custrom params

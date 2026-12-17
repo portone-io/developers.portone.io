@@ -1,16 +1,19 @@
 import { createMemo } from "solid-js";
 import { Dynamic } from "solid-js/web";
 
-import { browserSdk } from "~/components/parameter/__generated__/index.ts";
+import { browserSdk as v1 } from "./__generated__/v1/index.ts";
+import { browserSdk as v2 } from "./__generated__/v2/index.ts";
 
-interface SDKParameterProps {
-  path: keyof typeof browserSdk;
+type SDKParameterProps = (
+  | { version: "v1"; path: keyof typeof v1 }
+  | { version?: "v2"; path: keyof typeof v2 }
+) & {
   ident?: string;
   optional?: boolean;
   /** default: `full` */
   mode?:
     "full" | "type-only" | "ident-only" | "ident-and-type" | "details-only";
-}
+};
 
 export function SDKParameter(props: SDKParameterProps) {
   const option = createMemo(() => {
@@ -23,9 +26,13 @@ export function SDKParameter(props: SDKParameterProps) {
     return "type";
   });
 
+  const resource = createMemo(() =>
+    props.version === "v1" ? v1[props.path] : v2[props.path],
+  );
+
   return (
     <Dynamic
-      component={browserSdk[props.path][option()]}
+      component={resource()[option()]}
       ident={props.ident}
       optional={props.optional}
     />

@@ -2,6 +2,7 @@
 title: 네이버페이(결제형)
 description: 네이버페이 결제형 연동 방법을 안내합니다.
 targetVersions: ["v1"]
+targetPg: naver
 versionVariants:
   v2: /opi/ko/integration/pg/v2/naverpay
 ---
@@ -87,7 +88,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
     **주요 파라미터 설명**
 
-    <Parameter flatten>
+    <Parameter sdk="v1/request/PaymentRequest" flatten>
       - channelKey: string
 
         **채널키**
@@ -98,7 +99,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         (최신 JavaScript SDK 버전부터 사용 가능합니다.)
 
-      - pg(deprecated)?: string
+      - `pg`
 
         **PG사 구분코드**
 
@@ -122,77 +123,59 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         **string** 이 아닌점에 유의하세요
 
-      - buyer\_name?: string
+      - `buyer_name`
 
-        **구매자 이름**
+      - `buyer_email`
 
-      - buyer\_email?: string
+      - `buyer_tel`
 
-        **구매자 이메일**
+      - `buyer_addr`
 
-      - buyer\_tel?: string
+      - `buyer_postcode`
 
-        **구매자 연락처**
+      - `tax_free`
 
-      - buyer\_addr?: string
+      - `notice_url`
 
-        **구매자 주소**
-
-      - buyer\_postcode?: string
-
-        **구매자 우편번호**
-
-      - tax\_free?: number
-
-        **면세금액**
-
-      - notice\_url?: string | string\[]
-
-        **웹훅 수신 URL**
-
-      - confirm\_url?: string
-
-        **Confirm process URL**
+      - `confirm_url`
 
       - custom\_data?: object
 
         **가맹점 커스텀 데이터**
 
-      - customer\_id?: string
+      - `customer_id`
 
-        **구매자 고유 ID**
-
-      - naverUseCfm?: string
+      - `naverUseCfm`
 
         **이용 완료일** (`yyyyMMdd` 형식의 문자열로 **결제 당일 또는 미래의 일자**여야 함)
 
         - 상품 유형에 따라 네이버페이-고객사 간 필수값으로 계약되는 경우 입력해야 하며, 결제일 정산/포인트 적립 대상이 아닌 고객사의 경우 파라미터를 설정하지 않아야 합니다.
 
-      - name: string
+      - `name`
 
         **제품명**
 
         네이버페이 내부적으로 `외 2개` 의 표현이 자동생성되므로 `xxxx 외 2개` 대신`naverProducts[0].name`(첫번째 상품명)으로 설정하길 권장합니다.
 
-      - naverPopupMode?: boolean
+      - `naverPopupMode`
 
         **결제창 팝업여부**
 
         `false`인 경우 페이지 리디렉션 방식으로 진행되며 `m_redirect_url`을 설정해야 합니다
 
-      - m\_redirect\_url?: string
+      - `m_redirect_url`
 
         **리다이렉트 URL**
 
         리디렉션 방식으로 진행(`naverPopupMode: false`)할 경우 결제 완료 후 리디렉션 될 URL
 
-      - naverPurchaserName?: string
+      - `naverPurchaserName`
 
         **구매자 이름**
 
         결제 상품이 고위험 업종에 해당하여 네이버페이 계약 당시 별도의 안내를 받은 **대상 고객사만 필수 입력**합니다.
 
-      - naverPurchaserBirthday?: string
+      - `naverPurchaserBirthday`
 
         **구매자 생년월일(yyyyMMdd)**
 
@@ -209,27 +192,27 @@ callback) 호출 후 **callback** 으로 수신 되며
         `naverProducts`는 다음 6개의 속성으로 하나의 상품 정보를 표현하는 객체의 배열입니다.
 
         <Parameter.Details>
-          - categoryType: string
+          - `categoryType`
 
             [공식 매뉴얼](http://developer.pay.naver.com/docs/v2/api#etc-etc_product) 참고
 
-          - categoryId: string
+          - `categoryId`
 
             [공식 매뉴얼](http://developer.pay.naver.com/docs/v2/api#etc-etc_product) 참고
 
-          - uid: string
+          - `uid`
 
             고객사 내부의 상품 고유 ID를 활용하는 것이 일반적이지만, 네이버페이 가이드 참고가 필요합니다. [공식 매뉴얼](http://developer.pay.naver.com/docs/v2/api#etc-etc_product)
 
-          - name: string
+          - `name`
 
             **주문상품의 명칭**
 
-          - count: number
+          - `count`
 
             **상품 주문 개수**
 
-          - payReferrer?: string
+          - `payReferrer`
 
             네이버 플랫폼의 타 서비스와 제휴계약 후 유입분석을 진행하는 경우에만 입력 [공식 매뉴얼](http://developer.pay.naver.com/docs/v2/api#etc-etc_product_ref)
 
@@ -241,7 +224,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
             종료일(yyyyMMdd, 예: 20160701) 결제 상품이 공연, 영화, 보험, 여행, 항공, 숙박인 경우 입력을 권장합니다. ( 숫자 허용 )
 
-          - sellerId?: string
+          - `sellerId`
 
             고객사가 하위 판매자를 식별하기 위한 고유 ID(영문 대소문자 및 숫자 허용)
 
@@ -255,7 +238,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         도서/공연 소득공제가 필요한 경우 해당 파라미터를 설정합니다.
 
-      - naverMerchantUserKey?: string
+      - `naverMerchantUserKey`
 
         **고객사의 사용자 키**
 
@@ -295,7 +278,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
     **주요 파라미터 설명**
 
-    <Parameter flatten>
+    <Parameter sdk="v1/request/IssueBillingKeyRequest" flatten>
       - channelKey: string
 
         **채널키**
@@ -306,7 +289,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         (최신 JavaScript SDK 버전부터 사용 가능합니다.)
 
-      - pg(deprecated)?: string
+      - `pg`
 
         **PG사 구분코드**
 
@@ -318,7 +301,7 @@ callback) 호출 후 **callback** 으로 수신 되며
           JS SDK를 가장 최신 버전으로 업그레이드 후 `channelKey` 파라미터로 채널 설정(PG사 구분)을 대체해주세요.
         </Hint>
 
-      - customer\_uid: string
+      - `customer_uid`
 
         **빌링키**
 
@@ -339,21 +322,13 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         정기/반복 결제 등록과정에서는 결제승인이 이뤄지지 않습니다.
 
-      - buyer\_name?: string
+      - `buyer_name`
 
-        **구매자 이름**
+      - `buyer_email`
 
-      - buyer\_email?: string
+      - `buyer_tel`
 
-        **구매자 이메일**
-
-      - buyer\_tel?: string
-
-        **구매자 연락처**
-
-      - notice\_url?: string | string\[]
-
-        **웹훅 수신 URL**
+      - `notice_url`
 
       - custom\_data?: object
 
@@ -382,7 +357,7 @@ callback) 호출 후 **callback** 으로 수신 되며
 
         `false`인 경우 페이지 리디렉션 방식으로 진행되며 `m_redirect_url`을 설정해야 합니다
 
-      - m\_redirect\_url?: string
+      - `m_redirect_url`
 
         **리다이렉트 URL**
 

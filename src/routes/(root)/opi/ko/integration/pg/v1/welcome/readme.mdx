@@ -2,6 +2,7 @@
 title: 웰컴페이먼츠
 description: 웰컴페이먼츠 연동 방법을 안내합니다.
 targetVersions: ["v1"]
+targetPg: welcome
 ---
 
 import Details from "~/components/gitbook/Details";
@@ -62,7 +63,7 @@ PC의 경우 **callback** 함수로 전달되고
       <Details.Summary><strong>주요 파라미터 설명</strong></Details.Summary>
 
       <Details.Content>
-        <Parameter flatten>
+        <Parameter sdk="v1/request/PaymentRequest" flatten>
           - channelKey: string
 
             **채널키**
@@ -73,7 +74,7 @@ PC의 경우 **callback** 함수로 전달되고
 
             (최신 JavaScript SDK 버전부터 사용 가능합니다.)
 
-          - pg(deprecated)?: string
+          - `pg`
 
             **PG사 구분코드**
 
@@ -110,11 +111,9 @@ PC의 경우 **callback** 함수로 전달되고
 
             **string** 이 아닌 점에 유의하세요.
 
-          - tax\_free?: number
+          - `tax_free`
 
-            **면세 금액**
-
-          - vat\_amount?: number
+          - `vat_amount`
 
             **부가세 금액**
 
@@ -134,19 +133,13 @@ PC의 경우 **callback** 함수로 전달되고
 
             주의: 웰컴페이먼츠의 경우 구매자 연락처는 필수 입력입니다.
 
-          - buyer\_email?: string
+          - `buyer_email`
 
-            **구매자 이메일 주소**
+          - `buyer_addr`
 
-          - buyer\_addr?: string
+          - `buyer_postcode`
 
-            **구매자 주소**
-
-          - buyer\_postcode?: string
-
-            **구매자 우편번호**
-
-          - m\_redirect\_url?: string
+          - `m_redirect_url`
 
             **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
 
@@ -162,13 +155,13 @@ PC의 경우 **callback** 함수로 전달되고
 
             주의: notice\_url 파라미터 설정시, 콘솔에 설정 된 웹훅 URL은 override 되며 notice\_url에 전달 한 주소로만 웹훅이 발송됩니다.
 
-          - confirm\_url?: string
+          - `confirm_url`
 
             **트랜잭션 승인 직전 최종 승인 여부를 질의 할 고객사 서버 URL**
 
             트랜잭션 승인 직전, 포트원 서버에서 confirm\_url로 트랜잭션 최종 승인 여부를 질의하게 되며 200 외의 응답을 받은 경우 트랜잭션은 중단됩니다.
 
-          - app\_scheme?: string
+          - `app_scheme`
 
             **IOS 앱에서 결제시 카드/은행 앱에서 인증 후 복귀 될 고객사 커스텀 앱 URL Scheme**
 
@@ -181,7 +174,7 @@ PC의 경우 **callback** 함수로 전달되고
             웰컴페이먼츠의 경우 KRW만 허용되며, 미 입력시 KRW로 자동 적용됩니다.
           </Parameter.TypeDef>
 
-          - language?: string
+          - `language`
 
             **결제창 언어 설정**
 
@@ -189,7 +182,7 @@ PC의 경우 **callback** 함수로 전달되고
             - en(영어)
             - zh(중국어)
 
-          - digital?: boolean
+          - `digital`
 
             **휴대폰 소액결제시 실물/컨텐츠 여부**
 
@@ -206,13 +199,13 @@ PC의 경우 **callback** 함수로 전달되고
 
             주의: 웰컴페이먼츠의 경우 무시되며 무조건 59초로 설정 됩니다.
 
-          - escrow?: boolean
+          - `escrow`
 
             **에스크로 결제 여부**
 
             웰컴페이먼츠의 경우, 카드/계좌이체/가상계좌 결제시 에스크로 결제가 허용됩니다.
 
-          - useCardPoint?: boolean
+          - `useCardPoint`
 
             **카드사 포인트 사용 여부**
 
@@ -220,11 +213,11 @@ PC의 경우 **callback** 함수로 전달되고
 
             카드사 포인트 사용(useCardPoint: true) 또는 기본값(=파라미터 전달하지 않음, 결제창에서 고객이 카드사 포인트 사용 여부 결정)만 사용 가능합니다.
 
-          - useFreeInterestFromMall?: boolean
+          - `useFreeInterestFromMall`
 
             **상점 부담 무이자 할부 사용 여부**
 
-          - period?: object
+          - `period`
 
             **서비스 제공 기간**
 
@@ -238,7 +231,7 @@ PC의 경우 **callback** 함수로 전달되고
             - 모바일: 날짜와 시간 모두 입력 가능하며 초는 무시됩니다.
 
             <Parameter.Details>
-              - from: string
+              - `from`
 
                 **서비스 제공 시작 시각**
 
@@ -247,7 +240,7 @@ PC의 경우 **callback** 함수로 전달되고
                 - YYYYMMDD
                 - YYYYMMDDHHmmss
 
-              - to: string
+              - `to`
 
                 **서비스 제공 종료 시각**
 
@@ -256,7 +249,7 @@ PC의 경우 **callback** 함수로 전달되고
                 - YYYYMMDD
                 - YYYYMMDDHHmmss
 
-              - interval?: string
+              - `interval`
 
                 **서비스 제공 간격**
 
@@ -264,21 +257,21 @@ PC의 경우 **callback** 함수로 전달되고
                 - 1y: 매년 정기결제
             </Parameter.Details>
 
-          - bypass?: object
+          - `bypass`
 
             <Parameter.Details>
-              - welcome?: object
+              - `welcome`
 
                 <Parameter.Details>
-                  - logo\_url?: string
+                  - `logo_url`
 
                     결제창에 노출 될 메인 로고 URL(크기: 89x19)로 **PC 전용** 파라미터입니다.
 
-                  - logo\_2nd?: string
+                  - `logo_2nd`
 
                     결제창에 노출 될 서브 로고 URL(크기: 64x13)로 **PC 전용** 파라미터입니다.
 
-                  - P\_CARD\_OPTION?: object
+                  - `P_CARD_OPTION`
 
                     **모바일 카드/간편결제 전용** 파라미터입니다.
 
@@ -295,9 +288,10 @@ PC의 경우 **callback** 함수로 전달되고
                        예2) selcode=14:onlycard=visa3d
 
                        - 안심결제: visa3d
-                       - ISP: isp
-                       - 간편결제: easypay 중 선택 적 표시
-                       - bypass.P\_ONLY\_EASYPAYCODE?: string
+                       - ISP 결제: `isp`
+                       - 간편결제: easypay
+
+                  - `P_ONLY_EASYPAYCODE`
 
                     카드 결제창 내 렌더링 될 간편 결제 리스트를 의미하며 **모바일 전용** 파라미터입니다.
 
@@ -310,7 +304,7 @@ PC의 경우 **callback** 함수로 전달되고
                     - 토스페이: TOSSPAY
                     - 네이버페이: NPAY
 
-                  - acceptmethod?: string\[]
+                  - `acceptmethod`
 
                     **PC - 카드 결제 전용 파라미터**
 
@@ -433,129 +427,129 @@ PC의 경우 **callback** 함수로 전달되고
       <Details.Summary><strong>주요 파라미터 설명</strong></Details.Summary>
 
       <Details.Content>
-        <Parameter.TypeDef ident="pg(deprecated)" type="'welcome'" optional>
-          **PG사 구분코드**
+        <Parameter sdk="v1/request/IssueBillingKeyRequest" flatten>
+          <Parameter.TypeDef ident="pg(deprecated)" type="'welcome'" optional>
+            **PG사 구분코드**
 
-          <Hint style="warning">
-            `pg` 파라미터는 지원 중단 예정입니다.
+            <Hint style="warning">
+              `pg` 파라미터는 지원 중단 예정입니다.
 
-            JS SDK를 가장 최신 버전으로 업그레이드 후 `channelKey` 파라미터로 채널 설정(PG사 구분)을 대체해주세요.
-          </Hint>
-        </Parameter.TypeDef>
+              JS SDK를 가장 최신 버전으로 업그레이드 후 `channelKey` 파라미터로 채널 설정(PG사 구분)을 대체해주세요.
+            </Hint>
+          </Parameter.TypeDef>
 
-        - merchant\_uid: string
+          - merchant\_uid: string
 
-          **주문 번호**
+            **주문 번호**
 
-          매번 고유하게 채번되어야 합니다.
+            매번 고유하게 채번되어야 합니다.
 
-        - amount: number
+          - amount: number
 
-          **결제 금액**
+            **결제 금액**
 
-          **string** 이 아닌 점에 유의하세요.
+            **string** 이 아닌 점에 유의하세요.
 
-          전달한 결제 금액 만큼 실제로 승인되지는 않으며, 단순히 빌링키 발급 창에 표기 용도입니다.
+            전달한 결제 금액 만큼 실제로 승인되지는 않으며, 단순히 빌링키 발급 창에 표기 용도입니다.
 
-        <Parameter.TypeDef ident="pay_method" type="'card'">
-          **빌링키 발급 수단**
+          <Parameter.TypeDef ident="pay_method" type="'card'">
+            **빌링키 발급 수단**
 
-          웰컴페이먼츠의 경우, 빌링키 발급 수단은 `card`만 허용되며 **반드시 `card`를 필수로 입력해주셔야** 합니다.
-        </Parameter.TypeDef>
+            웰컴페이먼츠의 경우, 빌링키 발급 수단은 `card`만 허용되며 **반드시 `card`를 필수로 입력해주셔야** 합니다.
+          </Parameter.TypeDef>
 
-        - customer\_uid: string
+          - `customer_uid`
 
-          **빌링키 발급 수단 고유 ID**
+            **빌링키 발급 수단 고유 ID**
 
-          고객사가 구매자의 빌링키 발급 수단을 특정하기 위해 채번한 고유 번호로 빌링키 발급시 필수 입력입니다.
+            고객사가 구매자의 빌링키 발급 수단을 특정하기 위해 채번한 고유 번호로 빌링키 발급시 필수 입력입니다.
 
-        - customer\_id?: string
+          - `customer_id`
 
-          **구매자 고유 ID**
+            **구매자 고유 ID**
 
-          고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다.
+            고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다.
 
-        - buyer\_name: string
+          - buyer\_name: string
 
-          **구매자 이름**
+            **구매자 이름**
 
-          주의: 웰컴페이먼츠의 경우 구매자 이름은 필수 입력입니다.
+            주의: 웰컴페이먼츠의 경우 구매자 이름은 필수 입력입니다.
 
-        - buyer\_tel: string
+          - buyer\_tel: string
 
-          **구매자 연락처**
+            **구매자 연락처**
 
-          주의: 웰컴페이먼츠의 경우 구매자 연락처는 필수 입력입니다.
+            주의: 웰컴페이먼츠의 경우 구매자 연락처는 필수 입력입니다.
 
-        - buyer\_email?: string
+          - `buyer_email`
 
-          **구매자 이메일 주소**
+          - `m_redirect_url`
 
-        - m\_redirect\_url?: string
+            **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
 
-          **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
+            주의: 웰컴페이먼츠의 경우 **모바일 환경에서 필수 입력**입니다.
 
-          주의: 웰컴페이먼츠의 경우 **모바일 환경에서 필수 입력**입니다.
+          <Parameter.TypeDef ident="notice_url" type="string | string[]" optional>
+            **트랜잭션 종료 후 웹훅이 발송 될 고객사 서버 URL**
 
-        <Parameter.TypeDef ident="notice_url" type="string | string[]" optional>
-          **트랜잭션 종료 후 웹훅이 발송 될 고객사 서버 URL**
+            주의: notice\_url 파라미터 설정시, 콘솔에 설정 된 웹훅 URL은 override 되며 notice\_url에 전달 한 주소로만 웹훅이 발송됩니다.
+          </Parameter.TypeDef>
 
-          주의: notice\_url 파라미터 설정시, 콘솔에 설정 된 웹훅 URL은 override 되며 notice\_url에 전달 한 주소로만 웹훅이 발송됩니다.
-        </Parameter.TypeDef>
+          - period?: object
 
-        - period?: object
+            **서비스 제공 기간**
 
-          **서비스 제공 기간**
+            (from과 to) 또는 interval 중 하나만 입력 가능합니다.
 
-          (from과 to) 또는 interval 중 하나만 입력 가능합니다.
+            (from과 to) 웰컴페이먼츠의 경우
 
-          (from과 to) 웰컴페이먼츠의 경우
-
-          - PC: 날짜까지만 입력 가능하며 시간은 무시됩니다.
-          - 모바일: 날짜와 시간 모두 입력 가능하며 초는 무시됩니다.
-
-          <Parameter.Details>
-            - from: string
-
-              **서비스 제공 시작 시각**
-
-              - YYYY-MM-DD
-              - YYYY-MM-DD HH:mm:ss
-              - YYYYMMDD
-              - YYYYMMDDHHmmss
-
-            - to: string
-
-              **서비스 제공 종료 시각**
-
-              - YYYY-MM-DD
-              - YYYY-MM-DD HH:mm:ss
-              - YYYYMMDD
-              - YYYYMMDDHHmmss
-
-            - interval?: string
-
-              **서비스 제공 간격**
-
-              - 1m: 매월 정기결제
-              - 1y: 매년 정기결제
-          </Parameter.Details>
-
-          - bypass?: object
+            - PC: 날짜까지만 입력 가능하며 시간은 무시됩니다.
+            - 모바일: 날짜와 시간 모두 입력 가능하며 초는 무시됩니다.
 
             <Parameter.Details>
-              - welcome?: object
+              - from: string
+
+                **서비스 제공 시작 시각**
+
+                - YYYY-MM-DD
+                - YYYY-MM-DD HH:mm:ss
+                - YYYYMMDD
+                - YYYYMMDDHHmmss
+
+              - to: string
+
+                **서비스 제공 종료 시각**
+
+                - YYYY-MM-DD
+                - YYYY-MM-DD HH:mm:ss
+                - YYYYMMDD
+                - YYYYMMDDHHmmss
+
+              - interval?: string
+
+                **서비스 제공 간격**
+
+                - 1m: 매월 정기결제
+                - 1y: 매년 정기결제
+            </Parameter.Details>
+
+          - `bypass`
+
+            <Parameter.Details>
+              - `welcome`
 
                 <Parameter.Details>
-                  - logo\_url?: string
+                  - `logo_url`
 
                     결제창에 노출 될 메인 로고 URL(크기: 89x19)로 **PC 전용** 파라미터입니다.
 
-                  - logo\_2nd?: string
+                  - `logo_2nd`
 
                     결제창에 노출 될 서브 로고 URL(크기: 64x13)로 **PC 전용** 파라미터입니다.
                 </Parameter.Details>
             </Parameter.Details>
+        </Parameter>
       </Details.Content>
     </Details>
 
@@ -599,180 +593,182 @@ PC의 경우 **callback** 함수로 전달되고
       <Details.Summary><strong>주요 파라미터 설명</strong></Details.Summary>
 
       <Details.Content>
-        <Parameter.TypeDef ident="pg(deprecated)" type="'welcome'" optional>
-          **PG사 구분코드**
-        </Parameter.TypeDef>
+        <Parameter sdk="v1/request/IssueBillingKeyAndPayRequest" flatten>
+          <Parameter.TypeDef ident="pg(deprecated)" type="'welcome'" optional>
+            **PG사 구분코드**
+          </Parameter.TypeDef>
 
-        - merchant\_uid: string
+          - merchant\_uid: string
 
-          **주문 번호**
+            **주문 번호**
 
-          매번 고유하게 채번되어야 합니다.
+            매번 고유하게 채번되어야 합니다.
 
-        - amount: number
+          - amount: number
 
-          **결제 금액**
+            **결제 금액**
 
-          **string** 이 아닌 점에 유의하세요.
+            **string** 이 아닌 점에 유의하세요.
 
-        <Parameter.TypeDef ident="pay_method" type="'phone'">
-          **빌링키 발급 및 결제 수단**
+          <Parameter.TypeDef ident="pay_method" type="'phone'">
+            **빌링키 발급 및 결제 수단**
 
-          - phone (휴대폰소액결제)
+            - phone (휴대폰소액결제)
 
-          웰컴페이먼츠의 경우, 빌링키 발급 동시에 결제 수단은 `phone`만 허용되며 **반드시 `phone`을 필수로 입력해주셔야** 합니다.
+            웰컴페이먼츠의 경우, 빌링키 발급 동시에 결제 수단은 `phone`만 허용되며 **반드시 `phone`을 필수로 입력해주셔야** 합니다.
+          </Parameter.TypeDef>
 
-          **빌링키 발급 수단 고유 ID**
+          - `customer_uid`
 
-          고객사가 구매자의 빌링키 발급 수단을 특정하기 위해 채번한 고유 번호로 빌링키 발급시 필수 입력입니다.
-        </Parameter.TypeDef>
+            **빌링키 발급 수단 고유 ID**
 
-        - customer\_id?: string
+            고객사가 구매자의 빌링키 발급 수단을 특정하기 위해 채번한 고유 번호로 빌링키 발급시 필수 입력입니다.
 
-          **구매자 고유 ID**
+          - `customer_id`
 
-          고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다.
+            **구매자 고유 ID**
 
-        - buyer\_name: string
+            고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다.
 
-          **구매자 이름**
+          - buyer\_name: string
 
-          주의: 웰컴페이먼츠의 경우 구매자 이름은 필수 입력입니다.
+            **구매자 이름**
 
-        - buyer\_tel: string
+            주의: 웰컴페이먼츠의 경우 구매자 이름은 필수 입력입니다.
 
-          **구매자 연락처**
+          - buyer\_tel: string
 
-          주의: 웰컴페이먼츠의 경우 구매자 연락처는 필수 입력입니다.
+            **구매자 연락처**
 
-        - buyer\_email?: string
+            주의: 웰컴페이먼츠의 경우 구매자 연락처는 필수 입력입니다.
 
-          **구매자 이메일 주소**
+          - `buyer_email`
 
-        - m\_redirect\_url?: string
+          - `m_redirect_url`
 
-          **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
+            **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
 
-          주의: 웰컴페이먼츠의 경우 **모바일 환경에서 필수 입력**입니다.
+            주의: 웰컴페이먼츠의 경우 **모바일 환경에서 필수 입력**입니다.
 
-        - notice\_url?: string 또는 **string\[]**
+          - `notice_url`
 
-          **트랜잭션 종료 후 웹훅이 발송 될 고객사 서버 URL**
+            **트랜잭션 종료 후 웹훅이 발송 될 고객사 서버 URL**
 
-          주의: notice\_url 파라미터 설정시, 콘솔에 설정 된 웹훅 URL은 override 되며 notice\_url에 전달 한 주소로만 웹훅이 발송됩니다.
+            주의: notice\_url 파라미터 설정시, 콘솔에 설정 된 웹훅 URL은 override 되며 notice\_url에 전달 한 주소로만 웹훅이 발송됩니다.
 
-        - confirm\_url?: string
+          - `confirm_url`
 
-          **트랜잭션 승인 직전 최종 승인 여부를 질의 할 고객사 서버 URL**
+            **트랜잭션 승인 직전 최종 승인 여부를 질의 할 고객사 서버 URL**
 
-          트랜잭션 승인 직전, 포트원 서버에서 confirm\_url로 트랜잭션 최종 승인 여부를 질의하게 되며 200 외의 응답을 받은 경우 트랜잭션은 중단됩니다.
+            트랜잭션 승인 직전, 포트원 서버에서 confirm\_url로 트랜잭션 최종 승인 여부를 질의하게 되며 200 외의 응답을 받은 경우 트랜잭션은 중단됩니다.
 
-        <Parameter.TypeDef ident="currency" type="'KRW'" optional>
-          **결제 통화**
+          <Parameter.TypeDef ident="currency" type="'KRW'" optional>
+            **결제 통화**
 
-          웰컴페이먼츠의 경우 KRW만 허용되며, 미 입력시 KRW로 자동 적용됩니다.
-        </Parameter.TypeDef>
+            웰컴페이먼츠의 경우 KRW만 허용되며, 미 입력시 KRW로 자동 적용됩니다.
+          </Parameter.TypeDef>
 
-        - digital: boolean
+          - digital: boolean
 
-          **실물/컨텐츠 여부**
+            **실물/컨텐츠 여부**
 
-        - period?: object
+          - `period`
 
-          **서비스 제공 기간**
+            **서비스 제공 기간**
 
-          (from과 to) 또는 interval 중 하나만 입력 가능합니다.
+            (from과 to) 또는 interval 중 하나만 입력 가능합니다.
 
-          (from과 to) 웰컴페이먼츠의 경우
+            (from과 to) 웰컴페이먼츠의 경우
 
-          - PC: 날짜까지만 입력 가능하며 시간은 무시됩니다.
-          - 모바일: 날짜와 시간 모두 입력 가능하며 초는 무시됩니다.
+            - PC: 날짜까지만 입력 가능하며 시간은 무시됩니다.
+            - 모바일: 날짜와 시간 모두 입력 가능하며 초는 무시됩니다.
 
-          <Parameter.Details>
-            - from: string
+            <Parameter.Details>
+              - `from`
 
-              **서비스 제공 시작 시각**
+                **서비스 제공 시작 시각**
 
-              - YYYY-MM-DD
-              - YYYY-MM-DD HH:mm:ss
-              - YYYYMMDD
-              - YYYYMMDDHHmmss
+                - YYYY-MM-DD
+                - YYYY-MM-DD HH:mm:ss
+                - YYYYMMDD
+                - YYYYMMDDHHmmss
 
-            - to: string
+              - `to`
 
-              **서비스 제공 종료 시각**
+                **서비스 제공 종료 시각**
 
-              - YYYY-MM-DD
-              - YYYY-MM-DD HH:mm:ss
-              - YYYYMMDD
-              - YYYYMMDDHHmmss
+                - YYYY-MM-DD
+                - YYYY-MM-DD HH:mm:ss
+                - YYYYMMDD
+                - YYYYMMDDHHmmss
 
-            - interval?: string
+              - `interval`
 
-              **서비스 제공 간격**
+                **서비스 제공 간격**
 
-              - 1m: 매월 정기결제
-              - 1y: 매년 정기결제
-          </Parameter.Details>
+                - 1m: 매월 정기결제
+                - 1y: 매년 정기결제
+            </Parameter.Details>
 
-        - bypass?: object
+          - `bypass`
 
-          <Parameter.Details>
-            - welcome?: object
+            <Parameter.Details>
+              - `welcome`
 
-              <Parameter.Details>
-                - acceptmethod?: string\[]
+                <Parameter.Details>
+                  - `acceptmethod`
 
-                  **PC - 휴대폰 소액 결제 전용 파라미터**
+                    **PC - 휴대폰 소액 결제 전용 파라미터**
 
-                  |형식                       |설명                                                                                                                                                                                                                                                                                                                                                         |
-                  |---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-                  |hppdefaultcorp(통신사 코드)|휴대폰 소액결제시 기본 선택되어있는 통신사 <br /> - 기본: 기본 선택되어있는 통신사 없음 <br /> 예) KT 기본 선택 → ”hppdefaultcorp(KT)” 전달 <br /> - SKT: `SKT` <br /> - KT: `KTF` <br /> - LG 유플러스: `LGT` <br /> - 알뜰폰 전체: `MVNO` <br /> - 알뜰폰 CJ 헬로 모바일: `CJH` <br /> - 알뜰폰 티플러스: `KCT` <br /> - 알뜰폰 SK 세븐모바일: `SKL` <br />|
-                  |hppnofix(N 또는 Y)         |휴대폰 소액결제창에 자동 입력되는 `buyer_tel`값을 수정할 수 있는지 여부 <br /> - 기본값: 수정 가능 <br /> - Y : 수정 불가능 <br /> - N : 수정 가능(기본) <br />                                                                                                                                                                                              |
+                    |형식                       |설명                                                                                                                                                                                                                                                                                                                                                         |
+                    |---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+                    |hppdefaultcorp(통신사 코드)|휴대폰 소액결제시 기본 선택되어있는 통신사 <br /> - 기본: 기본 선택되어있는 통신사 없음 <br /> 예) KT 기본 선택 → ”hppdefaultcorp(KT)” 전달 <br /> - SKT: `SKT` <br /> - KT: `KTF` <br /> - LG 유플러스: `LGT` <br /> - 알뜰폰 전체: `MVNO` <br /> - 알뜰폰 CJ 헬로 모바일: `CJH` <br /> - 알뜰폰 티플러스: `KCT` <br /> - 알뜰폰 SK 세븐모바일: `SKL` <br />|
+                    |hppnofix(N 또는 Y)         |휴대폰 소액결제창에 자동 입력되는 `buyer_tel`값을 수정할 수 있는지 여부 <br /> - 기본값: 수정 가능 <br /> - Y : 수정 불가능 <br /> - N : 수정 가능(기본) <br />                                                                                                                                                                                              |
 
-                  ```json
-                  {
-                    "channelKey": "{콘솔 내 연동 정보의 채널키}",
-                    "bypass": {
-                      "welcome": {
-                        "acceptmethod": [
-                          "SKIN(#fc6b2d)", // 결제창 배경 색상 #fc6b2d
-                          "below1000", // 1,000원 이하 결제 허용
-                          "paypopup", // 안심 클릭을 팝업으로 렌더링
-                          "onlyeasypaycode(kakaopay:payco)", // 카드 결제창 내 간편결제는 카카오페이와 페이코만 렌더링
-                          "hppdefaultcorp(KT)", // 휴대폰 소액결제시 KT 기본 선택
-                          "hppnofix(Y)" // 휴대폰 소액결제시 결제 창 내에서 구매자 전화번호 수정 불가능
-                        ]
+                    ```json
+                    {
+                      "channelKey": "{콘솔 내 연동 정보의 채널키}",
+                      "bypass": {
+                        "welcome": {
+                          "acceptmethod": [
+                            "SKIN(#fc6b2d)", // 결제창 배경 색상 #fc6b2d
+                            "below1000", // 1,000원 이하 결제 허용
+                            "paypopup", // 안심 클릭을 팝업으로 렌더링
+                            "onlyeasypaycode(kakaopay:payco)", // 카드 결제창 내 간편결제는 카카오페이와 페이코만 렌더링
+                            "hppdefaultcorp(KT)", // 휴대폰 소액결제시 KT 기본 선택
+                            "hppnofix(Y)" // 휴대폰 소액결제시 결제 창 내에서 구매자 전화번호 수정 불가능
+                          ]
+                        }
                       }
                     }
-                  }
-                  ```
+                    ```
 
-                - P\_RESERVED?: string\[]
+                  - `P_RESERVED`
 
-                  **모바일 - 휴대폰 소액 결제 전용 파라미터**
+                    **모바일 - 휴대폰 소액 결제 전용 파라미터**
 
-                  |형식                          |설명                                                                                                                                                                                                                                                                                                                                                     |
-                  |------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-                  |hpp\_default\_corp=통신사 코드|휴대폰 소액결제시 기본 선택되어있는 통신사 <br /> - 기본: 기본 선택되어있는 통신사 없음 <br /> 예) KT 기본 선택 → ”hpp\_default\_corp=KT” 전달 <br /> - SKT: `SKT` <br /> - KT: `KTF` <br /> - LG 유플러스: `LGT` <br /> - 알뜰폰 전체: `MVNO` <br /> - 알뜰폰 CJ 헬로 모바일: `CJH` <br /> - 알뜰폰 티플러스: `KCT` <br /> - 알뜰폰 SK 세븐모바일: `SKL`|
-                  |hpp\_nofix=Y 또는 N           |휴대폰 소액결제창에 자동 입력되는 buyer\_tel값을 수정할 수 있는지 여부 <br /> - 기본: 수정 가능 <br /> - Y : 수정 불가능 <br /> - N : 수정 가능(기본) <br />                                                                                                                                                                                             |
+                    |형식                          |설명                                                                                                                                                                                                                                                                                                                                                     |
+                    |------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+                    |hpp\_default\_corp=통신사 코드|휴대폰 소액결제시 기본 선택되어있는 통신사 <br /> - 기본: 기본 선택되어있는 통신사 없음 <br /> 예) KT 기본 선택 → ”hpp\_default\_corp=KT” 전달 <br /> - SKT: `SKT` <br /> - KT: `KTF` <br /> - LG 유플러스: `LGT` <br /> - 알뜰폰 전체: `MVNO` <br /> - 알뜰폰 CJ 헬로 모바일: `CJH` <br /> - 알뜰폰 티플러스: `KCT` <br /> - 알뜰폰 SK 세븐모바일: `SKL`|
+                    |hpp\_nofix=Y 또는 N           |휴대폰 소액결제창에 자동 입력되는 buyer\_tel값을 수정할 수 있는지 여부 <br /> - 기본: 수정 가능 <br /> - Y : 수정 불가능 <br /> - N : 수정 가능(기본) <br />                                                                                                                                                                                             |
 
-                  ```json
-                  {
-                    "channelKey": "{콘솔 내 연동 정보의 채널키}",
-                    "bypass": {
-                      "welcome": {
-                        "P_RESERVED": [
-                          "below1000=Y", // 1,000원 이하 결제 허용
-                          "hpp_default_corp=KT", // 휴대폰 소액결제시 KT 기본 선택
-                          "hppnofix=Y" // 휴대폰 소액결제시 결제 창 내에서 구매자 전화번호 수정 불가능
-                        ]
+                    ```json
+                    {
+                      "channelKey": "{콘솔 내 연동 정보의 채널키}",
+                      "bypass": {
+                        "welcome": {
+                          "P_RESERVED": [
+                            "below1000=Y", // 1,000원 이하 결제 허용
+                            "hpp_default_corp=KT", // 휴대폰 소액결제시 KT 기본 선택
+                            "hppnofix=Y" // 휴대폰 소액결제시 결제 창 내에서 구매자 전화번호 수정 불가능
+                          ]
+                        }
                       }
                     }
-                  }
-                  ```
-              </Parameter.Details>
-          </Parameter.Details>
+                    ```
+                </Parameter.Details>
+            </Parameter.Details>
+        </Parameter>
       </Details.Content>
     </Details>
 

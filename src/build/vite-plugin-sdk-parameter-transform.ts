@@ -1,3 +1,4 @@
+import { sdkVersion } from "@portone-io/browser-sdk-mdx-codegen";
 import type { Plugin } from "vite";
 
 /**
@@ -27,6 +28,8 @@ export function sdkParameterTransform(): Plugin {
 
         // <SDKParameter ... /> 태그 파싱
         const tagPattern = /<SDKParameter\s+((?:[^/]|\/(?!>))*?)\/>/g;
+        // 동적 속성은 런타임 컴포넌트에서 처리합니다.
+        if (/<SDKParameter\s[^>]*\bversion\s*=\s*\{/.test(code)) return;
         const entries: {
           key: string;
           importPath: string;
@@ -36,15 +39,15 @@ export function sdkParameterTransform(): Plugin {
 
         result = result.replace(tagPattern, (_match, attrsStr: string) => {
           const path = extractAttr(attrsStr, "path");
+          const version = sdkVersion(extractAttr(attrsStr, "version"));
           const mode = extractAttr(attrsStr, "mode");
           const ident = extractAttr(attrsStr, "ident");
           const hasOptional = /\boptional\b/.test(attrsStr);
 
           if (!path) return _match; // path가 없으면 변환하지 않음
 
-          // path → import 경로 매핑: "#/resources/X" → "~/components/parameter/__generated__/X/index.ts"
           const resourcePath = path.replace(/^#\/resources\//, "");
-          const importPath = `~/components/parameter/__generated__/${resourcePath}/index.ts`;
+          const importPath = `~/components/parameter/__generated__/${version}/${resourcePath}/index.ts`;
 
           // mode → export 이름 매핑
           const exportName = modeToExport(mode);
@@ -100,7 +103,7 @@ export function sdkParameterTransform(): Plugin {
 }
 
 function extractAttr(attrs: string, name: string): string | undefined {
-  const pattern = new RegExp(`${name}=["']([^"']*)["']`);
+  const pattern = new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`);
   const match = pattern.exec(attrs);
   return match?.[1];
 }

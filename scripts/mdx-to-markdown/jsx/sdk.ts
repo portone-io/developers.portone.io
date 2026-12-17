@@ -1,3 +1,4 @@
+import { schemaFiles, sdkVersion } from "@portone-io/browser-sdk-mdx-codegen";
 import type {
   BlockContent,
   Link,
@@ -65,7 +66,8 @@ export function handleSDKParameterComponent(
   };
 
   // Create the definition link
-  const linkUrl = `https://developers.portone.io/schema/browser-sdk.yml${path}`;
+  const file = schemaFiles[sdkVersion(props.version)];
+  const linkUrl = `https://developers.portone.io/schema/${file}${path}`;
   const linkText: Text = {
     type: "text",
     value: "definition link",

@@ -111,6 +111,7 @@ export async function generateLlmsTxtFiles(
 
 ### V1 스키마 파일
 
+- [V1 브라우저 SDK 스키마](https://developers.portone.io/schema/browser-sdk-v1.yml)
 - [V1 OpenAPI YAML](https://developers.portone.io/schema/v1.openapi.yml)
 - [V1 OpenAPI JSON](https://developers.portone.io/schema/v1.openapi.json)
 

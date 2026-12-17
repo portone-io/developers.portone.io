@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { remarkSdkFields } from "@portone-io/browser-sdk-mdx-codegen";
 import type { Literal, Root } from "mdast";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -65,6 +66,7 @@ export async function parseMdxFile(filePath: string): Promise<MdxParseResult> {
     .use(remarkMdx)
     .use(remarkFrontmatter, ["yaml"])
     .use(remarkGfm)
+    .use(remarkSdkFields)
     .use(() => (tree) => {
       // AST 저장
       result.ast = tree as Root;

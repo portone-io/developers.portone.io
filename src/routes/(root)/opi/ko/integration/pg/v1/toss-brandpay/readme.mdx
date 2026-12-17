@@ -3,6 +3,7 @@ emoji: ⌨
 title: 토스페이먼츠 브랜드페이
 description: 토스페이먼츠 브랜드페이 연동 방법을 안내합니다.
 targetVersions: ["v1"]
+targetPg: toss_brandpay
 ---
 
 import Figure from "~/components/Figure";
@@ -82,7 +83,7 @@ import Parameter from "~/components/parameter/Parameter";
       <Details.Summary><strong>주요 파라미터 설명</strong></Details.Summary>
 
       <Details.Content>
-        <Parameter flatten>
+        <Parameter sdk="v1/request/PaymentRequest" flatten>
           - channelKey: string
 
             **채널키**
@@ -93,7 +94,7 @@ import Parameter from "~/components/parameter/Parameter";
 
             (최신 JavaScript SDK 버전부터 사용 가능합니다.)
 
-          - pg(deprecated)?: string
+          - `pg`
 
             **PG사 구분코드**
 
@@ -117,9 +118,7 @@ import Parameter from "~/components/parameter/Parameter";
 
             매번 고유하게 채번되어야 합니다.
 
-          - name: string
-
-            **주문명**
+          - `name`
 
           - amount: number
 
@@ -127,37 +126,23 @@ import Parameter from "~/components/parameter/Parameter";
 
             브랜드페이는 원화 결제만 지원합니다. KRW 기준으로 금액을 입력해주세요.
 
-          - buyer\_name?: string
+          - `buyer_name`
 
-            **구매자 이름**
-
-          - buyer\_email?: string
+          - `buyer_email`
 
             **구매자 email 주소**
 
-          - buyer\_tel?: string
+          - `buyer_tel`
 
-            **구매자 연락처**
+          - `buyer_addr`
 
-          - buyer\_addr?: string
+          - `buyer_postcode`
 
-            **구매자 주소**
+          - `tax_free`
 
-          - buyer\_postcode?: string
+          - `notice_url`
 
-            **구매자 우편번호**
-
-          - tax\_free?: number
-
-            **면세금액**
-
-          - notice\_url?: string | string\[]
-
-            **웹훅 수신 URL**
-
-          - confirm\_url?: string
-
-            **Confirm process URL**
+          - `confirm_url`
 
           - custom\_data?: object
 
@@ -170,10 +155,10 @@ import Parameter from "~/components/parameter/Parameter";
             고객 ID입니다. 다른사용자에게 노출될 경우, 악의적 사용에 대한 문제가 있음으로 자동 증가하는 숫자는 허용되지 않습니다.\
             UUID 등 유추가 불가능한 무작위 값을 사용하시길 권장드립니다.
 
-          - bypass?: object
+          - `bypass`
 
             <Parameter.Details>
-              - isCulturalExpense?: boolean
+              - `isCulturalExpense`
 
                 **도서 문화비 결제 여부**
 
@@ -227,50 +212,62 @@ import Parameter from "~/components/parameter/Parameter";
     );
     ```
 
-    <Parameter flatten>
-      - bypass?: object
+    <Parameter sdk="v1/request/PaymentRequest" flatten>
+      - `bypass`
 
         <Parameter.Details>
-          - toss\_brandpay?: object
+          - `toss_brandpay`
 
             <Parameter.Details>
-              - brandpayOptions?: object
+              - `brandpayOptions`
 
                 <Parameter.Details>
-                  - buttonStyle?: string
+                  - `ui`
 
-                    **버튼스타일 구분코드**
+                    <Parameter.Details>
+                      - `buttonStyle`
 
-                    - 버튼 스타일입니다. 값을 넣지 않으면 기본값인 `default`로 설정됩니다.
-                    - `default`로 설정하면 모서리가 둥글고 주변에 여백을 가진 버튼을 사용할 수 있고, `full`로 설정하면 하단 영역이 전부 채워지는 형태의 버튼을 사용할 수 있습니다.
+                        **버튼스타일 구분코드**
 
-                  - highlightColor?: string
+                        - 버튼 스타일입니다. 값을 넣지 않으면 기본값인 `default`로 설정됩니다.
+                        - `default`로 설정하면 모서리가 둥글고 주변에 여백을 가진 버튼을 사용할 수 있고, `full`로 설정하면 하단 영역이 전부 채워지는 형태의 버튼을 사용할 수 있습니다.
 
-                    **UI 메인 색상**
+                      - `highlightColor`
 
-                    - UI의 메인 색상입니다.
-                    - 값을 넣지 않으면 기본 색상인 `#3182f6`로 설정됩니다.
-                    - [웹에서 사용할 수 있는 색상 코드 형식](http://developer.mozilla.org/ko/docs/Web/CSS/color_value)을 모두 사용할 수 있습니다.
+                        **UI 메인 색상**
 
-                  - navigationBar.visible?: boolean
+                        - UI의 메인 색상입니다.
+                        - 값을 넣지 않으면 기본 색상인 `#3182f6`로 설정됩니다.
+                        - [웹에서 사용할 수 있는 색상 코드 형식](http://developer.mozilla.org/ko/docs/Web/CSS/color_value)을 모두 사용할 수 있습니다.
 
-                    **내비게이션 바 사용 여부**
+                      - `navigationBar`
 
-                    - 화면 뒤로 가기 기능을 제공하는 내비게이션 바 사용 여부입니다.
-                    - 값을 넣지 않으면 기본값인 `true`로 설정됩니다.
-                    - 내비게이션 바를 사용하지 않으려면 `false`로 설정해야 합니다.
+                        <Parameter.Details>
+                          - `visible`
 
-                  - navigationBar.paddingTop?: number
+                            **내비게이션 바 사용 여부**
 
-                    **내비게이션 바 상단 여백**
+                            - 화면 뒤로 가기 기능을 제공하는 내비게이션 바 사용 여부입니다.
+                            - 값을 넣지 않으면 기본값인 `true`로 설정됩니다.
+                            - 내비게이션 바를 사용하지 않으려면 `false`로 설정해야 합니다.
 
-                    - 내비게이션 바 위쪽에 설정할 여백 값입니다. 값의 단위는 `px`입니다.
+                          - `paddingTop`
 
-                  - labels.oneTouchPay?: string
+                            **내비게이션 바 상단 여백**
 
-                    **원터치결제 대체 텍스트**
+                            - 내비게이션 바 위쪽에 설정할 여백 값입니다. 값의 단위는 `px`입니다.
+                        </Parameter.Details>
 
-                    - UI에 표시되는 `원터치결제`를 대신해 사용할 텍스트입니다. 값을 넣지 않으면 `원터치결제`로 표시됩니다.
+                      - `labels`
+
+                        <Parameter.Details>
+                          - `oneTouchPay`
+
+                            **원터치결제 대체 텍스트**
+
+                            - UI에 표시되는 `원터치결제`를 대신해 사용할 텍스트입니다. 값을 넣지 않으면 `원터치결제`로 표시됩니다.
+                        </Parameter.Details>
+                    </Parameter.Details>
                 </Parameter.Details>
             </Parameter.Details>
         </Parameter.Details>
@@ -334,8 +331,8 @@ import Parameter from "~/components/parameter/Parameter";
       - **`bypass.customerIdentifier`**
     </Hint>
 
-    <Parameter flatten>
-      - useCardPoint?: boolean
+    <Parameter sdk="v1/request/PaymentRequest" flatten>
+      - `useCardPoint`
 
         **카드사 포인트 사용 여부**
 
@@ -343,14 +340,14 @@ import Parameter from "~/components/parameter/Parameter";
         - `true` 입력 시 카드사 포인트 사용이 가능하며, 입력하지 않는 경우 기본값은 `false`입니다.
         - (단, 카드사 포인트를 사용하기 위해서는 사전에 토스페이먼츠를 통해 계약이 진행되어야 합니다.)
 
-      - display?: object
+      - `display`
 
         **결제창에 렌더링될 카드 할부 개월수 리스트 설정값**
 
         할부결제는 **5만원 이상 결제 요청시**에만 이용 가능합니다.
 
         <Parameter.Details>
-          - card\_quota: number[]
+          - `card_quota`
 
             **할부 개월수**
 
@@ -361,27 +358,27 @@ import Parameter from "~/components/parameter/Parameter";
             - `3`: 일시불을 포함한 2,3개월까지 할부개월 선택 가능
         </Parameter.Details>
 
-      - bypass?: object
+      - `bypass`
 
         <Parameter.Details>
-          - cashReceiptType?: string
+          - `cashReceiptType`
 
             **현금영수증 발급 타입**
 
             - `unable`로 설정시 현금영수증을 발행하지 않으며, `personal`로 설정 시에는 소득 공제용, `corporate`으로 설정 시에는 지출 증빙용으로 현금영수증을 발급합니다.
             - `anonymous`으로 설정하는 경우 현금영수증 자진발급됩니다. 기본값은 `unable`입니다.
 
-          - customerIdentifier?: string
+          - `customerIdentifier`
 
             **현금영수증 발급 식별번호**
 
             - 현금영수증 발급을 위한 식별번호입니다.
             - 현금영수증 종류에 따라 휴대폰번호, 사업자등록번호, 현금영수증 카드번호를 입력할 수 있습니다.
 
-          - toss\_brandpay?: object
+          - `toss_brandpay`
           
             <Parameter.Details>
-              - discountCode?: string
+              - `discountCode`
 
                 **카드사 즉시 할인 코드**
 

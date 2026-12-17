@@ -2,6 +2,7 @@
 title: KCP 퀵페이 (자체 간편결제)
 description: NHN KCP 퀵페이 결제 연동 방법을 안내합니다.
 targetVersions: ["v1"]
+targetPg: kcp
 ---
 
 import Details from "~/components/gitbook/Details";
@@ -411,7 +412,7 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
 
 #### 주요 파라미터
 
-<Parameter flatten>
+<Parameter sdk="v1/request/PaymentRequest" flatten>
   - channelKey: string
 
     **채널키**
@@ -422,7 +423,7 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
 
     (최신 JavaScript SDK 버전부터 사용 가능합니다.)
 
-  - pg(deprecated)?: string
+  - `pg`
 
     **PG사 구분코드**
 
@@ -435,7 +436,7 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
       JS SDK를 가장 최신 버전으로 업그레이드 후 `channelKey` 파라미터로 채널 설정(PG사 구분)을 대체해주세요.
     </Hint>
 
-  - pay\_method?: string
+  - `pay_method`
 
     **결제수단 구분코드**
 
@@ -457,7 +458,7 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
 
     결제 요청 시 필수 입력입니다.
 
-  - customer\_uid?: string
+  - `customer_uid`
 
     **결제 수단에 대한 고유 식별값**
 
@@ -469,7 +470,7 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
     **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
 
     <Parameter.Details>
-      - kcpQuick?: object
+      - `kcpQuick`
 
         **KCP 퀵페이 설정정보**
 
@@ -522,14 +523,14 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
             고객사에서 결제유저를 식별하기 위한 값
             최대 16글자까지 입력가능하며, 하나의 유저가 여러 개의 결제수단을 등록하는 경우 동일한 `memberID`를 입력해야 합니다.
 
-          - deviceID?: string
+          - `deviceID`
 
             **디바이스 식별값**
 
             고객 단말기별 고유한 아이디를 전달해주시면 됩니다.
             미 입력시 고객이 사용한 브라우저 정보(User-Agent)가 입력됩니다.
 
-          - noAuth?: boolean
+          - `noAuth`
 
             **무인증 등록/결제 여부**
 
@@ -538,13 +539,13 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
             - true : 무인증 결제
             - false : 인증 결제
 
-          - installment?: number
+          - `installment`
 
             **할부 개월수**
 
             입력하지 않는 경우 일시불로 진행됩니다.
 
-          - useCardPoint?: boolean
+          - `useCardPoint`
 
             **카드사 포인트 결제 여부**
 
@@ -575,28 +576,31 @@ KCP 퀵페이 기준으로 작성한 예시 코드는 아래와 같습니다.
           - prepaidOfflinePaymentInfoRequest?: object
 
             **선불머니 현장결제 내역 상세 조회 요청**
-            - tradeId: string
 
-              **선불머니 거래내역조회 응답의 tradeId**
+            <Parameter.Details>
+              - tradeId: string
 
-            - tradeNo: string
+                **선불머니 거래내역조회 응답의 tradeId**
 
-              **KCP 거래 고유번호**
+              - tradeNo: string
 
-            - point: number
+                **KCP 거래 고유번호**
 
-              **결제 금액 (사용된 선불머니 금액)**
+              - point: number
 
-            - useDt: string
+                **결제 금액 (사용된 선불머니 금액)**
 
-              **선불머니 거래일시**
+              - useDt: string
 
-            - btid: string
+                **선불머니 거래일시**
 
-              **고객사 생성 거래 등록번호**
+              - btid: string
 
-              거래 상세 조회 요청 시 고객사에서 `btid` 값을 생성하여 전달해 주시기 바랍니다.
-              전달해 주신 `btid` 값으로 KCP에서 고객사 서버를 호출하여 유효성 검증이 진행됩니다.
+                **고객사 생성 거래 등록번호**
+
+                거래 상세 조회 요청 시 고객사에서 `btid` 값을 생성하여 전달해 주시기 바랍니다.
+                전달해 주신 `btid` 값으로 KCP에서 고객사 서버를 호출하여 유효성 검증이 진행됩니다.
+            </Parameter.Details>
         </Parameter.Details>
     </Parameter.Details>
 </Parameter>

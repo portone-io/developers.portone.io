@@ -1,6 +1,9 @@
 import YAML from "yaml";
 
+import type { SdkVersion } from "./version.ts";
+
 export interface Schema {
+  sdkVersion: SdkVersion;
   flags: Record<string, Flag>;
   resources: Resource;
   methods: Record<string, Method>;
@@ -24,7 +27,10 @@ export type ParameterType =
   | { type: "string" }
   | { type: "stringLiteral"; value: string }
   | { type: "integer" }
+  | { type: "number" }
   | { type: "boolean" }
+  | { type: "booleanLiteral"; value: boolean }
+  | { type: "nullLiteral" }
   | { type: "array"; items: Parameter; hideIfEmpty?: boolean }
   | {
       type: "object";
@@ -42,7 +48,11 @@ export type ParameterType =
       properties: Record<string, Parameter>;
       hideIfEmpty?: boolean;
     }
-  | { type: "union"; types: Parameter[]; hideIfEmpty?: boolean }
+  | {
+      type: "union";
+      types: (Parameter & { alias?: string })[];
+      hideIfEmpty?: boolean;
+    }
   | { type: "intersection"; types: Parameter[]; hideIfEmpty?: boolean }
   | {
       type: "discriminatedUnion";
@@ -57,7 +67,8 @@ export type ParameterType =
       transactionType?: string;
       properties: Record<string, Parameter>;
     }
-  | { type: "json" };
+  | { type: "json" }
+  | { type: "jsonValue" };
 
 export interface EnumVariant {
   description?: string;
