@@ -2471,6 +2471,12 @@ resources:
           type: string
           description: |
             **상품 ID**
+
+            상품 정보의 각 항목을 고유하게 식별하는 값입니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 40바이트 이내로 입력해야 합니다.
+            </PgSection>
         name:
           type: string
           description: |
@@ -2479,11 +2485,17 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 50바이트까지만 전달됩니다.
+            </PgSection>
         code:
           type: string
           optional: true
           description: |
             **상품 코드**
+
+            상품의 종류를 고유하게 식별하는 값입니다. 상품 정보 내의 여러 항목이 같은 코드를 공유할 수 있습니다.
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠의 경우 필수입니다.
@@ -2580,6 +2592,10 @@ resources:
             <PgSection pgName={(name) => ['ksnet'].includes(name)}>
             KSNET에서 카카오페이 UI를 직접 열 때 필수입니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
         address:
           type: string
           optional: true
@@ -2594,9 +2610,14 @@ resources:
           optional: true
           description: 우편번호
         email:
+          description: |
+            **이메일**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 이메일
         businessName:
           type: string
           optional: true
@@ -2620,7 +2641,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
-            헥토파이낸셜 해외결제에서 상점 이름으로 전달됩니다.
+            헥토파이낸셜 해외결제에서 상점 이름으로 전달됩니다. UTF-8 기준 최대 100바이트까지 허용합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 국민카드, 우리카드, 하나카드, 농협카드, 삼성카드, 현대카드, 롯데카드, 신한카드, 씨티카드를 다이렉트 호출하는 경우 필수입니다.
             </PgSection>
         businessRegistrationNumber:
           type: string
@@ -2632,25 +2657,62 @@ resources:
             나이스페이먼츠에 전달됩니다. 매출전표에 판매사업자 사업자등록번호로 기재됩니다.
             </PgSection>
 
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 국민카드, 우리카드, 하나카드, 농협카드, 삼성카드, 현대카드, 롯데카드, 신한카드, 씨티카드를 다이렉트 호출하는 경우 필수입니다.
+            </PgSection>
+
         storeName:
           type: string
           optional: true
           description: |
             **상점명**
 
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에 결제 서비스명으로 전달됩니다. EUC-KR 기준 20바이트(한글 10자, 영문 20자) 이내로 입력해야 하며, 삼성페이와 토스페이 결제 시 필수입니다.
+            </PgSection>
+
         storeNameShort:
+          description: |
+            **상점명 (약어)**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 약어
         storeNameEn:
+          description: |
+            **상점명 (영문)**
+
+            알파벳만 허용합니다.
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 영문
         storeNameKana:
+          description: |
+            **상점명 (후리가나)**
+
+            가타카나만 허용합니다.
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 후리카나 (일본어 읽는법 표기)
         openingHours:
+          description: |
+            **상점 영업시간**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: resourceRef
           $ref: '#/resources/entity/StoreDetailsOpeningHours'
           optional: true
@@ -2661,30 +2723,42 @@ resources:
             **상점 연락처 정보 이름**
 
             ex: 문의창구, 연락처, 지원창구
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
       description: |
         **상점 정보**
 
         <PgSection pgName={(name) => name === 'ksnet'}>
-        KSNET 카카오페이의 경우 필수 입력
+        KSNET 카카오페이 UI를 직접 호출할 때 `ceoFullName`, `address`, `phoneNumber`가 필수입니다.
         </PgSection>
+
         <PgSection pgName={(name) => name === 'nice'}>
-        나이스페이먼츠의 경우 매출 전표에 표기 할 용도로 선택 입력
+        나이스페이먼츠에서는 매출 전표에 표기할 용도로 선택 입력합니다.
         </PgSection>
+
         <PgSection pgName={(name) => name === 'inicis_jp'}>
-        KG이니시스 일본결제의 경우 JPPG(gmoPayment) 결제의 상점정보로 사용되거나 편의점 결제 시 영수증 표시 정보로 사용됨.
+        KG이니시스 일본결제에서는 JPPG(gmoPayment) 결제의 상점 정보로 사용되거나, 편의점 결제 시 영수증 표시 정보로 사용됩니다.
         </PgSection>
     StoreDetailsOpeningHours:
       type: object
       description: 상점 영업시간 (HH:mm)
       properties:
         open:
+          description: |
+            **영업 시작 시간**
+
+            `HH:mm` 형식으로 `00:00`부터 `23:59`까지의 값만 허용합니다.
           type: string
           optional: true
-          description: 영업 시작 시간
         close:
+          description: |
+            **영업 종료 시간**
+
+            `HH:mm` 형식으로 `00:00`부터 `23:59`까지의 값만 허용합니다.
           type: string
           optional: true
-          description: 영업 종료 시간
     TransactionType:
       type: enum
       variants:
@@ -7245,6 +7319,25 @@ resources:
 
             <PgSection pgName={(name) => name === 'eximbay'}>
             해외카드 결제를 제외하고 필수 입력입니다. 해외카드의 경우에도 위험 거래 관리가 필요한 경우 요구될 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 에스크로 결제에서는 상품 정보를 1개 이상 20개 이하로 입력해야 합니다. 각 상품의 단가(`amount`)와 수량(`quantity`)을 곱한 금액의 합계가 `totalAmount`와 같아야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠 페이팔 결제 시 사용합니다. 각 상품의 `amount × quantity` 합계가 `totalAmount`와 일치해야 하며, 일치하지 않으면 오류가 반환되고 결제창이 호출되지 않습니다.
+
+            ```json
+            [
+              { "id": "1666779119262", "name": "Blue Widget", "code": "WIDGET_BLUE", "amount": 2999, "quantity": 1 },
+              { "id": "1666779134572", "name": "Red Hat", "code": "HAT_RED", "amount": 1500, "quantity": 1 }
+            ]
+            ```
+            </PgSection>
+
+            <PgSection pgName={(name) => ['triple_a'].includes(name)}>
+            Triple-A에서는 입력하면 결제창에 상품 정보가 표시됩니다.
             </PgSection>
         isCulturalExpense:
           optional: true
