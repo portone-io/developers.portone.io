@@ -183,6 +183,8 @@ resources:
           description: 카드
         PAYPAL:
           description: 페이팔(RT)
+        EASY_PAY:
+          description: 간편결제
       description: |
         구독 등록 시 빌링키 발급 수단
     CardCompany:
@@ -7246,6 +7248,16 @@ resources:
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/SubscriptionBillingKeyMethod'
+        easyPay:
+          optional: true
+          type: resourceRef
+          $ref: '#/resources/request/IssueBillingKeyRequestUnionEasyPay'
+          description: |
+            **간편결제 옵션**
+
+            `billingKeyMethod`가 `EASY_PAY`일 때만 사용합니다.
+            PG사 제휴로 간편결제를 이용하는 경우(나이스페이먼츠 V2, KG이니시스 V2, KICC V2) `easyPayProvider`는 필수입니다.
+            KICC V2는 `availablePayMethods`도 필수입니다.
         issueName:
           optional: true
           type: string
@@ -7259,6 +7271,7 @@ resources:
 
             빌링키만 발급하는 경로에서 PG사에 주문 번호로 전달됩니다.
             스마트로 V2, 나이스페이먼츠 V2, 웰컴페이먼츠는 필수입니다.
+            간편결제는 네이버페이, KG이니시스 V2, KICC V2도 필수입니다.
         windowType:
           optional: true
           type: resourceRef
