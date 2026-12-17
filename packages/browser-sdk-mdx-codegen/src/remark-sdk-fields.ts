@@ -133,12 +133,12 @@ function expandFields(
           },
         ];
       }
-      // A typed field overrides only its declaration, so it keeps the SDK description.
       if (
         description.every(
           (child) =>
             child.type === "mdxJsxFlowElement" &&
-            child.name === "Parameter.Details",
+            (child.name === "Parameter.Details" ||
+              child.name === "Parameter.Append"),
         )
       ) {
         const text = fieldDescription(field);

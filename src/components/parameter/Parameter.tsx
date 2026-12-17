@@ -194,6 +194,10 @@ Parameter.TypeDef = function TypeDef(props: TypeDefProps) {
   );
 };
 
+Parameter.Append = function Append(props: ParentProps) {
+  return <>{props.children}</>;
+};
+
 Parameter.Details = function Details(props: ParentProps) {
   const { register, unregister } = useContext(TypeDefContext);
 

@@ -104,6 +104,19 @@ function filterV2(source: string): string {
       if (doc.hasIn(field)) doc.deleteIn(field);
     }
   }
+  for (const name of ["Installment", "FreeInstallmentPlan"]) {
+    const description = doc.getIn(
+      ["resources", "entity", name, "description"],
+      true,
+    );
+    if (YAML.isScalar(description) && typeof description.value === "string") {
+      description.value = description.value.replace(
+        /^## 사용 예시\n[\s\S]*?^## 주의사항\n/m,
+        "",
+      );
+    }
+  }
+
   // SDK 생성기는 JSX 안의 설명을 주석에서 제외하므로 문서용 스키마에서만
   // StoreDetails의 PG별 목록을 감쌉니다. 원문의 안내 문구는 그대로 둡니다.
   const storeDetails = doc.getIn(
