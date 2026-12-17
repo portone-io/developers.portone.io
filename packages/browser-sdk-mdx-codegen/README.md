@@ -51,6 +51,25 @@ import Parameter from "~/components/parameter/Parameter";
 - `channelKey`처럼 타입까지 작성하면 PG별 필수 여부와 타입을 직접 지정할 수 있습니다.
   이때도 설명을 생략하면 스키마의 설명을 사용합니다.
 
+## 스키마 설명에 내용 덧붙이기
+
+필드에 `Parameter.Append`를 사용하면 스키마 설명 뒤에 문서별 안내나 예시를 덧붙일 수 있습니다.
+타입을 직접 지정한 필드에도 사용할 수 있으며, 하위 필드는 `Parameter.Details`에 작성합니다.
+두 컴포넌트 밖에 설명을 직접 작성하면 그 설명이 스키마 설명을 대체합니다.
+
+```mdx
+<Parameter sdk="v2/request/SubscriptionRegistrationRequest" flatten>
+  - `billingKeyMethod`
+
+    <Parameter.Append>
+      간편결제로 등록하려면 `EASY_PAY`를 지정합니다.
+    </Parameter.Append>
+</Parameter>
+```
+
+할부 설정(`Installment`, `FreeInstallmentPlan`)은 동기화할 때 예시와 절 제목을 제외하고 주의사항을 유지합니다.
+가이드에서 예시를 추가할 때는 문서 목차에 포함되지 않도록 제목 대신 굵은 글씨를 사용합니다.
+
 ## 중첩 필드 작성
 
 필드에 `Parameter.Details`만 있으면 상위 필드의 설명은 스키마에서 가져옵니다.
