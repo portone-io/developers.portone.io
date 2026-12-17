@@ -1159,6 +1159,24 @@ resources:
         대한민국 원, 일본 엔이 아닌 화폐를 사용할 때에는 금액을 minor unit 단위로 입력해야 함에 유의하세요.
       valuePrefix: CURRENCY
     Customer:
+      description: |
+        **구매자 정보**
+
+        <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+        엑심베이에서는 구매자 이름과 이메일 주소가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+        페이먼트월에서는 구매자 ID와 이메일 주소가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+        헥토파이낸셜 해외결제에서는 구매자 ID가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['naver'].includes(name)}>
+        네이버페이 계약 당시 고위험 업종으로 별도 안내를 받은 경우 구매자 이름, 출생년도, 출생월, 출생일이 필수입니다.
+        </PgSection>
       type: object
       properties:
         customerId:
@@ -1167,9 +1185,7 @@ resources:
           description: |
             **구매자 ID**
 
-            스마트로, KG이니시스 SBPS 일본결제, Triple-A에서 사용합니다.
-
-            토스페이먼츠와 스마트로의 빌링키 발급에서 사용합니다.
+            고객사에서 구매자를 식별하기 위해 정한 고유한 ID입니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠 빌링키 발급에서 사용합니다. 값이 없으면 포트원에서 자동으로 생성합니다.
@@ -1185,7 +1201,7 @@ resources:
             스마트로 빌링키 발급에서 필수입니다. 로마자, 숫자 사용 가능하며, 특수문자는 사용 불가능합니다.
             </PgSection>
 
-            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
             KG이니시스 SBPS 일본결제에서 필수입니다. 이 경우 30자 이내여야 합니다.
             </PgSection>
 
@@ -1196,13 +1212,34 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다. 값이 없으면 포트원에서 자동으로 생성합니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서는 필수입니다. 최대 20자입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 필수입니다. UTF-8 기준 최대 50바이트입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 필수입니다. 최대 50자이며, 도서문화상품권 결제에서는 최대 30자입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+            페이먼트월에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['tosspay'].includes(name)}>
+            토스페이 빌링키 발급에서는 필수입니다.
+            </PgSection>
         fullName:
           type: string
           optional: true
           description: |
             **구매자 전체 이름**
 
-            `fullName`이 사용되는 PG에서 `fullName`이 없고 `firstName`과 `lastName`이 있는 경우 `${lastName} ${firstName}`이 대신 사용됩니다.
+            `fullName`이 사용되는 PG에서 `fullName`이 없고 `firstName`과 `lastName`이 있는 경우 `{firstName} {lastName}`이 대신 사용됩니다.
+            `fullName`과 `firstName`, `lastName`을 모두 입력하면 `fullName`을 사용합니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠에 전달됩니다. 최대 100자입니다. 값이 있으면 구매자 대상 이메일에 포함됩니다.
@@ -1213,7 +1250,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다. 최대 30바이트입니다.
+            KG이니시스, 웰컴페이먼츠에서는 `fullName` 또는 `firstName`과 `lastName`이 필수입니다. 최대 30바이트입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1229,11 +1266,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['kpn'].includes(name)}>
-            한국결제네트웍스에 전달됩니다. 최대 100자입니다.
+            한국결제네트웍스에 전달됩니다. `fullName` 또는 `firstName`과 `lastName`이 필수입니다. 최대 100자입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['hyphen'].includes(name)}>
-            하이픈에서는 필수입니다.
+            하이픈에서는 필수입니다. `fullName`이 없으면 `{lastName} {firstName}`을 사용합니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['mobilians'].includes(name)}>
@@ -1243,20 +1280,56 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서는 `fullName` 또는 `firstName`과 `lastName`이 필수입니다. `fullName`이 없으면 `{lastName}{firstName}`을 사용합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 20바이트까지만 전달됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 최대 20자입니다.
+            </PgSection>
         firstName:
           type: string
           optional: true
           description: |
             **구매자 성이 아닌 이름**
 
+            `fullName` 없이 `firstName`을 입력하는 경우 `lastName`도 함께 입력해야 합니다.
+
+            <PgSection pgName={(name) => ['paypal'].includes(name)}>
             페이팔에서 구매자 페이팔 계정 소유자의 이름을 지정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'kpn', 'inicis_jp'].includes(name)}>
+            `fullName`을 입력하지 않는 경우 `firstName`과 `lastName`이 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 구매자 이메일 주소를 입력하는 경우 필수입니다. UTF-8 기준 최대 32바이트입니다.
+            </PgSection>
         lastName:
           type: string
           optional: true
           description: |
             **구매자 성**
 
+            `fullName` 없이 `lastName`을 입력하는 경우 `firstName`도 함께 입력해야 합니다.
+
+            <PgSection pgName={(name) => ['paypal'].includes(name)}>
             페이팔에서 구매자 페이팔 계정 소유자의 성을 지정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'kpn', 'inicis_jp'].includes(name)}>
+            `fullName`을 입력하지 않는 경우 `firstName`과 `lastName`이 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 구매자 이메일 주소를 입력하는 경우 필수입니다. UTF-8 기준 최대 32바이트입니다.
+            </PgSection>
         phoneNumber:
           type: string
           optional: true
@@ -1272,7 +1345,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다.
+            KG이니시스, 웰컴페이먼츠에서는 PC 결제, PC 빌링키 발급, 빌링키 발급 및 결제에서 필수입니다. 모바일 결제와 모바일 빌링키 발급에서는 선택입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1280,7 +1353,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에 전달됩니다.
+            스마트로에서는 결제창 호출 시 필수입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['mobilians'].includes(name)}>
@@ -1289,6 +1362,22 @@ resources:
 
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다. `+6591234567`과 같이 `+(국가코드)`로 시작하는 [E.164](https://www.itu.int/rec/T-REC-E.164/) 형식의 전화번호를 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리 계좌이체 결제에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 하이픈(`-`) 없이 11자 이내로 입력해야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET 모바일 결제에서 BC카드, 수협카드, 전북카드, 광주카드, 카카오뱅크카드를 다이렉트 호출하는 경우 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+            엑심베이 일본 편의점 결제에서는 필수입니다.
             </PgSection>
         email:
           type: string
@@ -1309,7 +1398,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다.
+            KG이니시스, 웰컴페이먼츠에서는 PC 결제, PC 빌링키 발급, 빌링키 발급 및 결제에서 필수입니다. 모바일 결제와 모바일 빌링키 발급에서는 선택입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서는 특수문자 `@`, `.`만 사용할 수 있습니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1327,6 +1420,22 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+            엑심베이에서는 필수입니다. 결제 완료 메일이 발송됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 UTF-8 기준 최대 60바이트입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 50자 이내로 입력해야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+            페이먼트월에서는 필수입니다.
+            </PgSection>
         address:
           type: resourceRef
           $ref: '#/resources/entity/Address'
@@ -1337,11 +1446,19 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 200바이트까지만 전달됩니다.
+            </PgSection>
         zipcode:
           type: string
           optional: true
           description: |
             **구매자 우편번호**
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 에스크로 결제의 수취인 우편번호로만 전달됩니다. 숫자만 사용해 6자 이내로 입력해야 합니다.
+            </PgSection>
         gender:
           type: resourceRef
           $ref: '#/resources/entity/Gender'
