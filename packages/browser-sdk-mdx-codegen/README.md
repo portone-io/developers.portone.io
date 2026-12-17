@@ -49,6 +49,7 @@ import Parameter from "~/components/parameter/Parameter";
 - `storeId`처럼 설명을 생략하면 필드의 `description`을 사용합니다. 필드에 설명이 없으면 참조한 리소스나 배열 원소의 설명을 사용합니다.
 - `orderName`처럼 설명을 작성하면 해당 설명을 그대로 사용합니다.
 - `channelKey`처럼 타입까지 작성하면 PG별 필수 여부와 타입을 직접 지정할 수 있습니다.
+  이때도 설명을 생략하면 스키마의 설명을 사용합니다.
 
 ## 중첩 필드 작성
 
