@@ -132,16 +132,17 @@ function expandFields(
             value: `${ident}${field.optional ? "?" : ""}: ${typeLabel(field)}`,
           },
         ];
-        if (
-          description.every(
-            (child) =>
-              child.type === "mdxJsxFlowElement" &&
-              child.name === "Parameter.Details",
-          )
-        ) {
-          const text = fieldDescription(field);
-          if (text) item.children.splice(1, 0, ...parseDescription(text));
-        }
+      }
+      if (
+        description.every(
+          (child) =>
+            child.type === "mdxJsxFlowElement" &&
+            (child.name === "Parameter.Details" ||
+              child.name === "Parameter.Append"),
+        )
+      ) {
+        const text = fieldDescription(field);
+        if (text) item.children.splice(1, 0, ...parseDescription(text));
       }
       for (const child of description) {
         if (

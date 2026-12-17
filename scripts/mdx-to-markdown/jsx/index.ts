@@ -193,6 +193,7 @@ export function transformJsxComponents(
           case "a":
             return replaceToHtml(jsxNode, transformRecursively);
           case "Parameter":
+          case "Parameter.Append":
           case "Parameter.Details":
           case "EasyGuideLink":
           case "InteractiveDoc":

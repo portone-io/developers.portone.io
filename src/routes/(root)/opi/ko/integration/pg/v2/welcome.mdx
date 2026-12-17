@@ -107,89 +107,28 @@ import Parameter from "~/components/parameter/Parameter";
 
   - `paymentId`
 
-    **고객사 주문 고유 번호**
-
-    고객사에서 채번하는 주문 고유 번호로 매번 고유하게 채번되어야 합니다. 이미 승인 완료된 `paymentId`로 결제를 시도하는 경우 에러가 발생합니다.
-
   - `orderName`
 
   - channelKey: string
-
-    **채널 키**
-
-    포트원 콘솔 내 \[결제연동] > \[채널관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
 
   - `totalAmount`
 
   - `currency`
 
-    **결제 통화**
-
-    결제통화로 원화 결제 시 `KRW`로 입력해야 합니다.
-
   - `payMethod`
-
-    **결제수단 구분코드**
-
-    결제 호출 시 결제수단을 지정할 때 사용됩니다.
-
-    - 신용카드 : `CARD`
-    - 실시간 계좌이체 : `TRANSFER`
-    - 가상계좌 : `VIRTUAL_ACCOUNT`
-    - 휴대폰 소액결제 : `MOBILE`
-    - 간편 결제 : `EASY_PAY`
 
   - `customer`
 
-    **고객 정보**
-
     <Parameter.Details>
       - `fullName`
-
-        **구매자 전체 이름**
-
-        - 웰컴페이먼츠의 경우 fullName 혹은 (firstName + lastName)을 필수로 입력해야 합니다.
-
       - `phoneNumber`
-
-        **구매자 연락처**
-
-        - 웰컴페이먼츠의 PC 결제의 경우 필수로 입력해야 합니다. (모바일인 경우에는 optional)
-
       - `email`
-
-        **구매자 이메일**
-
-        - 웰컴페이먼츠의 PC 결제의 경우 필수로 입력해야 합니다. (모바일인 경우에는 optional)
     </Parameter.Details>
 
   - bypass?: oneof object
 
-    **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
-
     <Parameter.Details>
       - welcome?: WelcomeBypassOnPc & WelcomeBypassOnMobile
-
-        **웰컴페이먼츠 bypass 파라미터**
-
-        웰컴페이먼츠는 PC 결제 모듈과 모바일 결제 모듈이 분리되어 있기 때문에 bypass 파라미터 또한 PC용과 모바일용이 분리되어 있습니다.
-
-        - **bypass 예시 코드**
-
-          ```json
-          {
-            "bypass": {
-              "welcome": {
-                "logo_url": "https://portone.io/assets/portone.87061e94.avif",
-                "logo_2nd": "https://admin.portone.io/assets/img/auth/lock.png",
-                "acceptmethod": ["SKIN(#C1272C)", "below1000", "ocb"],
-                "P_CARD_OPTION": "selcode=14",
-                "P_NMANE": "포트원",
-                "P_RESERVED": ["below1000=Y", "noeasypay=Y"]
-              }
-            }
-          }
-          ```
 
         <Parameter.Details>
           <Parameter.TypeDef type="WelcomeBypassOnPc">
@@ -528,67 +467,26 @@ import Parameter from "~/components/parameter/Parameter";
 
   - channelKey: string
 
-    **채널 키**
-
-    포트원 콘솔 내 \[결제연동] > \[채널관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
-
   - billingKeyMethod: string
-
-    **빌링키 발급수단**
-
-    웰컴페이먼츠는 빌링키 발급 수단으로 카드만을 지원하므로 해당 파라미터는 `CARD`로 고정해야 합니다.
 
   - issueId: string
 
-    **빌링키 발급 건 고유 ID**
-
-    - 고객사에서 채번하여 사용해야 합니다.
-    - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
-
   - issueName: string
-
-    **빌링키 발급 시 결제창에 표시되는 제목**
-
-    - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
 
   - `customer`
 
-    **고객 정보**
-
     <Parameter.Details>
       - `fullName`
-
-        **구매자 전체 이름**
-
-        - 웰컴페이먼츠의 경우 fullName 혹은 (firstName + lastName)을 필수로 입력해야 합니다.
-
       - `phoneNumber`
-
-        **구매자 연락처**
-
-        - 웰컴페이먼츠의 PC 빌링키 발급의 경우 필수로 입력해야 합니다. (모바일인 경우에는 optional)
-
       - `email`
-
-        **구매자 이메일**
-
-        - 웰컴페이먼츠의 PC 빌링키 발급의 경우 필수로 입력해야 합니다. (모바일인 경우에는 optional)
     </Parameter.Details>
 
   - `offerPeriod`
 
-    **제공 기간**
-
-    - 웰컴페이먼츠 모바일 빌링키 발급의 경우 필수로 입력해야 합니다. (PC인 경우에는 optional)
-
   - bypass?: oneof object
-
-    **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
 
     <Parameter.Details>
       - `welcome`
-
-        **웰컴페이먼츠에서 제공하는 파라미터 모음**
 
         <Parameter.Details>
           <Parameter.TypeDef ident="carduse" type="'percard' | 'cocard'" optional>
@@ -741,58 +639,21 @@ import Parameter from "~/components/parameter/Parameter";
 
   - channelKey: string
 
-    **채널 키**
-
-    포트원 콘솔 내 \[결제연동] > \[채널관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
-
   - `billingKeyAndPayMethod`
-
-    **빌링키 발급 및 결제수단**
-
-    웰컴페이먼츠는 빌링키 발급 및 결제 수단으로 휴대폰 소액 결제만을 지원하므로 해당 파라미터는 `PHONE`로 고정해야 합니다.
 
   - `paymentId`
 
-    **빌링키 발급 및 결제 건 고유 ID**
-
-    - 고객사에서 채번하여 사용해야 합니다.
-    - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
-
   - `orderName`
-
-    **빌링키 발급 및 결제 시 결제창에 표시되는 제목**
-
-    - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
 
   - `customer`
 
-    **고객 정보**
-
     <Parameter.Details>
       - `fullName`
-
-        **구매자 전체 이름**
-
-        - 웰컴페이먼츠의 경우 fullName 혹은 (firstName + lastName)을 필수로 입력해야 합니다.
-
       - `phoneNumber`
-
-        **구매자 연락처**
-
-        - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
-
       - `email`
-
-        **구매자 이메일**
-
-        - 웰컴페이먼츠의 경우 필수 입력해야 합니다.
     </Parameter.Details>
 
   - `offerPeriod`
-
-    **제공 기간**
-
-    - 웰컴페이먼츠 모바일 빌링키 발급 및 결제의 경우 필수로 입력해야 합니다. (PC인 경우에는 optional)
 </Parameter>
 
 ### 유의사항
