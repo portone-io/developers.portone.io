@@ -7447,9 +7447,17 @@ resources:
     IssueBillingKeyRequestUnionPaypal:
       type: emptyObject
     IssueBillingKeyAndPayRequestUnionMobile:
+      description: |
+        **휴대전화 결제 설정**
+
+        `billingKeyAndPayMethod`가 `MOBILE`일 때 사용합니다.
       type: object
       properties:
         carrier:
+          description: |
+            **통신사**
+
+            구매자가 통신사를 선택하지 않고 지정한 통신사가 자동 선택되도록 합니다.
           type: resourceRef
           optional: true
           $ref: '#/resources/entity/Carrier'
@@ -7647,6 +7655,8 @@ resources:
       type: object
       description: |
         **가상계좌 결제 설정**
+
+        `payMethod`가 `VIRTUAL_ACCOUNT`일 때 사용합니다.
       properties:
         cashReceiptType:
           optional: true
@@ -7667,7 +7677,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에서는 UI를 건너뛸 때 필수입니다. 이외에는 무시됩니다.
+            스마트로에서는 UI를 건너뛸 때 필수이며, `bankCode`와 함께 사용해야 합니다. 이외에는 무시됩니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kpn'].includes(name)}>
@@ -7675,6 +7685,10 @@ resources:
             지정하지 않으면 현금영수증 정보 입력은 선택입니다.
 
             `PERSONAL`과 `CORPORATE`의 차이는 없습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 입력하면 결제창에 현금영수증 발급 창이 표시됩니다. 발급 유형과 식별 번호는 구매자가 결제창에서 직접 입력하므로, 이 값과 `customerIdentifier`는 페이레터로 전달되지 않습니다.
             </PgSection>
         customerIdentifier:
           optional: true
@@ -7702,7 +7716,23 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에서는 설정하면 UI가 열리지 않고 바로 가상계좌가 발급됩니다. 에스크로 결제에서는 사용할 수 없습니다.
+            스마트로에서는 설정하면 UI가 열리지 않고 바로 가상계좌가 발급됩니다. 에스크로 결제에서는 사용할 수 없습니다. 지원하는 은행은 아래와 같습니다.
+
+            - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
+            - `KOOKMIN_BANK` (국민은행)
+            - `NH_NONGHYUP_BANK` (NH농협은행)
+            - `WOORI_BANK` (우리은행)
+            - `SC_BANK_KOREA` (SC제일은행)
+            - `DAEGU_BANK` (대구은행)
+            - `BUSAN_BANK` (부산은행)
+            - `GWANGJU_BANK` (광주은행)
+            - `EPOST` (우체국)
+            - `HANA_BANK` (하나은행)
+            - `SHINHAN_BANK` (신한은행)
+            - `K_BANK` (케이뱅크)
+            - `SUHYUP_BANK` (수협은행)
+            - `JEONBUK_BANK` (전북은행)
+            - `KYONGNAM_BANK` (경남은행)
             </PgSection>
         accountExpiry:
           type: resourceRef
@@ -7722,6 +7752,8 @@ resources:
       type: object
       description: |
         **계좌이체 결제 설정**
+
+        `payMethod`가 `TRANSFER`일 때 사용합니다.
       properties:
         cashReceiptType:
           optional: true
@@ -7755,6 +7787,10 @@ resources:
 
             `PERSONAL`과 `CORPORATE`의 차이는 없습니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 가상계좌의 `cashReceiptType`과 같이 결제창에 현금영수증 발급 창을 표시할지만 결정합니다.
+            </PgSection>
         customerIdentifier:
           optional: true
           type: string
@@ -7771,15 +7807,27 @@ resources:
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
             스마트로에서는 PG UI를 건너뛰고 `cashReceiptType`이 `ANONYMOUS`가 아닐 때 필수입니다. 설정할 경우 자동으로 PG UI를 건너뜁니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서는 휴대전화번호와 사업자등록번호를 숫자만 입력해야 합니다. 하이픈(`-`) 등 다른 문자가 포함되면 결제는 정상 승인되지만 현금영수증이 발급되지 않습니다.
+            </PgSection>
     PaymentRequestUnionMobile:
       type: object
       description: |
         **휴대전화 결제 설정**
+
+        `payMethod`가 `MOBILE`일 때 사용합니다.
       properties:
         carrier:
           type: resourceRef
           description: |
             **휴대폰 소액결제 통신사 바로 호출을 위한 통신사 구분 값**
+
+            구매자가 통신사를 선택하지 않고 지정한 통신사가 자동 선택되도록 합니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `SKT`, `KT`, `LGU`, `SK7`을 지원합니다.
+            </PgSection>
           optional: true
           $ref: '#/resources/entity/Carrier'
         avaliableCarriers:
@@ -7796,8 +7844,45 @@ resources:
       type: object
       description: |
         **상품권 결제 설정**
+
+        `payMethod`가 `GIFT_CERTIFICATE`일 때 사용합니다.
       properties:
         giftCertificateType:
+          description: |
+            <PgSection pgName={(name) => ['toss', 'inicis'].includes(name)}>
+            토스페이먼츠, KG이니시스에서 지원하는 상품권은 아래와 같습니다. 토스페이먼츠에서는 필수이며, KG이니시스에서는 모바일 환경에서 필수입니다.
+
+            - `BOOKNLIFE` (도서문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 필수이며, 컬쳐랜드 문화상품권(`CULTURELAND`)만 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 상품권은 아래와 같습니다.
+
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            - `BOOKNLIFE` (도서문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서 지원하는 상품권은 아래와 같습니다.
+
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `BOOKNLIFE` (도서문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 상품권 결제 시 필수이며, 지원하는 상품권은 아래와 같습니다.
+
+            - `BOOKNLIFE` (도서문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            </PgSection>
           type: resourceRef
           optional: true
           $ref: '#/resources/entity/GiftCertificateType'
@@ -8087,6 +8172,10 @@ resources:
     PaymentRequestUnionAlipay:
       type: emptyObject
     PaymentRequestUnionConvenienceStore:
+      description: |
+        **편의점 결제 설정**
+
+        `payMethod`가 `CONVENIENCE_STORE`일 때 사용합니다.
       type: object
       properties:
         paymentDeadline:
@@ -8094,6 +8183,10 @@ resources:
           $ref: '#/resources/request/PaymentRequestUnionConvenienceStorePaymentDeadline'
           optional: true
     PaymentRequestUnionAlipayPlus:
+      description: |
+        **알리페이 플러스 결제 설정**
+
+        `payMethod`가 `ALIPAY_PLUS`일 때 사용합니다.
       type: object
       properties:
         easyPayProvider:
@@ -8106,6 +8199,22 @@ resources:
             알리페이 플러스에서 제공하는 간편결제의 UI를 직접 호출하기 위해, 간편결제 서비스를 지정합니다.
 
             지정하지 않을 경우 이용 가능한 모든 간편결제 수단이 노출되는 통합 결제 페이지로 연결됩니다.
+
+            지원하는 간편결제는 아래와 같습니다.
+
+            - `ALIPAY` (Alipay)
+            - `TRUE_MONEY` (TrueMoney)
+            - `ALIPAY_HK` (AlipayHK)
+            - `TOUCH_N_GO` (Touch 'n Go)
+            - `GCASH` (GCash)
+            - `DANA` (DANA)
+            - `RABBIT_LINE_PAY` (Rabbit LINE Pay)
+            - `BPI` (BPI)
+            - `BOOST` (Boost)
+            - `BILL_EASE` (BillEase)
+            - `TINABA` (Tinaba)
+            - `MPAY` (MPay)
+            - `KREDIVO` (Kredivo)
     PaymentRequestUnionVirtualAccountAccountExpiry:
       type: oneOf
       description: |
@@ -8130,22 +8239,27 @@ resources:
         <PgSection pgName={(name) => ['mobilians'].includes(name)}>
         모빌리언스 가상계좌 결제에서 필수입니다.
         </PgSection>
+
+        <PgSection pgName={(name) => ['nice', 'galaxia', 'kicc'].includes(name)}>
+        나이스페이먼츠, 갤럭시아머니트리, KICC 가상계좌 결제에서 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc', 'payletter'].includes(name)}>
+        KICC, 페이레터에서는 입력한 값을 KST 기준 날짜와 시각으로 변환해 전달합니다.
+        </PgSection>
       properties:
         validHours:
           type: integer
           description: |
             **유효 시간**
 
-            예) 3을 전달하면 지금으로부터 3시간 후가 만료 기한으로 지정 됨
+            입금 기한을 시간 단위로 지정합니다. 예를 들어 `3`을 전달하면 지금으로부터 3시간 후가 입금 기한으로 지정됩니다.
         dueDate:
           type: string
           description: |
             **만료 시각**
 
-            - YYYYMMDD
-            - YYYYMMDDHHmmss
-            - YYYY-MM-DD
-            - YYYY-MM-DD HH:mm:ss
+            RFC 3339 date-time 형식(예: `2025-01-01T23:59:59+09:00`)으로 입력하며, 시간대를 반드시 포함해야 합니다. 미래 시각만 허용됩니다.
     PaymentRequestUnionConvenienceStorePaymentDeadline:
       type: oneOf
       description: |
@@ -8158,9 +8272,9 @@ resources:
         dueDate:
           type: string
           description: |
-            **만료일시**
+            **만료 시각**
 
-            RFC 3339 형식입니다.
+            RFC 3339 date-time 형식(예: `2025-01-01T23:59:59+09:00`)으로 입력하며, 시간대를 반드시 포함해야 합니다. 미래 시각만 허용됩니다.
     SubscriptionRegistrationRequest:
       type: object
       description: |
