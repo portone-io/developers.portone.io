@@ -175,7 +175,27 @@ resources:
         PAYPAL:
           description: 페이팔(RT)
       description: |
-        빌링키 발급 수단
+        **빌링키 발급 수단**
+
+        <PgSection pgName={(name) => ['galaxia', 'kcp', 'kpn', 'payletter', 'smartro', 'welcome'].includes(name)}>
+        갤럭시아머니트리, NHN KCP, 한국결제네트웍스, 페이레터, 스마트로, 웰컴페이먼츠는 카드(`CARD`)만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['tosspay'].includes(name)}>
+        토스페이는 간편결제(`EASY_PAY`)만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['nice'].includes(name)}>
+        나이스페이먼츠는 결제창 방식으로 빌링키를 발급할 때 간편결제(네이버페이, 카카오페이)만 지원하므로 `EASY_PAY`로 설정합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스 카드 빌링키 발급은 `CARD`, 카카오페이 빌링키 발급은 `EASY_PAY`로 설정합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc'].includes(name)}>
+        KICC는 카드(`CARD`)와 네이버페이(`EASY_PAY`)를 지원합니다.
+        </PgSection>
     SubscriptionBillingKeyMethod:
       type: enum
       variants:
@@ -6706,12 +6726,46 @@ resources:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 명
+            **빌링키 발급 시 결제창에 표시되는 제목**
+
+            <PgSection pgName={(name) => ['galaxia', 'inicis', 'nice', 'welcome'].includes(name)}>
+            갤럭시아머니트리, KG이니시스, 나이스페이먼츠, 웰컴페이먼츠에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP 모바일 빌링키 발급에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 필수이며, 1바이트 이상 50바이트 이하로 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 100자 이내로 입력합니다. 입력하지 않으면 `빌링키 발급`으로 표시됩니다.
+            </PgSection>
         issueId:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 고유 번호
+            **빌링키 발급 건 고유 ID**
+
+            고객사에서 채번하는 고유 번호입니다.
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'payletter'].includes(name)}>
+            KG이니시스, 웰컴페이먼츠, 페이레터에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 필수입니다. 영문 대소문자와 숫자만 사용하여 40자 이내로 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서는 필수이며, 특수문자는 사용할 수 없습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 필수이며, 1바이트 이상 40바이트 이하로 입력합니다.
+            </PgSection>
         customer:
           optional: true
           type: resourceRef
