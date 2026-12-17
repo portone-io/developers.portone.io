@@ -2263,14 +2263,18 @@ resources:
           $ref: '#/resources/entity/OfferPeriodRange'
           optional: true
           description: |
-            **기간 범위**
+            **서비스 제공 기간 범위**
         interval:
           type: string
           optional: true
           description: |
-            **제공 주기**
+            **서비스 제공 주기**
 
-            제공 주기 (`${number}d | ${number}m | ${number}y` 형태로 입력할 수 있습니다.)
+            아래 형식 중 하나로 입력합니다.
+
+            - `{number}d`: `{number}`일
+            - `{number}m`: `{number}`개월
+            - `{number}y`: `{number}`년
       description: |
         **서비스 제공 기간**
 
@@ -8387,7 +8391,7 @@ resources:
           description: |
             **구독 ID**
 
-            결제수단을 등록할 구독의 ID입니다.
+            결제수단을 등록할 구독의 ID입니다. 구독 사전 등록 API로 만든 구독의 ID를 입력합니다.
         registrationSecret:
           type: string
           description: |
@@ -8396,6 +8400,10 @@ resources:
             구독 사전 등록 API 응답의 `registrationSecret`입니다.
             구독 ID와 짝이 맞아야 결제창이 열립니다. URL에 넣지 말고 결제 페이지 응답 본문으로 전달해 주세요.
         billingKeyMethod:
+          description: |
+            **빌링키 발급 수단**
+
+            지정하지 않으면 `CARD`입니다. `PAYPAL`은 페이팔(RT) 채널에서만 사용할 수 있습니다.
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/SubscriptionBillingKeyMethod'
@@ -8413,7 +8421,9 @@ resources:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 명
+            **빌링키 발급 주문명**
+
+            지정하지 않으면 구독의 첫 회차 주문명을 사용합니다.
         issueId:
           optional: true
           type: string
@@ -8683,7 +8693,9 @@ resources:
           type: stringLiteral
           value: SUBSCRIPTION_REGISTRATION
           description: |
-            `SUBSCRIPTION_REGISTRATION`
+            **트랜잭션 유형**
+
+            항상 `SUBSCRIPTION_REGISTRATION`입니다.
         subscriptionId:
           type: string
           description: |
@@ -8722,14 +8734,14 @@ resources:
           description: |
             **PG 오류 코드**
 
-            실패한 경우 PG 오류 코드입니다.
+            실패한 경우 PG 오류 코드입니다. 결제대행사가 오류 코드를 내려준 경우 그대로 전달됩니다.
         pgMessage:
           type: string
           optional: true
           description: |
             **PG 오류 메시지**
 
-            실패한 경우 PG 오류 메시지입니다.
+            실패한 경우 PG 오류 메시지입니다. 결제대행사가 오류 메시지를 내려준 경우 그대로 전달됩니다.
 methods:
   requestPayment:
     input:
