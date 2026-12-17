@@ -1865,6 +1865,10 @@ resources:
         - 1개월 할부는 일시불과 동일하게 처리됩니다
         - 카드 다이렉트 호출 시 고정 할부만 가능한 PG사가 있습니다
         - 무이자 할부는 가맹점이 수수료를 부담하는 방식입니다
+
+        <PgSection pgName={(name) => ['toss', 'smartro'].includes(name)}>
+        토스페이먼츠, 스마트로에서 신용카드 할부를 이용하려면 별도 계약이 필요합니다.
+        </PgSection>
       properties:
         freeInstallmentPlans:
           type: array
@@ -1898,6 +1902,10 @@ resources:
             <PgSection pgName={(name) => ['welcome'].includes(name)}>
             웰컴페이먼츠에서 무이자 할부를 지원합니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['smartro', 'kpn', 'inicis'].includes(name)}>
+            스마트로, 한국결제네트웍스, KG이니시스에서 상점 부담 무이자 할부를 이용하려면 별도 계약이 필요합니다.
+            </PgSection>
           items:
             type: resourceRef
             $ref: '#/resources/entity/FreeInstallmentPlan'
@@ -1920,6 +1928,8 @@ resources:
           optional: true
           description: |
             **할부 개월 수 설정**
+
+            `fixedMonth`와 `availableMonthList` 중 하나만 입력합니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠는 `fixedMonth`와 `availableMonthList`를 지원합니다. 일시불(`0`)과 2개월부터 12개월까지의 할부를 설정할 수 있습니다. `availableMonthList`를 사용하면 배열의 최댓값이 고객이 선택할 수 있는 최대 할부 개월 수가 됩니다.
@@ -5991,6 +6001,12 @@ resources:
             **구매자가 선택할 수 없도록 고정된 할부 개월수**
 
             구매자가 할부 개월 수를 선택할 수 있도록 하려면 `availableMonthList`를 사용해주세요.
+
+            일시불은 `0`으로 설정합니다.
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서는 현대카드는 1만원, 그 외 카드는 5만원 이상 결제에만 적용됩니다.
+            </PgSection>
           optional: true
         availableMonthList:
           type: array
@@ -5998,6 +6014,8 @@ resources:
             **구매자가 선택할 수 있는 할부 개월수 리스트**
 
             구매자가 할부 개월 수를 선택할 수 없도록 하려면 `fixedMonth`를 사용해주세요.
+
+            목록에 `0`을 포함하면 일시불도 선택할 수 있습니다. 예를 들어 `[0, 2, 3, 4, 5, 6]`이면 일시불과 2~6개월 할부를 선택할 수 있습니다.
           optional: true
           items:
             type: integer
@@ -7405,6 +7423,89 @@ resources:
           optional: true
           description: |
             **카드사 다이렉트 호출 시 필요한 카드사 식별 값**
+
+            구매자가 카드사를 선택하지 않고 지정한 카드사의 결제창으로 바로 이동합니다.
+
+            <PgSection pgName={(name) => ['toss', 'nice', 'smartro', 'kpn', 'inicis', 'ksnet', 'kicc'].includes(name)}>
+            지원하는 카드사는 아래와 같습니다.
+
+            - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
+            - `KFCC` (새마을금고 카드)
+            - `SHINHYUP` (신협 카드)
+            - `EPOST` (우체국 카드)
+            - `SAVINGS_BANK_KOREA` (저축은행 카드)
+            - `KAKAO_BANK` (카카오뱅크 카드)
+            - `WOORI_CARD` (우리카드)
+            - `BC_CARD` (BC카드)
+            - `GWANGJU_CARD` (광주카드)
+            - `SAMSUNG_CARD` (삼성카드)
+            - `SHINHAN_CARD` (신한카드)
+            - `HYUNDAI_CARD` (현대카드)
+            - `LOTTE_CARD` (롯데카드)
+            - `SUHYUP_CARD` (수협카드)
+            - `CITI_CARD` (씨티카드)
+            - `NH_CARD` (NH농협카드)
+            - `JEONBUK_CARD` (전북카드)
+            - `JEJU_CARD` (제주카드)
+            - `HANA_CARD` (하나카드)
+            - `KOOKMIN_CARD` (국민카드)
+            - `K_BANK` (케이뱅크 카드)
+            - `TOSS_BANK` (토스뱅크 카드)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 카드사는 아래와 같습니다.
+
+            - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
+            - `KFCC` (새마을금고 카드)
+            - `SHINHYUP` (신협 카드)
+            - `EPOST` (우체국 카드)
+            - `SAVINGS_BANK_KOREA` (저축은행 카드)
+            - `KAKAO_BANK` (카카오뱅크 카드)
+            - `WOORI_CARD` (우리카드)
+            - `BC_CARD` (BC카드)
+            - `GWANGJU_CARD` (광주카드)
+            - `SAMSUNG_CARD` (삼성카드)
+            - `SHINHAN_CARD` (신한카드)
+            - `HYUNDAI_CARD` (현대카드)
+            - `LOTTE_CARD` (롯데카드)
+            - `SUHYUP_CARD` (수협카드)
+            - `CITI_CARD` (씨티카드)
+            - `NH_CARD` (NH농협카드)
+            - `JEJU_CARD` (제주카드)
+            - `HANA_CARD` (하나카드)
+            - `KOOKMIN_CARD` (국민카드)
+            - `K_BANK` (케이뱅크 카드)
+            - `TOSS_BANK` (토스뱅크 카드)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 카드사 단독 노출과 함께 할부를 설정하려면 `card.installment.monthOption.fixedMonth`를 반드시 전달해야 합니다. 전달하지 않으면 일시불로 결제됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 카드사 단독 노출 시 `card.installment.monthOption.fixedMonth`를 반드시 지정해야 합니다. 결제 금액이 할부 지원 금액 미만이면 할부 개월 수를 `0`으로 전달합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서 전북카드, 카카오뱅크 카드는 Windows에서만 단독 노출할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 카드사 단독 노출 시 `bypass.kcp_v2.site_name`을 지정해야 할 수 있습니다. 자세한 사항은 해당 파라미터 설명을 참고해 주세요.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kpn'].includes(name)}>
+            한국결제네트웍스에서 카드사 단독 노출 시 아래 3가지 약관 동의 절차가 고객사 페이지에 있어야 합니다. 영어 약관이 필요하면 URL 뒤에 `&langType=ENG`를 추가합니다.
+
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=1` (전자금융거래 이용약관)
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=3` (개인정보 수집 및 이용처리 동의)
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=4` (개인정보 제3자 제공 동의)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서 카드사 단독 노출을 사용하려면 별도 계약이 필요합니다.
+            </PgSection>
           $ref: '#/resources/entity/CardCompany'
         availableCards:
           optional: true
@@ -7412,6 +7513,12 @@ resources:
             **일부 카드사만 노출 설정**
 
             일부 카드사만을 선택 가능하게 하고 싶은 경우 사용하는 옵션입니다.
+
+            입력할 수 있는 카드사 코드는 `cardCompany`와 같습니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `cardCompany`를 입력하면 `availableCards`는 무시되고 지정한 카드사만 사용됩니다.
+            </PgSection>
           type: array
           items:
             type: resourceRef
@@ -7420,6 +7527,14 @@ resources:
           optional: true
           description: |
             **상점분담 무이자 활성화 여부**
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 상점 분담 무이자 할부를 이용하려면 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 `true`로 입력하면 페이레터에 설정된 상점 분담 무이자 할부 개월이 결제창에 표시됩니다. 페이레터와 상점 분담 무이자 계약이 필요합니다.
+            </PgSection>
           type: boolean
         installment:
           optional: true
@@ -7432,6 +7547,14 @@ resources:
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠에서 카드 포인트 사용을 제어합니다. `true`로 설정하면 카드 포인트 사용이 체크된 상태로 결제창이 열리고, `false`로 설정하거나 값을 지정하지 않으면 구매자가 직접 카드 포인트 사용 여부를 선택할 수 있습니다. 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice', 'inicis'].includes(name)}>
+            나이스페이먼츠, KG이니시스에서 카드사 포인트를 사용하려면 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `true`로 설정하면 결제창에서 카드사 포인트 사용 여부를 선택할 수 있습니다.
             </PgSection>
           type: boolean
         useCardPointOnly:
@@ -7451,6 +7574,10 @@ resources:
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠에서 특정 카드사(국민, 농협, 롯데, 삼성, 신한, 우리, 현대)의 앱카드 결제만 사용할지 여부를 설정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 씨티카드에는 적용되지 않습니다.
             </PgSection>
           type: boolean
         useInstallment:
