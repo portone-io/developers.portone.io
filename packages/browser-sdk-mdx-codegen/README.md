@@ -67,8 +67,8 @@ import Parameter from "~/components/parameter/Parameter";
 </Parameter>
 ```
 
-할부 설정(`Installment`, `FreeInstallmentPlan`)은 동기화할 때 예시와 절 제목을 제외하고 주의사항을 유지합니다.
-가이드에서 예시를 추가할 때는 문서 목차에 포함되지 않도록 제목 대신 굵은 글씨를 사용합니다.
+할부 설정(`Installment`, `FreeInstallmentPlan`)을 동기화할 때는 사용 예시와 주의사항을 유지하고,
+가이드 목차에 포함되지 않도록 절 제목(`##`, `###`)을 굵은 글씨로 바꿉니다.
 
 ## 중첩 필드 작성
 

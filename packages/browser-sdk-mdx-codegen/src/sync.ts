@@ -111,8 +111,8 @@ function filterV2(source: string): string {
     );
     if (YAML.isScalar(description) && typeof description.value === "string") {
       description.value = description.value.replace(
-        /^## 사용 예시\n[\s\S]*?^## 주의사항\n/m,
-        "",
+        /^#{2,3} (.+)\n\n?/gm,
+        "**$1**\n\n",
       );
     }
   }
