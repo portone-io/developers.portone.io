@@ -4,10 +4,13 @@ import {
   type CodeExample,
   PayMethod,
 } from "~/state/interactive-docs/index.jsx";
-import { PaymentGateway } from "~/type";
 
 import * as files from "./_preview/backend";
-import { type Params, type Sections } from "./_preview/type";
+import {
+  type Params,
+  QuickGuidePaymentGateway,
+  type Sections,
+} from "./_preview/type";
 import { formatCodeExample, markdownResponse } from "./_preview/utils";
 
 /**
@@ -23,7 +26,11 @@ import { formatCodeExample, markdownResponse } from "./_preview/utils";
 export const GET: APIHandler = (event): Promise<Response> => {
   // 요청 URL에서 쿼리 파라미터 추출
   const url = new URL(event.request.url);
-  const pg = PaymentGateway.parse(url.searchParams.get("pg"));
+  const pg = QuickGuidePaymentGateway.safeParse(url.searchParams.get("pg"));
+  if (!pg.success)
+    return Promise.resolve(
+      markdownResponse("Unsupported payment gateway", 400),
+    );
   const payMethod = PayMethod.parse(url.searchParams.get("payMethod"));
   const framework = url.searchParams.get("framework");
 
@@ -32,14 +39,16 @@ export const GET: APIHandler = (event): Promise<Response> => {
       // 결제 파라미터 검증 및 정규화
       // 파라미터가 지원되는 PG와 호환되는지 확인
       const codeParams = {
-        pgName: pg,
+        pgName: pg.data,
         payMethod: payMethod,
       } as Params;
 
       // 여러 코드 예제를 하나의 마크다운 문자열로 포맷팅하는 헬퍼 함수
       const makeContent = (examples: CodeExample<Params, Sections>[]) => {
         return examples
-          .map((example) => formatCodeExample(example, codeParams, () => pg))
+          .map((example) =>
+            formatCodeExample(example, codeParams, () => pg.data),
+          )
           .join("\n");
       };
 

@@ -201,6 +201,7 @@ export async function generateDocsForLlms(
     let content = `\n### ${version} 스키마 파일\n\n`;
 
     if (version === "V1") {
+      content += `- [V1 브라우저 SDK 스키마](https://developers.portone.io/schema/browser-sdk-v1.yml)\n`;
       content += `- [V1 OpenAPI YAML](https://developers.portone.io/schema/v1.openapi.yml)\n`;
       content += `- [V1 OpenAPI JSON](https://developers.portone.io/schema/v1.openapi.json)\n`;
     } else if (version === "V2") {

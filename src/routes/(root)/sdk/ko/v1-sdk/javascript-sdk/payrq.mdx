@@ -12,18 +12,31 @@ import Parameter from "~/components/parameter/Parameter";
 
 ## 결제요청 파라미터 정의
 
-<Parameter flatten heading={3}>
-  - channelKey: string
+`IMP.request_pay`의 일반 결제 요청을 기준으로 설명합니다. 이름 뒤에 `?`가 붙은 항목은 선택 사항입니다.
+PG사나 결제수단에 따라 일부 선택 항목이 필수일 수 있습니다.
+
+- 일반 결제와 빌링키 발급을 동반한 결제에는 `name`과 `amount`가 필요합니다.
+- 빌링키만 발급할 때는 `name`과 `amount`를 생략할 수 있습니다.
+- 빌링키를 발급하는 두 경우 모두 `customer_uid`가 필요합니다.
+
+<Parameter sdk="v1/request/PaymentRequest" flatten heading={3}>
+  - `channelKey`
 
     **채널키**
 
-    결제를 진행할 채널을 지정합니다.
+    결제를 진행할 채널을 지정합니다. 신규 연동에서는 채널을 직접 지정할 때 `channelKey`를 사용하세요.
 
     포트원 콘솔 내 \[결제 연동] - \[연동 정보] - \[채널 관리] 에서 확인 가능합니다.
 
     최신 JavaScript SDK 버전부터 사용 가능합니다.
 
-  - pg(deprecated)?: string
+  - `channelGroupId`
+
+    **채널 그룹 ID**
+
+    스마트 라우팅을 사용할 때 지정합니다. `channelKey`나 `pg`를 함께 지정하면 `channelGroupId`가 우선합니다.
+
+  - `pg`
 
     **PG사 구분코드**
 
@@ -84,7 +97,7 @@ import Parameter from "~/components/parameter/Parameter";
       JS SDK를 가장 최신 버전으로 업그레이드 후 `channelKey` 파라미터로 채널 설정(PG사 구분)을 대체해주세요.
     </Hint>
 
-  - pay\_method?: string
+  - `pay_method`
 
     **결제수단 구분코드**
 
@@ -129,7 +142,7 @@ import Parameter from "~/components/parameter/Parameter";
       </Details.Content>
     </Details>
 
-  - escrow?: boolean
+  - `escrow`
 
     **에스크로 결제창 활성화 여부**
 
@@ -139,7 +152,7 @@ import Parameter from "~/components/parameter/Parameter";
       에스크로 설정은 PG사와 협의 이후 진행되어야 하는 점에 유의해주세요
     </Hint>
 
-  - products?: object\[]
+  - `products`
 
     **상품 정보**
 
@@ -147,31 +160,17 @@ import Parameter from "~/components/parameter/Parameter";
 
     **1개의 주문 건에 여러 상품이 결제될 때 상품에 따라 배송이 다르게 이루어지는 경우, 1개의 주문에 여러 배송 정보를 넣기 위해 사용됩니다.**
 
-    상품을 나타내는 아래의 객체들을 갖는 **배열**을 전달해주세요.
+    상품 객체를 담은 **배열**을 전달하세요. 각 상품에는 `id`, `name`, `unitPrice`, `quantity`가 필요합니다.
 
     <Parameter.Details>
-      - id?: string
-
-        상품 고유 ID
-
-      - name?: string
-
-        상품명
-
-      - code?: string
-
-        상품 코드
-
-      - unitPrice?: number
-
-        상품 단위 가격
-
-      - quantity?: number
-
-        수량
+      - `id`
+      - `name`
+      - `code`
+      - `unitPrice`
+      - `quantity`
     </Parameter.Details>
 
-  - merchant\_uid?: string
+  - `merchant_uid`
 
     **고객사 주문번호**
 
@@ -179,33 +178,33 @@ import Parameter from "~/components/parameter/Parameter";
     - **40자** 이내로 작성해주세요
     - 결제 승인완료 처리된 주문번호를 동일하게 재설정할 경우 **사전거절** 처리됩니다.
 
-  - name?: string
+  - `name`
 
     **주문명**
 
     - 40자 이내로 작성해주세요
 
-  - amount?: number
+  - `amount`
 
     **결제금액**
 
-    - 문자열이 아닌 숫자 타입으로 지정해야 하는 점에 유의하세요.
+    숫자(예: `1000`, `14.2`) 또는 문자열(예: `"14.20"`)로 전달할 수 있습니다.
+    소수점 허용 범위는 통화와 PG사에 따라 다릅니다.
 
-  - custom\_data?: object
+  - `custom_data`
 
     **사용자 정의 데이터**
 
-    - 결제 응답시 **echo** 로 받아보실 수 있는 필드 입니다.
-    - JSON notation(string)으로 저장됩니다.
-    - 주문 건에 대해 부가정보를 저장할 공간이 필요할 때 사용합니다
+    주문에 필요한 부가 정보를 JSON 객체로 전달합니다. 이 데이터는 JSON 문자열로 저장됩니다.
+    결제 콜백에서는 JSON 값으로 받을 수 있으며, PG사와 결제 결과에 따라 생략되거나 `null`일 수 있습니다.
 
-  - tax\_free?: number
+  - `tax_free`
 
     **면세금액**
 
     - 결제금액 중 면세금액에 해당하는 금액을 입력합니다.
 
-  - vat\_amount?: number
+  - `vat_amount`
 
     **부가세**
 
@@ -220,7 +219,7 @@ import Parameter from "~/components/parameter/Parameter";
       </Details.Content>
     </Details>
 
-  - currency?: string
+  - `currency`
 
     **결제통화 구분코드**
 
@@ -247,7 +246,7 @@ import Parameter from "~/components/parameter/Parameter";
       </Details.Content>
     </Details>
 
-  - language?: string
+  - `language`
 
     **결제창 언어 설정** (지원되지 않는 일부 PG사 존재)
 
@@ -261,44 +260,46 @@ import Parameter from "~/components/parameter/Parameter";
       </Details.Content>
     </Details>
 
-  - buyer\_name?: string
+  - `buyer_name`
 
     **주문자명**
 
-  - buyer\_tel?: string
+  - `buyer_tel`
 
     **주문자 연락처**
 
     - 일부 PG사에서 해당 필드 누락시 오류 발생
 
-  - buyer\_email?: string
+  - `buyer_email`
 
     **주문자 이메일**
 
     - 일부 PG사에서 해당 필드 누락시 오류 발생(페이먼트월)
 
-  - buyer\_addr?: string
+  - `buyer_addr`
 
     **주문자 주소**
 
-  - buyer\_postcode?: string
+  - `buyer_postcode`
 
     **주문자 우편번호**
 
-  - confirm\_url?: string
+  - `confirm_url`
 
     [**confirm\_process**](/opi/ko/extra/confirm-process/readme-v1) **에 사용할 고객사 endpoint URL**
 
     - 사용 시 기술지원 메일로 별도 요청이 필요합니다. ([tech.support@portone.io](mailto:tech.support@portone.io))
 
-  - notice\_url?: string
+  - `notice_url`
 
     **웹훅(Webhook) 수신 URL**
+
+    URL 하나 또는 여러 URL을 담은 배열을 전달할 수 있습니다.
 
     - 포트원 관리자 콘솔에 설정한 웹훅 URL 대신 사용할 웹훅 URL 을 결제 시마다 설정할 수 있습니다.
     - 해당 값 설정 시 관리자 콘솔에 설정한 URL 에는 웹훅 발송이 되지 않는 점에 유의해주세요.
 
-  - customer\_uid?: string
+  - `customer_uid`
 
     **고객사 정의 빌링키**
 
@@ -307,8 +308,8 @@ import Parameter from "~/components/parameter/Parameter";
 
 ## 추가속성
 
-<Parameter flatten heading={3}>
-  - digital?: boolean
+<Parameter sdk="v1/request/PaymentRequest" flatten heading={3}>
+  - `digital`
 
     **디지털 상품 여부**
 
@@ -316,7 +317,7 @@ import Parameter from "~/components/parameter/Parameter";
     - 결제제품이 실물이 아닌 경우 true 로 설정합니다.
     - 실물/디지털 여부에 따라 수수료율이 상이하게 측정되니 유의하시기 바랍니다.
 
-  - vbank\_due?: string
+  - `vbank_due`
 
     **가상계좌 입금기한**
 
@@ -329,7 +330,7 @@ import Parameter from "~/components/parameter/Parameter";
       - `YYYY-MM-DD HH:mm:ss`
       - `YYYYMMDDHHmmss`
 
-  - m\_redirect\_url?: string
+  - `m_redirect_url`
 
     **결제완료이후 이동될 URL 주소**
 
@@ -337,20 +338,20 @@ import Parameter from "~/components/parameter/Parameter";
     - 대부분의 모바일 결제환경에서 결제창 호출 시 필수적으로 요구됩니다.
     - 리다이렉트 환경에서 해당 필드 누락 시 결제 결과를 수신받지 못하는 점에 유의하세요.
 
-  - app\_scheme?: string
+  - `app_scheme`
 
     **모바일 앱 결제 중 고객사 앱 복귀를 위한 URL scheme**
 
     - WebView 환경 결제시 필수 설정 항목입니다.
     - ISP/앱카드 등에서 결제정보 인증 후 기존 앱으로 복귀할 때 사용합니다.
 
-  - biz\_num?: string
+  - `biz_num`
 
     **사업자등록번호**
 
-    - 다날 가상계좌 결제수단 사용 시 필수 항목입니다.
+    다날(`danal_tpay`)에서 가상계좌(`vbank`)로 결제할 때는 사업자등록번호 10자리를 문자열로 전달해야 합니다.
 
-  - useFreeInterestFromMall?: boolean
+  - `useFreeInterestFromMall`
 
     **상점 부담 무이자 할부 사용 여부**
 
@@ -371,11 +372,13 @@ import Parameter from "~/components/parameter/Parameter";
 
 **파라미터 설명**
 
-<Parameter flatten>
-  - display?: object
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - `display`
+
+    **결제창 표시 옵션**
 
     <Parameter.Details>
-      - card\_quota: number\[]
+      - `card_quota`
 
         **카드 할부 개월수 리스트**
 
@@ -411,20 +414,20 @@ const param = {
 
 **파라미터 설명**
 
-<Parameter flatten>
-  - card?: object
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - `card`
 
     <Parameter.Details>
-      - direct?: object
+      - `direct`
 
         <Parameter.Details>
-          - code?: string
+          - `code`
 
             **카드사 금융결제원 표준 코드**
 
             [카드사 코드](/opi/ko/support/code-info/card-code) 참조
 
-          - quota?: number
+          - `quota`
 
             **할부 개월 수**
 
@@ -455,20 +458,20 @@ const param = {
 
 **파라미터 설명**
 
-<Parameter flatten>
-  - card?: object
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - `card`
 
     <Parameter.Details>
-      - detail?: object\[]
+      - `detail`
 
         <Parameter.Details>
-          - card\_code?: string
+          - `card_code`
 
             **카드사 금융결제원 표준 코드**
 
             [카드사 코드](/opi/ko/support/code-info/card-code) 참조
 
-          - enabled?: boolean
+          - `enabled`
 
             **해당 카드 활성화 여부**
         </Parameter.Details>
@@ -491,26 +494,30 @@ const param = {
 
 **파라미터 설명**
 
-<Parameter flatten>
-  - card?: object
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - `card`
 
     <Parameter.Details>
-      - detail?: object\[]
+      - `detail`
 
         <Parameter.Details>
-          - card\_code?: string
+          - `card_code`
 
             **카드사 금융결제원 표준 코드**
 
             [카드사 코드](/opi/ko/support/code-info/card-code) 참조
 
-          - enabled?: boolean
+          - `max_month`
+
+            **상점이 무이자 할부 비용을 부담하는 최대 개월 수**
+
+          - `enabled`
 
             **해당 카드 활성화 여부**
         </Parameter.Details>
     </Parameter.Details>
 
-  - useFreeInterestFromMall?: boolean
+  - `useFreeInterestFromMall`
 
     **상점 부담 무이자 할부 사용 여부**
 </Parameter>
@@ -541,11 +548,11 @@ const param = {
 
 **파라미터 설명**
 
-<Parameter flatten>
-  - card?: object
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - `card`
 
     <Parameter.Details>
-      - useCardPointOnly?: boolean
+      - `useCardPointOnly`
 
         **카드 포인트 전용 결제창 호출 여부**
 

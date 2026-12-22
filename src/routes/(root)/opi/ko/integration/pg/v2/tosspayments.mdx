@@ -2,6 +2,7 @@
 title: 토스페이먼츠
 description: 토스페이먼츠 결제 연동 방법을 안내합니다.
 targetVersions: ["v2"]
+targetPg: toss
 versionVariants:
   v1: /opi/ko/integration/pg/v1/newtoss/readme
 ---
@@ -108,7 +109,7 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 ## API 빌링키 발급 및 예약/반복 결제 요청하기
 
 빌링키를 발급하기 위해서는 `POST /billing-keys`를 이용하여 빌링키 발급 요청을 해야합니다. 이후
-발급된 빌링키로 예약/반복 결제를 하기위해 `POST /payments/${PAYMENT_ID_HERE}/schedules` 를 이용하여
+발급된 빌링키로 예약/반복 결제를 하기위해 `POST /payments/{paymentId}/schedule` 를 이용하여
 결제를 예약합니다.
 
 <Tabs>
@@ -145,7 +146,7 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
     async function schedulePayment() {
       // 포트원 결제 예약 API 호출
       const response = await axios({
-        url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/schedules`,
+        url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/schedule`,
         method: "post",
         headers: { Authorization: `PortOne ${PORTONE_API_SECRET}` },
         data: {
@@ -172,24 +173,16 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
 ## 주요 파라미터
 
-<Parameter flatten>
-  - storeId: string
+<Parameter sdk="v2/request/PaymentRequest" flatten>
+  - `storeId`
 
-    **상점 ID**
-
-    고객사의 상점을 식별하는 고유한 값입니다.
-
-  - paymentId: string
+  - `paymentId`
 
     **결제 ID**
 
     고객사가 채번하는 주문 고유 번호로 매번 고유하게 채번되어야 합니다.
 
-  - orderName: string
-
-    **주문명**
-
-    고객사에서 자유롭게 입력합니다.
+  - `orderName`
 
   - channelKey: string
 
@@ -197,19 +190,15 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
     콘솔의 결제 연동 메뉴에 표시되는 채널 키를 입력해야 합니다.
 
-  - totalAmount: number
+  - `totalAmount`
 
-    **결제 금액**
-
-    결제를 원하는 통화(`currency`)별 scale factor(소수점 몇 번째 자리까지 유효한지)를 고려한 정수로 입력합니다.
-
-  - currency: string
+  - `currency`
 
     **결제 통화**
 
     원화 결제를 원할 시 `KRW`로 입력합니다.
 
-  - payMethod: string
+  - `payMethod`
 
     **결제수단 코드**
 
@@ -249,13 +238,13 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
 ### 결제 (`requestPayment`)
 
-<Parameter flatten>
-  - easyPay?: object
+<Parameter sdk="v2/request/PaymentRequest" flatten>
+  - `easyPay`
 
     **간편결제 파라미터**
 
     <Parameter.Details>
-      - easyPayProvider?: string
+      - `easyPayProvider`
 
         **간편결제사**
 
@@ -271,12 +260,12 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
         - 페이팔 : `PAYPAL`
     </Parameter.Details>
 
-  - giftCertificate?: object
+  - `giftCertificate`
 
     **상품권 결제 파라미터**
 
     <Parameter.Details>
-      - giftCertificateType?: string
+      - `giftCertificateType`
 
         **상품권 종류**
 
@@ -286,19 +275,19 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
         - 컬쳐랜드 문화상품권 : `CULTURELAND`
     </Parameter.Details>
 
-  - paymentId: string
+  - `paymentId`
 
     **결제 ID**
 
     토스페이먼츠를 사용하는 경우 영문 대소문자, 숫자, 특수문자(`-`, `_`)만 허용되며, 6자 이상 64자 이하만 가능합니다.
 
-  - currency: string
+  - `currency`
 
     **결제통화**
 
     토스페이먼츠의 경우 원화(`KRW`) 결제가 기본이며, 페이팔 결제에선 `USD`만 허용됩니다. 그 외 통화는 에러를 리턴합니다.
 
-  - country?: string
+  - `country`
 
     **국가 코드**
 
@@ -311,25 +300,21 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
     페이팔 결제 시 사용합니다. 각 상품의 `amount × quantity` 합계는 `totalAmount`와 반드시 일치해야 하며, 일치하지 않으면 에러가 리턴되고 결제창이 호출되지 않습니다.
 
     <Parameter.Details>
-      - id: string
+      - `id`
 
         **상품 ID**
 
         각 항목을 고유하게 식별하는 값입니다.
 
-      - name: string
+      - `name`
 
-        **상품명**
-
-      - amount: number
+      - `amount`
 
         **상품 단위 가격**
 
         정수로 입력합니다. 해외 통화의 경우 [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html)의 최소 단위(minor unit)를 기준으로 합니다. (예: USD는 100배 — `$2.99` → `299`)
 
-      - quantity: number
-
-        **상품 수량**
+      - `quantity`
 
       - description: string
 
@@ -355,28 +340,26 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
     ]
     ```
 
-  - isCulturalExpense?: boolean
+  - `isCulturalExpense`
 
     **문화비 지출 여부**
 
     문화비(도서, 공연, 박물관 등) 지출 여부를 구분하고자 할 때 입력합니다.
 
-  - card?: object
+  - `card`
 
     **카드 결제 파라미터**
 
     <Parameter.Details>
-      - installment?: object
+      - `installment`
 
         **할부 결제 옵션**
 
         <Parameter.Details>
-          - monthOption?: object
-
-            **할부 개월 옵션**
+          - `monthOption`
 
             <Parameter.Details>
-              - fixedMonth?: number
+              - `fixedMonth`
 
                 **고정 할부 개월수**
 
@@ -385,45 +368,45 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
         </Parameter.Details>
     </Parameter.Details>
 
-  - bypass?: object
+  - `bypass`
 
     **결제대행사 전용 파라미터**
 
     토스페이먼츠에서는 아래의 파라미터를 지원합니다.
 
     <Parameter.Details>
-      - tosspayments?: object
+      - `tosspayments`
 
         **토스페이먼츠 전용 bypass 컨테이너**
 
         <Parameter.Details>
-          - discountCode?: string
+          - `discountCode`
 
             **즉시 할인 코드**
 
             토스페이먼츠와 고객사 간의 계약에 따라 프로모션을 적용할 때 사용합니다. 카드사 고유 번호를 입력합니다.
 
-          - useInternationalCardOnly?: boolean
+          - `useInternationalCardOnly`
 
             **해외 카드 전용 결제 여부**
 
             `true`로 설정하면 해외 카드로만 결제가 가능하도록 제한합니다.
 
-          - paypal?: object
+          - `paypal`
 
             **페이팔 결제 전용 파라미터**
 
             자세한 사용 방법은 [페이팔 (해외 간편 결제)](#페이팔-해외-간편-결제) 섹션을 참고하세요.
 
             <Parameter.Details>
-              - shipping?: object
+              - `shipping`
 
                 **배송 정보**
 
                 페이팔 Seller Protection 자격 충족을 위해 권장되는 배송지 정보입니다.
 
                 <Parameter.Details>
-                  - fullName?: string
+                  - `fullName`
 
                     **수령인 이름**
 
@@ -434,38 +417,38 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
                     **배송지 주소**
 
                     <Parameter.Details>
-                      - country: string
+                      - `country`
 
                         **국가 코드**
 
                         ISO 3166-1 alpha-2 형식의 국가 코드를 입력합니다. (예: 미국 `"US"`, 한국 `"KR"`)
                         `address` 객체를 전달할 경우 반드시 입력해야 합니다.
 
-                      - line1?: string
+                      - `line1`
 
                         **주소 첫 번째 줄**
 
                         도로명/번지 등 기본 주소를 입력합니다. (예: `"706 E Alisal St"`)
 
-                      - line2?: string
+                      - `line2`
 
                         **주소 두 번째 줄**
 
                         동·호수, 빌딩명 등 상세 주소를 입력합니다. (예: `"Suite 200"`)
 
-                      - area1?: string
+                      - `area1`
 
                         **상위 행정구역**
 
                         주(state) / 도(province) / 광역시 등 국가별 상위 행정구역을 입력합니다. (예: 미국 캘리포니아주 `"CA"`)
 
-                      - area2: string
+                      - `area2`
 
                         **도시(city) 명**
 
                         도시명을 입력합니다. (예: `"Salinas"`)
 
-                      - postalCode?: string
+                      - `postalCode`
 
                         **우편번호**
 
@@ -773,8 +756,8 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
 #### 필수 파라미터
 
-<Parameter flatten>
-  - currency: string
+<Parameter sdk="v2/request/PaymentRequest" flatten>
+  - `currency`
 
     **결제 통화**
 
@@ -786,7 +769,7 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
     ISO 3166-1 alpha-2 형식의 국가 코드를 입력합니다. (예: `"US"`) 구매자의 결제 국가를 의미하며, 미입력 시 결제가 거부됩니다.
 
-  - totalAmount: number
+  - `totalAmount`
 
     **결제 금액**
 
@@ -803,19 +786,19 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
         페이팔 청구·알림 발송에 사용됩니다.
 
-      - fullName?: string
+      - `fullName`
 
         **구매자 이름**
 
         페이팔 결제창에 표시됩니다. `fullName`이 없는 경우 `firstName`+`lastName` 조합으로 대체할 수 있습니다.
 
-      - firstName?: string
+      - `firstName`
 
         **구매자 이름 (성+이름 분리 시 이름)**
 
         `fullName`이 없는 경우 `lastName`과 함께 입력합니다.
 
-      - lastName?: string
+      - `lastName`
 
         **구매자 성 (성+이름 분리 시 성)**
 
@@ -829,8 +812,8 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
 
 ##### `bypass.tosspayments.paypal.shipping` 하위 필드
 
-<Parameter flatten>
-  - fullName?: string
+<Parameter sdk="v2/entity/bypass/payment/TosspaymentsPaypalShipping" flatten>
+  - `fullName`
 
     **수령인 이름**
 
@@ -841,37 +824,37 @@ import image5 from "../_assets/tosspayments/tosspayments_5.png";
     **배송지 주소**
 
     <Parameter.Details>
-      - country: string
+      - `country`
 
         **국가 코드**
 
         배송지 국가의 ISO 3166-1 alpha-2 코드를 입력합니다. (예: 미국 `"US"`, 한국 `"KR"`) `address` 객체를 전달할 경우 반드시 입력해야 합니다.
 
-      - line1?: string
+      - `line1`
 
         **주소 첫 번째 줄**
 
         도로명/번지 등 기본 주소를 입력합니다. (예: `"706 E Alisal St"`)
 
-      - line2?: string
+      - `line2`
 
         **주소 두 번째 줄**
 
         동·호수, 빌딩명 등 상세 주소를 입력합니다. (예: `"Suite 200"`)
 
-      - area1?: string
+      - `area1`
 
         **상위 행정구역**
 
         주(state) / 도(province) / 광역시 등 국가별 상위 행정구역을 입력합니다. (예: 미국 캘리포니아주 `"CA"`)
 
-      - area2: string
+      - `area2`
 
         **도시(city) 명**
 
         도시명을 입력합니다. (예: `"Salinas"`)
 
-      - postalCode?: string
+      - `postalCode`
 
         **우편번호**
 

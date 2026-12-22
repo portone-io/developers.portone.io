@@ -2,6 +2,7 @@
 title: 페이레터
 description: 페이레터 국내결제 연동 방법을 안내합니다.
 targetVersions: ["v1"]
+targetPg: payletter
 ---
 
 import Tabs from "~/components/gitbook/Tabs";
@@ -141,7 +142,7 @@ import Parameter from "~/components/parameter/Parameter";
 
 ### 주요 파라미터 설명
 
-<Parameter flatten>
+<Parameter sdk="v1/request/PaymentRequest" flatten>
   - channelKey: string
 
     **채널키**
@@ -176,7 +177,7 @@ import Parameter from "~/components/parameter/Parameter";
     매번 고유하게 채번되어야 합니다. **영문 대소문자와 숫자만** 사용하여 **40자 이내**로 입력해 주세요.
     40자를 넘으면 결제 요청이 거절됩니다.
 
-  - name: string
+  - `name`
 
     **주문명**
 
@@ -188,11 +189,9 @@ import Parameter from "~/components/parameter/Parameter";
 
     **string** 이 아닌 점에 유의하세요.
 
-  - tax\_free?: number
+  - `tax_free`
 
-    **면세 금액**
-
-  - vat\_amount?: number
+  - `vat_amount`
 
     **부가세 금액**
 
@@ -205,39 +204,35 @@ import Parameter from "~/components/parameter/Parameter";
     고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다. **필수 입력**이며 50자 이내로 입력해야 합니다.
     도서문화상품권으로 결제할 때는 **30자 이내**로 입력해야 합니다.
 
-  - buyer\_name?: string
+  - `buyer_name`
 
     **구매자 이름**
 
     16자 이내로 입력해 주세요. 16자를 넘으면 포트원에는 16자까지만 저장되고, 20자를 넘으면 결제 요청이 거절됩니다.
 
-  - vbank\_due?: string
+  - `vbank_due`
 
     **가상계좌 입금 기한**
 
     `YYYYMMDD` 또는 `YYYY-MM-DD` 형식으로 입력합니다. 날짜만 입력하면 해당 날짜의 23시 59분 59초까지로 설정되며,
     KST 기준으로 변환해 전달합니다.
 
-  - m\_redirect\_url?: string
+  - `m_redirect_url`
 
     **모바일 결제 후 리디렉션 될 URL**
 
-  - notice\_url?: string | string\[]
+  - `notice_url`
 
-    **웹훅 수신 URL**
-
-  - app\_scheme?: string
+  - `app_scheme`
 
     **모바일 앱 스킴**
 
     모바일 앱 안에서 결제할 때, 외부 앱 인증을 마친 뒤 돌아올 앱의 스킴을 입력합니다.
 
-  - storeDetails?: object
-
-    **상점 정보**
+  - `storeDetails`
 
     <Parameter.Details>
-      - storeName?: string
+      - `storeName`
 
         **상점명**
 
@@ -246,25 +241,25 @@ import Parameter from "~/components/parameter/Parameter";
         **삼성페이와 토스페이 결제 시 필수 입력**입니다.
     </Parameter.Details>
 
-  - auth\_mode?: string
+  - `auth_mode`
 
     **인증 방식**
 
     - `key-in`: 키인 결제 모드로 결제창을 호출합니다. 카드사 선택 없이 결제창에서 카드번호를 직접 입력받으며, 카드 결제에서만 사용할 수 있습니다. 페이레터와 키인 결제 계약이 되어 있어야 합니다.
 
-  - useFreeInterestFromMall?: boolean
+  - `useFreeInterestFromMall`
 
     **상점부담 무이자 활성화 여부**
 
     카드 결제에서 사용합니다. `true`로 입력하면 페이레터에 설정된 상점부담 무이자 할부개월이 결제창에 노출됩니다.
     페이레터와 상점부담 무이자 계약이 되어 있어야 합니다.
 
-  - bypass?: object
+  - `bypass`
 
     **PG사 전용 파라미터**
 
     <Parameter.Details>
-      - cashReceiptType?: string
+      - `cashReceiptType`
 
         **현금영수증 발급 유형**
 
@@ -340,25 +335,25 @@ IMP.request_pay(
 
 ### 주요 파라미터 설명
 
-<Parameter flatten>
+<Parameter sdk="v1/request/IssueBillingKeyRequest" flatten>
   - channelKey: string
 
     **채널키**
 
-  - pay\_method?: string
+  - `pay_method`
 
     **빌링키 발급 수단**
 
     `card`만 허용되며, 미입력 시 `card`로 처리됩니다.
 
-  - merchant\_uid?: string
+  - `merchant_uid`
 
     **주문번호**
 
     빌링키 발급 건을 구분하는 번호입니다. 매번 고유하게 채번해 주세요.
     **40자 이내**로 입력해 주세요. 40자를 넘으면 발급 요청이 거절됩니다.
 
-  - customer\_uid: string
+  - `customer_uid`
 
     **빌링키**
 
@@ -370,7 +365,7 @@ IMP.request_pay(
 
     **필수 입력**이며 50자 이내로 입력해야 합니다.
 
-  - name?: string
+  - `name`
 
     **주문명**
 
@@ -382,13 +377,13 @@ IMP.request_pay(
 
     빌링키 발급 시에는 사용되지 않습니다. 금액을 입력해도 결제는 발생하지 않습니다.
 
-  - buyer\_name?: string
+  - `buyer_name`
 
     **구매자 이름**
 
     16자 이내로 입력해 주세요. 16자를 넘으면 포트원에는 16자까지만 저장되고, 20자를 넘으면 결제 요청이 거절됩니다.
 
-  - m\_redirect\_url?: string
+  - `m_redirect_url`
 
     **모바일 빌링키 발급 후 리디렉션 될 URL**
 </Parameter>

@@ -2,6 +2,7 @@
 title: 이지페이(KICC) 국내결제
 description: 이지페이(KICC) 국내결제 연동 방법을 안내합니다.
 targetVersions: ["v2"]
+targetPg: kicc
 versionVariants:
   v1: /opi/ko/integration/pg/v1/kicc
 ---
@@ -51,12 +52,8 @@ import Parameter from "~/components/parameter/Parameter";
 
 ### 주요 파라미터
 
-<Parameter flatten>
-  - storeId: string
-
-    **상점 아이디**
-
-    포트원 계정에 생성된 상점을 식별하는 고유 값입니다. 관리자 콘솔에서 확인할 수 있습니다.
+<Parameter sdk="v2/request/PaymentRequest" flatten>
+  - `storeId`
 
   - channelKey: string
 
@@ -64,32 +61,28 @@ import Parameter from "~/components/parameter/Parameter";
 
     콘솔에서 채널을 연동할 때 생성된 키로 결제에 사용할 채널을 지정합니다.
 
-  - paymentId: string
+  - `paymentId`
 
     **고객사 주문 고유 번호**
 
     결제 건마다 고유하게 생성해야 합니다. 영문 대소문자, 숫자, 하이픈(`-`), 밑줄(`_`)만 사용하여
     **40자 이내**로 입력해 주세요.
 
-  - orderName: string
+  - `orderName`
 
     **주문명**
 
     **50바이트**까지만 전달됩니다.
 
-  - totalAmount: number
+  - `totalAmount`
 
-    **결제 금액**
-
-    결제 통화(`currency`)의 scale factor를 반영한 정수로 입력합니다.
-
-  - currency: string
+  - `currency`
 
     **결제 통화**
 
     국내 결제는 원화만 지원하므로 `KRW`로 입력해야 합니다.
 
-  - payMethod: string
+  - `payMethod`
 
     **결제수단**
 
@@ -101,67 +94,61 @@ import Parameter from "~/components/parameter/Parameter";
     - 휴대폰 소액결제: `MOBILE`
     - 간편결제: `EASY_PAY`
 
-  - customer?: object
+  - `customer`
 
     **고객 정보**
 
     <Parameter.Details>
-      - fullName?: string
+      - `fullName`
 
         **구매자 전체 이름**
 
         20바이트까지만 전달됩니다.
 
-      - firstName?: string
+      - `firstName`
 
         **구매자 이름**
 
         `lastName`과 함께 입력해야 합니다. `fullName` 없이 두 값을 입력하면
         `{firstName} {lastName}`이 구매자 이름으로 전달됩니다.
 
-      - lastName?: string
+      - `lastName`
 
         **구매자 성**
 
         `firstName`과 함께 입력해야 합니다.
 
-      - phoneNumber?: string
+      - `phoneNumber`
 
         **구매자 연락처**
 
         11자 이내로 입력해야 합니다.
 
-      - email?: string
+      - `email`
 
         **구매자 이메일**
 
         이메일 주소를 50자 이내로 입력해야 합니다.
 
-      - address?: object
+      - `address`
 
         **구매자 주소**
 
         200바이트까지만 전달됩니다.
 
         <Parameter.Details>
-          - addressLine1: string
+          - `addressLine1`
 
-            **주소 첫째 줄**
+          - `addressLine2`
 
-          - addressLine2: string
+          - `city`
 
-            **주소 둘째 줄**
-
-          - city?: string
-
-            **도시**
-
-          - province?: string
+          - `province`
 
             **주/도/시**
         </Parameter.Details>
 
-      - zipcode?: string
+      - `zipcode`
 
         **구매자 우편번호**
 
@@ -169,17 +156,13 @@ import Parameter from "~/components/parameter/Parameter";
         그 외 결제에서는 이지페이(KICC)로 전달되지 않습니다.
     </Parameter.Details>
 
-  - taxFreeAmount?: number
+  - `taxFreeAmount`
 
     **면세 금액**
 
-  - vatAmount?: number
+  - `vatAmount`
 
-    **부가세 금액**
-
-    미입력 시 과세 금액의 1/11로 자동 계산됩니다.
-
-  - locale?: string
+  - `locale`
 
     **결제창 언어**
 
@@ -191,7 +174,7 @@ import Parameter from "~/components/parameter/Parameter";
     - 일본어: `JA_JP`
     - 중국어: `ZH_CN` 또는 `ZH_TW`
 
-  - isEscrow?: boolean
+  - `isEscrow`
 
     **에스크로 사용 여부**
 
@@ -204,12 +187,10 @@ import Parameter from "~/components/parameter/Parameter";
     - 구매자 이메일: `customer.email`
     - 상품 정보: `products`
 
-  - card?: object
-
-    **카드 결제 설정**
+  - `card`
 
     <Parameter.Details>
-      - cardCompany?: string
+      - `cardCompany`
 
         **카드사**
 
@@ -238,62 +219,55 @@ import Parameter from "~/components/parameter/Parameter";
         - K뱅크 카드: `K_BANK`
         - 토스뱅크 카드: `TOSS_BANK`
 
-      - availableCards?: string\[]
+      - `availableCards`
 
         **노출할 카드사 목록**
 
         입력할 수 있는 카드사 코드는 `cardCompany`와 같습니다.
         `cardCompany`를 입력하면 `availableCards`는 무시되고 지정한 카드사만 사용됩니다.
 
-      - useCardPoint?: boolean
+      - `useCardPoint`
 
         **카드사 포인트 사용 여부**
 
         `true`로 설정하면 결제창에서 카드사 포인트 사용 여부를 선택할 수 있습니다.
 
-      - installment?: object
+      - `installment`
 
         **할부 설정**
 
         <Parameter.Details>
-          - monthOption?: object
+          - `monthOption`
 
             **할부 개월 수 설정**
 
             `fixedMonth`와 `availableMonthList` 중 하나만 입력합니다.
 
             <Parameter.Details>
-              - fixedMonth?: number
+              - `fixedMonth`
 
                 **고정 할부 개월 수**
 
-              - availableMonthList?: number\[]
+              - `availableMonthList`
 
                 **구매자가 선택할 수 있는 할부 개월 수 목록**
             </Parameter.Details>
 
-          - freeInstallmentPlans?: object\[]
-
-            **무이자 할부 설정**
+          - `freeInstallmentPlans`
 
             <Parameter.Details>
-              - cardCompany: string
-
-                **무이자 할부를 제공하는 카드사**
-
-              - months: number\[]
-
-                **무이자 할부를 제공하는 개월 수**
+              - `cardCompany`
+              - `months`
             </Parameter.Details>
         </Parameter.Details>
     </Parameter.Details>
 
-  - easyPay?: object
+  - `easyPay`
 
     **간편결제 설정**
 
     <Parameter.Details>
-      - easyPayProvider?: string
+      - `easyPayProvider`
 
         **간편결제사**
 
@@ -306,14 +280,14 @@ import Parameter from "~/components/parameter/Parameter";
         - 애플페이: `APPLEPAY`
         - 페이코: `PAYCO`
 
-      - availableCards?: string\[]
+      - `availableCards`
 
         **노출할 카드사 목록**
 
         입력할 수 있는 카드사 코드는 `card.cardCompany`와 같습니다.
         카드사 1곳만 입력할 수 있습니다.
 
-      - availablePayMethods?: string\[]
+      - `availablePayMethods`
 
         **노출할 결제수단**
 
@@ -322,7 +296,7 @@ import Parameter from "~/components/parameter/Parameter";
         - 네이버페이 카드: `CARD`
         - 네이버페이 포인트/머니: `CHARGE`
 
-      - cashReceiptType?: string
+      - `cashReceiptType`
 
         **현금영수증 발급 유형**
 
@@ -331,23 +305,21 @@ import Parameter from "~/components/parameter/Parameter";
         - 소득공제용: `PERSONAL`
         - 지출증빙용: `CORPORATE`
 
-      - customerIdentifier?: string
+      - `customerIdentifier`
 
         **현금영수증 발행 대상 식별 정보**
 
         카드번호, 사업자번호, 휴대폰번호 중 하나입니다.
         하이픈 없이 숫자만 입력합니다.
 
-      - installment?: object
+      - `installment`
 
         **할부 설정**
 
         `card.installment`와 동일한 형식입니다.
     </Parameter.Details>
 
-  - virtualAccount?: object
-
-    **가상계좌 결제 설정**
+  - `virtualAccount`
 
     <Parameter.Details>
       - accountExpiry: object
@@ -372,12 +344,12 @@ import Parameter from "~/components/parameter/Parameter";
         </Parameter.Details>
     </Parameter.Details>
 
-  - mobile?: object
+  - `mobile`
 
     **휴대폰 소액결제 설정**
 
     <Parameter.Details>
-      - carrier?: string
+      - `carrier`
 
         **통신사**
 
@@ -397,25 +369,21 @@ import Parameter from "~/components/parameter/Parameter";
     각 상품의 단가(`amount`)와 수량(`quantity`)을 곱한 금액의 합계가 `totalAmount`와 같아야 합니다.
 
     <Parameter.Details>
-      - id: string
+      - `id`
 
         **상품 ID**
 
         40바이트 이내로 입력해야 합니다.
 
-      - name: string
+      - `name`
 
         **상품명**
 
         50바이트까지만 전달됩니다.
 
-      - amount: number
+      - `amount`
 
-        **상품 단위 가격**
-
-      - quantity: number
-
-        **상품 수량**
+      - `quantity`
     </Parameter.Details>
 </Parameter>
 
@@ -494,7 +462,7 @@ import Parameter from "~/components/parameter/Parameter";
 
 ### 주요 파라미터
 
-<Parameter flatten>
+<Parameter sdk="v2/request/IssueBillingKeyRequest" flatten>
   - billingKeyMethod: string
 
     **빌링키 발급 수단**
@@ -514,7 +482,7 @@ import Parameter from "~/components/parameter/Parameter";
 
     **필수 입력**이며, 1바이트 이상 50바이트 이하로 입력해야 합니다.
 
-  - customer?: object
+  - `customer`
 
     **고객 정보**
 
@@ -522,28 +490,22 @@ import Parameter from "~/components/parameter/Parameter";
     각 항목의 입력 규칙은 SDK 결제 요청의 `customer`와 같습니다.
 
     <Parameter.Details>
-      - fullName?: string
+      - `fullName`
 
-        **구매자 전체 이름**
-
-      - firstName?: string
+      - `firstName`
 
         **구매자 이름**
 
-      - lastName?: string
+      - `lastName`
 
         **구매자 성**
 
-      - phoneNumber?: string
+      - `phoneNumber`
 
-        **구매자 연락처**
-
-      - email?: string
-
-        **구매자 이메일**
+      - `email`
     </Parameter.Details>
 
-  - easyPay?: object
+  - `easyPay`
 
     **간편결제 설정**
 
@@ -563,14 +525,14 @@ import Parameter from "~/components/parameter/Parameter";
         - 네이버페이 카드: `CARD`
         - 네이버페이 포인트/머니: `CHARGE`
 
-      - availableCards?: string\[]
+      - `availableCards`
 
         **노출할 카드사 목록**
 
         입력할 수 있는 카드사 코드는 SDK 결제 요청의 `card.cardCompany`와 같습니다.
     </Parameter.Details>
 
-  - locale?: string
+  - `locale`
 
     **결제창 언어**
 
@@ -586,7 +548,7 @@ import Parameter from "~/components/parameter/Parameter";
   <Tabs.Tab title="API 빌링키 결제 요청">
     ```ts
     const response = await axios({
-      url: `https://api.portone.io/payments/${PAYMENT_ID_HERE}/billing-key`,
+      url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/billing-key`,
       method: "post",
       headers: { Authorization: `PortOne ${PORTONE_API_SECRET}` },
       data: {

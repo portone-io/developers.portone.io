@@ -1,5 +1,5 @@
 import { Select } from "@kobalte/core/select";
-import { createMemo, on } from "solid-js";
+import { createMemo, Show } from "solid-js";
 import type { Picture as VitePicture } from "vite-imagetools";
 
 import eximbayLogo from "~/assets/pg-circle/eximbay.png";
@@ -11,6 +11,7 @@ import ksnetLogo from "~/assets/pg-circle/ksnet.png";
 import naverLogo from "~/assets/pg-circle/naver.png";
 import niceLogo from "~/assets/pg-circle/nice.png";
 import payletterLogo from "~/assets/pg-circle/payletter.png";
+import paypalLogo from "~/assets/pg-circle/paypal.png";
 import portoneLogo from "~/assets/pg-circle/portone.svg?url";
 import smartroLogo from "~/assets/pg-circle/smartro.png";
 import tossLogo from "~/assets/pg-circle/toss.png";
@@ -18,13 +19,14 @@ import tripleALogo from "~/assets/pg-circle/triple-a.png";
 import welcomeLogo from "~/assets/pg-circle/welcome.png";
 import { usePaymentGateway } from "~/state/payment-gateway";
 import type { PaymentGateway } from "~/type";
+import { Flags } from "~/types/__generated__/flags";
 
 export type PgSelectOption = {
   label: string;
-  icon: VitePicture | string;
+  icon?: VitePicture | string;
 };
 
-export const PgOptions = {
+export const PgOptions: Record<PaymentGateway | "all", PgSelectOption> = {
   all: { label: "모든 PG사", icon: portoneLogo },
   nice: { label: "나이스정보통신", icon: niceLogo },
   smartro: { label: "스마트로", icon: smartroLogo },
@@ -42,11 +44,41 @@ export const PgOptions = {
   inicis_jp: { label: "KG이니시스(일본)", icon: inicisLogo },
   payletter_global: { label: "페이레터해외결제", icon: payletterLogo },
   triple_a: { label: "Triple-A", icon: tripleALogo },
-} as const satisfies Record<PaymentGateway | "all", PgSelectOption>;
+  hyphen: { label: "하이픈" },
+  kicc: { label: "한국정보통신(KICC)" },
+  paymentwall: { label: "페이먼트월" },
+  hecto_global: { label: "헥토파이낸셜 해외결제" },
+  mobilians: { label: "KG파이낸셜(모빌리언스)" },
+  paypal: { label: "페이팔", icon: paypalLogo },
+  payletter: { label: "페이레터", icon: payletterLogo },
+  bluewalnut: { label: "블루월넛" },
+  danal: { label: "다날" },
+  daou: { label: "키움페이" },
+  galaxia: { label: "갤럭시아머니트리" },
+  payco: { label: "페이코" },
+  settle: { label: "헥토파이낸셜" },
+  smilepay: { label: "스마일페이" },
+};
 
-function iconSrc(icon: PgSelectOption["icon"]) {
-  return typeof icon === "string" ? icon : icon.img.src;
+export function PgIcon(props: { pg: PaymentGateway | "all"; class: string }) {
+  return (
+    <Show
+      when={PgOptions[props.pg].icon}
+      keyed
+      fallback={<span class={props.class} aria-hidden="true" />}
+    >
+      {(icon) => (
+        <img
+          src={typeof icon === "string" ? icon : icon.img.src}
+          alt=""
+          class={`rounded-full ${props.class}`}
+        />
+      )}
+    </Show>
+  );
 }
+
+const sdkOptions: (PaymentGateway | "all")[] = ["all", ...Flags.options];
 
 interface PgSelectProps {
   class?: string;
@@ -59,19 +91,12 @@ export function PgSelect(props: PgSelectProps) {
     if (!pgName) return;
     setPaymentGateway(pgName);
   };
-  const options = createMemo(
-    on([paymentGateway, () => props.options], ([_, options]) => {
-      if (!options) return Object.keys(PgOptions);
-      return options;
-    }),
-  );
-
   return (
     <Select
       class={props.class}
       value={paymentGateway()}
       onChange={handleChange}
-      options={options()}
+      options={props.options ?? sdkOptions}
       placeholder="PG사 선택"
       disallowEmptySelection
       itemComponent={(props) => {
@@ -86,11 +111,7 @@ export function PgSelect(props: PgSelectProps) {
                 <i class="icon-[ic--round-check] inline-block" />
               </Select.ItemIndicator>
             </div>
-            <img
-              src={iconSrc(optionInfo().icon)}
-              alt={optionInfo().label}
-              class="h-5 w-5 rounded-full"
-            />
+            <PgIcon pg={props.item.rawValue} class="h-5 w-5" />
             <Select.ItemLabel class="text-sm font-medium">
               {optionInfo().label}
             </Select.ItemLabel>
@@ -103,21 +124,13 @@ export function PgSelect(props: PgSelectProps) {
         aria-label="Payment Gateway"
       >
         <Select.Value<
-          PaymentGateway | undefined
+          PaymentGateway | "all" | undefined
         > class="text-sm font-medium text-[#09090B]">
           {(state) => {
-            const selectedOption = createMemo(
-              () =>
-                state.selectedOption() ??
-                (Object.keys(PgOptions)[0] as PaymentGateway),
-            );
+            const selectedOption = () => state.selectedOption() ?? "all";
             return (
               <div class="flex gap-1.5">
-                <img
-                  src={iconSrc(PgOptions[selectedOption()].icon)}
-                  alt={PgOptions[selectedOption()].label}
-                  class="h-5 w-5 rounded-full"
-                />
+                <PgIcon pg={selectedOption()} class="h-5 w-5" />
                 {PgOptions[selectedOption()].label}
               </div>
             );

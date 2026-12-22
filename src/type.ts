@@ -10,24 +10,18 @@ export const isLang = (v: unknown) => Lang.safeParse(v).success;
 export const SystemVersion = z.enum(["v1", "v2"]);
 export type SystemVersion = z.infer<typeof SystemVersion>;
 
-export const PaymentGateway = Flags.extract([
-  "nice",
-  "smartro",
-  "toss",
-  "kpn",
-  "inicis",
-  "ksnet",
-  "kcp",
-  "kakao",
-  "naver",
-  "tosspay",
-  "eximbay",
-  "toss_brandpay",
-  "welcome",
-  "inicis_jp",
-  "payletter_global",
-  "triple_a",
-]);
+// PGs that have integration guides but no SDK flag.
+const guideOnlyGateways = [
+  "bluewalnut",
+  "danal",
+  "daou",
+  "galaxia",
+  "payco",
+  "settle",
+  "smilepay",
+] as const;
+
+export const PaymentGateway = z.enum([...Flags.options, ...guideOnlyGateways]);
 export type PaymentGateway = z.infer<typeof PaymentGateway>;
 
 export type YamlNavMenuToplevelItem =

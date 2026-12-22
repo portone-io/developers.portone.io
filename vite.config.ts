@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import mdx from "@mdx-js/rollup";
+import { remarkSdkFields } from "@portone-io/browser-sdk-mdx-codegen";
 import remarkParamTree from "@portone-io/remark-param-tree";
 import yaml from "@rollup/plugin-yaml";
 import { sentrySolidStart } from "@sentry/solidstart/vite";
@@ -28,7 +29,12 @@ export default defineConfig({
         jsx: true,
         jsxImportSource: "solid-js",
         providerImportSource: "solid-mdx",
-        remarkPlugins: [remarkFrontmatter, remarkGfm, remarkParamTree],
+        remarkPlugins: [
+          remarkFrontmatter,
+          remarkGfm,
+          remarkSdkFields,
+          remarkParamTree,
+        ],
         rehypePlugins: [
           rehypeSlug,
           [

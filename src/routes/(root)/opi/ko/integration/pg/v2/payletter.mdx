@@ -2,6 +2,7 @@
 title: 페이레터
 description: 페이레터 국내결제 연동 방법을 안내합니다.
 targetVersions: ["v2"]
+targetPg: payletter
 ---
 
 import Tabs from "~/components/gitbook/Tabs";
@@ -142,12 +143,8 @@ import Parameter from "~/components/parameter/Parameter";
 
 ### 주요 파라미터
 
-<Parameter flatten>
-  - storeId: string
-
-    **상점 아이디**
-
-    포트원 계정에 생성된 상점을 식별하는 고유 값입니다. 관리자 콘솔에서 확인할 수 있습니다.
+<Parameter sdk="v2/request/PaymentRequest" flatten>
+  - `storeId`
 
   - channelKey: string
 
@@ -155,31 +152,27 @@ import Parameter from "~/components/parameter/Parameter";
 
     콘솔에서 채널을 연동할 때 생성된 키로 결제에 사용할 채널을 지정합니다.
 
-  - paymentId: string
+  - `paymentId`
 
     **고객사 주문 고유 번호**
 
     결제 건마다 고유하게 생성해야 합니다. **영문 대소문자와 숫자만** 사용하여 **50자 이내**로 입력해 주세요.
 
-  - orderName: string
+  - `orderName`
 
     **주문명**
 
     100자 이내로 입력해야 합니다. `<`, `>` 와 제어 문자는 사용할 수 없습니다.
 
-  - totalAmount: number
+  - `totalAmount`
 
-    **결제 금액**
-
-    결제 통화(`currency`)의 scale factor를 반영한 정수로 입력합니다.
-
-  - currency: string
+  - `currency`
 
     **결제 통화**
 
     국내 결제는 원화만 지원하므로 `KRW`로 입력해야 합니다.
 
-  - payMethod: string
+  - `payMethod`
 
     **결제수단**
 
@@ -203,29 +196,27 @@ import Parameter from "~/components/parameter/Parameter";
 
         **필수 입력**이며 50자 이내로 입력해야 합니다. 도서문화상품권으로 결제할 때는 **30자 이내**로 입력해야 합니다.
 
-      - fullName?: string
+      - `fullName`
 
         **구매자 이름**
 
         20자 이내로 입력해야 합니다.
     </Parameter.Details>
 
-  - taxFreeAmount?: number
+  - `taxFreeAmount`
 
     **면세 금액**
 
-  - vatAmount?: number
+  - `vatAmount`
 
     **부가세 금액**
 
     미입력 시 면세 금액을 제외한 금액의 1/11로 자동 계산됩니다.
 
-  - storeDetails?: object
-
-    **상점 정보**
+  - `storeDetails`
 
     <Parameter.Details>
-      - storeName?: string
+      - `storeName`
 
         **상점명**
 
@@ -234,12 +225,10 @@ import Parameter from "~/components/parameter/Parameter";
         **삼성페이와 토스페이 결제 시 필수 입력**입니다.
     </Parameter.Details>
 
-  - card?: object
-
-    **카드 결제 설정**
+  - `card`
 
     <Parameter.Details>
-      - useFreeInterestFromMall?: boolean
+      - `useFreeInterestFromMall`
 
         **상점부담 무이자 활성화 여부**
 
@@ -247,7 +236,7 @@ import Parameter from "~/components/parameter/Parameter";
         페이레터와 상점부담 무이자 계약이 되어 있어야 합니다.
     </Parameter.Details>
 
-  - easyPay?: object
+  - `easyPay`
 
     **간편결제 설정**
 
@@ -265,7 +254,7 @@ import Parameter from "~/components/parameter/Parameter";
         - 삼성페이: `SAMSUNGPAY`
     </Parameter.Details>
 
-  - giftCertificate?: object
+  - `giftCertificate`
 
     **상품권 설정**
 
@@ -281,12 +270,10 @@ import Parameter from "~/components/parameter/Parameter";
         - 컬쳐랜드상품권: `CULTURELAND`
     </Parameter.Details>
 
-  - virtualAccount?: object
-
-    **가상계좌 결제 설정**
+  - `virtualAccount`
 
     <Parameter.Details>
-      - accountExpiry?: object
+      - `accountExpiry`
 
         **입금 기한**
 
@@ -306,7 +293,7 @@ import Parameter from "~/components/parameter/Parameter";
             RFC 3339의 date-time 형식으로 입력해야 합니다.
         </Parameter.Details>
 
-      - cashReceiptType?: string
+      - `cashReceiptType`
 
         **현금영수증 발급 유형**
 
@@ -314,33 +301,33 @@ import Parameter from "~/components/parameter/Parameter";
         이 값과 `customerIdentifier`는 페이레터로 전달되지 않습니다.
     </Parameter.Details>
 
-  - transfer?: object
+  - `transfer`
 
     **실시간 계좌이체 설정**
 
     <Parameter.Details>
-      - cashReceiptType?: string
+      - `cashReceiptType`
 
         **현금영수증 발급 유형**
 
         가상계좌의 `cashReceiptType`과 같이 현금영수증 발급 창의 노출 여부만 결정합니다.
     </Parameter.Details>
 
-  - appScheme?: string
+  - `appScheme`
 
     **모바일 앱 스킴**
 
     모바일 앱 안에서 결제할 때, 외부 앱 인증을 마친 뒤 돌아올 앱의 스킴을 입력합니다.
 
-  - bypass?: object
+  - `bypass`
 
     **PG사 전용 파라미터**
 
     <Parameter.Details>
-      - payletter?: object
+      - `payletter`
 
         <Parameter.Details>
-          - keyin\_flag?: string
+          - `keyin_flag`
 
             **결제창 키인 결제 여부**
 
@@ -416,7 +403,7 @@ ISP 계열 카드 결제는 카드사 정책에 따라 실물 카드번호와 �
 
 ### 주요 파라미터
 
-<Parameter flatten>
+<Parameter sdk="v2/request/IssueBillingKeyRequest" flatten>
   - billingKeyMethod: string
 
     **빌링키 발급 수단**
@@ -429,7 +416,7 @@ ISP 계열 카드 결제는 카드사 정책에 따라 실물 카드번호와 �
 
     **필수 입력**입니다.
 
-  - issueName?: string
+  - `issueName`
 
     **빌링키 발급 시 결제창에 표시되는 제목**
 
@@ -446,7 +433,7 @@ ISP 계열 카드 결제는 카드사 정책에 따라 실물 카드번호와 �
 
         **필수 입력**이며 50자 이내로 입력해야 합니다.
 
-      - fullName?: string
+      - `fullName`
 
         **구매자 이름**
 
@@ -465,7 +452,7 @@ ISP 계열 카드 결제는 카드사 정책에 따라 실물 카드번호와 �
   <Tabs.Tab title="API 빌링키 결제 요청">
     ```ts
     const response = await axios({
-      url: `https://api.portone.io/payments/${PAYMENT_ID_HERE}/billing-key`,
+      url: `https://api.portone.io/payments/${encodeURIComponent(PAYMENT_ID_HERE)}/billing-key`,
       method: "post",
       headers: { Authorization: `PortOne ${PORTONE_API_SECRET}` },
       data: {
