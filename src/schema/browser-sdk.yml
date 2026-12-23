@@ -162,7 +162,9 @@ resources:
         MOBILE:
           description: 휴대전화
       description: |
-        빌링키 발급 및 초회결제 수단
+        **빌링키 발급 및 결제 수단**
+
+        휴대폰 소액결제(`MOBILE`)만 지원합니다.
     BillingKeyMethod:
       type: enum
       variants:
@@ -175,7 +177,27 @@ resources:
         PAYPAL:
           description: 페이팔(RT)
       description: |
-        빌링키 발급 수단
+        **빌링키 발급 수단**
+
+        <PgSection pgName={(name) => ['galaxia', 'kcp', 'kpn', 'payletter', 'smartro', 'welcome'].includes(name)}>
+        갤럭시아머니트리, NHN KCP, 한국결제네트웍스, 페이레터, 스마트로, 웰컴페이먼츠는 카드(`CARD`)만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['tosspay'].includes(name)}>
+        토스페이는 간편결제(`EASY_PAY`)만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['nice'].includes(name)}>
+        나이스페이먼츠는 결제창 방식으로 빌링키를 발급할 때 간편결제(네이버페이, 카카오페이)만 지원하므로 `EASY_PAY`로 설정합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스 카드 빌링키 발급은 `CARD`, 카카오페이 빌링키 발급은 `EASY_PAY`로 설정합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc'].includes(name)}>
+        KICC는 카드(`CARD`)와 네이버페이(`EASY_PAY`)를 지원합니다.
+        </PgSection>
     SubscriptionBillingKeyMethod:
       type: enum
       variants:
@@ -183,6 +205,8 @@ resources:
           description: 카드
         PAYPAL:
           description: 페이팔(RT)
+        EASY_PAY:
+          description: 간편결제
       description: |
         구독 등록 시 빌링키 발급 수단
     CardCompany:
@@ -1157,6 +1181,24 @@ resources:
         대한민국 원, 일본 엔이 아닌 화폐를 사용할 때에는 금액을 minor unit 단위로 입력해야 함에 유의하세요.
       valuePrefix: CURRENCY
     Customer:
+      description: |
+        **구매자 정보**
+
+        <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+        엑심베이에서는 구매자 이름과 이메일 주소가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+        페이먼트월에서는 구매자 ID와 이메일 주소가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+        헥토파이낸셜 해외결제에서는 구매자 ID가 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['naver'].includes(name)}>
+        네이버페이 계약 당시 고위험 업종으로 별도 안내를 받은 경우 구매자 이름, 출생년도, 출생월, 출생일이 필수입니다.
+        </PgSection>
       type: object
       properties:
         customerId:
@@ -1165,9 +1207,7 @@ resources:
           description: |
             **구매자 ID**
 
-            스마트로, KG이니시스 SBPS 일본결제, Triple-A에서 사용합니다.
-
-            토스페이먼츠와 스마트로의 빌링키 발급에서 사용합니다.
+            고객사에서 구매자를 식별하기 위해 정한 고유한 ID입니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠 빌링키 발급에서 사용합니다. 값이 없으면 포트원에서 자동으로 생성합니다.
@@ -1183,7 +1223,7 @@ resources:
             스마트로 빌링키 발급에서 필수입니다. 로마자, 숫자 사용 가능하며, 특수문자는 사용 불가능합니다.
             </PgSection>
 
-            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
             KG이니시스 SBPS 일본결제에서 필수입니다. 이 경우 30자 이내여야 합니다.
             </PgSection>
 
@@ -1194,13 +1234,34 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다. 값이 없으면 포트원에서 자동으로 생성합니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서는 필수입니다. 최대 20자입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 필수입니다. UTF-8 기준 최대 50바이트입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 필수입니다. 최대 50자이며, 도서문화상품권 결제에서는 최대 30자입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+            페이먼트월에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['tosspay'].includes(name)}>
+            토스페이 빌링키 발급에서는 필수입니다.
+            </PgSection>
         fullName:
           type: string
           optional: true
           description: |
             **구매자 전체 이름**
 
-            `fullName`이 사용되는 PG에서 `fullName`이 없고 `firstName`과 `lastName`이 있는 경우 `${lastName} ${firstName}`이 대신 사용됩니다.
+            `fullName`이 사용되는 PG에서 `fullName`이 없고 `firstName`과 `lastName`이 있는 경우 `{firstName} {lastName}`이 대신 사용됩니다.
+            `fullName`과 `firstName`, `lastName`을 모두 입력하면 `fullName`을 사용합니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠에 전달됩니다. 최대 100자입니다. 값이 있으면 구매자 대상 이메일에 포함됩니다.
@@ -1211,7 +1272,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다. 최대 30바이트입니다.
+            KG이니시스, 웰컴페이먼츠에서는 `fullName` 또는 `firstName`과 `lastName`이 필수입니다. 최대 30바이트입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1227,11 +1288,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['kpn'].includes(name)}>
-            한국결제네트웍스에 전달됩니다. 최대 100자입니다.
+            한국결제네트웍스에 전달됩니다. `fullName` 또는 `firstName`과 `lastName`이 필수입니다. 최대 100자입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['hyphen'].includes(name)}>
-            하이픈에서는 필수입니다.
+            하이픈에서는 필수입니다. `fullName`이 없으면 `{lastName} {firstName}`을 사용합니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['mobilians'].includes(name)}>
@@ -1241,20 +1302,56 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서는 `fullName` 또는 `firstName`과 `lastName`이 필수입니다. `fullName`이 없으면 `{lastName}{firstName}`을 사용합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 20바이트까지만 전달됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 최대 20자입니다.
+            </PgSection>
         firstName:
           type: string
           optional: true
           description: |
             **구매자 성이 아닌 이름**
 
+            `fullName` 없이 `firstName`을 입력하는 경우 `lastName`도 함께 입력해야 합니다.
+
+            <PgSection pgName={(name) => ['paypal'].includes(name)}>
             페이팔에서 구매자 페이팔 계정 소유자의 이름을 지정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'kpn', 'inicis_jp'].includes(name)}>
+            `fullName`을 입력하지 않는 경우 `firstName`과 `lastName`이 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 구매자 이메일 주소를 입력하는 경우 필수입니다. UTF-8 기준 최대 32바이트입니다.
+            </PgSection>
         lastName:
           type: string
           optional: true
           description: |
             **구매자 성**
 
+            `fullName` 없이 `lastName`을 입력하는 경우 `firstName`도 함께 입력해야 합니다.
+
+            <PgSection pgName={(name) => ['paypal'].includes(name)}>
             페이팔에서 구매자 페이팔 계정 소유자의 성을 지정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'kpn', 'inicis_jp'].includes(name)}>
+            `fullName`을 입력하지 않는 경우 `firstName`과 `lastName`이 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 구매자 이메일 주소를 입력하는 경우 필수입니다. UTF-8 기준 최대 32바이트입니다.
+            </PgSection>
         phoneNumber:
           type: string
           optional: true
@@ -1270,7 +1367,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다.
+            KG이니시스, 웰컴페이먼츠에서는 PC 결제, PC 빌링키 발급, 빌링키 발급 및 결제에서 필수입니다. 모바일 결제와 모바일 빌링키 발급에서는 선택입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1278,7 +1375,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에 전달됩니다.
+            스마트로에서는 결제창 호출 시 필수입니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['mobilians'].includes(name)}>
@@ -1287,6 +1384,22 @@ resources:
 
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다. `+6591234567`과 같이 `+(국가코드)`로 시작하는 [E.164](https://www.itu.int/rec/T-REC-E.164/) 형식의 전화번호를 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리 계좌이체 결제에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 하이픈(`-`) 없이 11자 이내로 입력해야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET 모바일 결제에서 BC카드, 수협카드, 전북카드, 광주카드, 카카오뱅크카드를 다이렉트 호출하는 경우 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+            엑심베이 일본 편의점 결제에서는 필수입니다.
             </PgSection>
         email:
           type: string
@@ -1307,7 +1420,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
-            KG이니시스, 웰컴페이먼츠에서는 필수입니다.
+            KG이니시스, 웰컴페이먼츠에서는 PC 결제, PC 빌링키 발급, 빌링키 발급 및 결제에서 필수입니다. 모바일 결제와 모바일 빌링키 발급에서는 선택입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서는 특수문자 `@`, `.`만 사용할 수 있습니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -1325,6 +1442,22 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+            엑심베이에서는 필수입니다. 결제 완료 메일이 발송됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서는 UTF-8 기준 최대 60바이트입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 50자 이내로 입력해야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+            페이먼트월에서는 필수입니다.
+            </PgSection>
         address:
           type: resourceRef
           $ref: '#/resources/entity/Address'
@@ -1335,11 +1468,19 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 200바이트까지만 전달됩니다.
+            </PgSection>
         zipcode:
           type: string
           optional: true
           description: |
             **구매자 우편번호**
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 에스크로 결제의 수취인 우편번호로만 전달됩니다. 숫자만 사용해 6자 이내로 입력해야 합니다.
+            </PgSection>
         gender:
           type: resourceRef
           $ref: '#/resources/entity/Gender'
@@ -1616,22 +1757,24 @@ resources:
 
         고객사가 부담하는 무이자 할부 설정입니다. 이자 수수료를 가맹점이 부담하여 구매자에게 무이자로 할부를 제공합니다.
 
-        ## 사용 예시
+        **사용 예시**
+
         삼성카드에 대해 2, 3개월 무이자 할부 적용, 신한카드에 대해 2, 3, 4, 5, 6개월 무이자 할부 적용
         ```typescript
         freeInstallmentPlans: [
          {
-           cardCompany: 'CARD_COMPANY_SAMSUNG',
+           cardCompany: 'SAMSUNG_CARD',
            months: [2, 3]
          },
          {
-           cardCompany: 'CARD_COMPANY_SHINHAN',
+           cardCompany: 'SHINHAN_CARD',
            months: [2, 3, 4, 5, 6]
          }
         ]
         ```
 
-        ## 주의사항
+        **주의사항**
+
         - 무이자 할부 수수료는 가맹점이 부담합니다
         - PG사와의 계약에 따라 무이자 할부 제공 가능 여부가 결정됩니다
         - 카드사별로 최소 결제 금액 제한이 있을 수 있습니다 (일반적으로 5만원 이상)
@@ -1689,9 +1832,10 @@ resources:
 
         신용카드 결제 시 할부 관련 설정을 제어합니다.
 
-        ## 사용 예시
+        **사용 예시**
 
-        ### 3개월 고정 할부
+        **3개월 고정 할부**
+
         ```typescript
         installment: {
           monthOption: {
@@ -1700,7 +1844,8 @@ resources:
         }
         ```
 
-        ### 2~6개월 할부 선택
+        **2~6개월 할부 선택**
+
         ```typescript
         installment: {
           monthOption: {
@@ -1709,21 +1854,27 @@ resources:
         }
         ```
 
-        ### 무이자 할부 설정 (삼성카드 2,3개월)
+        **무이자 할부 설정 (삼성카드 2,3개월)**
+
         ```typescript
         installment: {
           freeInstallmentPlans: [{
-            cardCompany: 'CARD_COMPANY_SAMSUNG',
+            cardCompany: 'SAMSUNG_CARD',
             months: [2, 3]
           }]
         }
         ```
 
-        ## 주의사항
+        **주의사항**
+
         - 일반적으로 5만원 이상부터 할부가 가능합니다
         - 1개월 할부는 일시불과 동일하게 처리됩니다
         - 카드 다이렉트 호출 시 고정 할부만 가능한 PG사가 있습니다
         - 무이자 할부는 가맹점이 수수료를 부담하는 방식입니다
+
+        <PgSection pgName={(name) => ['toss', 'smartro'].includes(name)}>
+        토스페이먼츠, 스마트로에서 신용카드 할부를 이용하려면 별도 계약이 필요합니다.
+        </PgSection>
       properties:
         freeInstallmentPlans:
           type: array
@@ -1757,6 +1908,10 @@ resources:
             <PgSection pgName={(name) => ['welcome'].includes(name)}>
             웰컴페이먼츠에서 무이자 할부를 지원합니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['smartro', 'kpn', 'inicis'].includes(name)}>
+            스마트로, 한국결제네트웍스, KG이니시스에서 상점 부담 무이자 할부를 이용하려면 별도 계약이 필요합니다.
+            </PgSection>
           items:
             type: resourceRef
             $ref: '#/resources/entity/FreeInstallmentPlan'
@@ -1779,6 +1934,8 @@ resources:
           optional: true
           description: |
             **할부 개월 수 설정**
+
+            `fixedMonth`와 `availableMonthList` 중 하나만 입력합니다.
 
             <PgSection pgName={(name) => ['toss'].includes(name)}>
             토스페이먼츠는 `fixedMonth`와 `availableMonthList`를 지원합니다. 일시불(`0`)과 2개월부터 12개월까지의 할부를 설정할 수 있습니다. `availableMonthList`를 사용하면 배열의 최댓값이 고객이 선택할 수 있는 최대 할부 개월 수가 됩니다.
@@ -1814,6 +1971,10 @@ resources:
 
             <PgSection pgName={(name) => ['toss_brandpay'].includes(name)}>
             토스 브랜드페이에서 고정 할부만 지원합니다. `availableMonthList`에 2개 이상의 값이 있으면 오류가 발생합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET 간편결제에서는 네이버페이, 카카오페이, L페이만 할부 개월 수를 설정할 수 있습니다.
             </PgSection>
           flagOptions:
             toss:
@@ -2003,7 +2164,103 @@ resources:
       description: |
         **UI 언어**
 
-        KG이니시스, 스마트로, KSNET, 웰컴페이먼츠 (PC), 한국결제네트웍스, 엑심베이, Triple-A, 페이먼트월에서 설정 가능하며, PG마다 지원하는 언어 목록은 차이가 있습니다.
+        KG이니시스, NHN KCP, KICC, 스마트로, KSNET, 웰컴페이먼츠 (PC), 한국결제네트웍스, 엑심베이, Triple-A, 페이먼트월에서 설정 가능하며, PG마다 지원하는 언어 목록은 차이가 있습니다.
+
+        <PgSection pgName={(name) => ['kcp', 'kpn'].includes(name)}>
+        지원하는 언어는 아래와 같습니다.
+
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스에서 지원하는 언어는 아래와 같습니다. 중국어(간체)는 PC 결제에서만 지원합니다.
+
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        - 중국어(간체): `ZH_CN`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc'].includes(name)}>
+        KICC 국내 결제에서 지원하는 언어는 아래와 같습니다. 지원하지 않는 값을 입력하면 기본 언어로 결제창이 열립니다. 카드사, 간편결제사 또는 통신사의 결제창을 바로 호출하면 적용되지 않습니다.
+
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        - 일본어: `JA_JP`
+        - 중국어(중국 본토): `ZH_CN`
+        - 중국어(대만): `ZH_TW`
+
+        KICC 해외 결제에서 지원하는 언어는 아래와 같습니다. 기본값은 `ZH_CN`입니다.
+
+        - 중국어(중국 본토): `ZH_CN`
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        - 중국어(대만): `ZH_TW`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+        엑심베이에서 지원하는 언어는 아래와 같습니다.
+
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        - 일본어: `JA_JP`
+        - 중국어(중국 본토): `ZH_CN`
+        - 중국어(대만): `ZH_TW`
+        - 태국어: `TH_TH`
+        - 베트남어: `VI_VN`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['paymentwall'].includes(name)}>
+        페이먼트월에서 지원하는 언어는 아래와 같습니다.
+
+        - 한국어: `KO_KR`
+        - 영어: `EN_US`
+        - 일본어: `JA_JP`
+        - 중국어(중국 본토): `ZH_CN`
+        - 중국어(대만): `ZH_TW`
+        - 태국어: `TH_TH`
+        - 러시아어: `RU_RU`
+        - 베트남어: `VI_VN`
+        - 프랑스어: `FR_FR`
+        - 네덜란드어: `NL_NL`
+        - 스페인어: `ES_ES`
+        - 포르투갈어: `PT_PT`
+        - 독일어: `DE_DE`
+        - 이탈리아어: `IT_IT`
+        - 폴란드어: `PL_PL`
+        - 튀르키예어: `TR_TR`
+        - 스웨덴어: `SV_SE`
+        - 핀란드어: `FI_FI`
+        - 우크라이나어: `UK_UA`
+        - 그리스어: `EL_GR`
+        - 타갈로그어: `TL_PH`
+        - 힌디어: `HI_IN`
+        - 크로아티아어: `HR_HR`
+        - 리투아니아어: `LT_LT`
+        - 슬로베니아어: `SL_SI`
+        - 세르비아어: `SR_RS`
+        - 불가리아어: `BG_BG`
+        - 포르투갈어(브라질): `PT_BR`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['triple_a'].includes(name)}>
+        Triple-A에서 지원하는 언어는 아래와 같습니다.
+
+        - 영어: `EN_US`
+        - 중국어(중국 본토): `ZH_CN`
+        - 일본어: `JA_JP`
+        - 러시아어: `RU_RU`
+        - 베트남어: `VI_VN`
+        - 인도네시아어: `ID_ID`
+        - 프랑스어: `FR_FR`
+        - 네덜란드어: `NL_NL`
+        - 스페인어: `ES_ES`
+        - 포르투갈어: `PT_PT`
+        - 독일어: `DE_DE`
+        - 이탈리아어: `IT_IT`
+        - 폴란드어: `PL_PL`
+        - 현대 표준 아랍어: `AR_001`
+        </PgSection>
     OfferPeriod:
       type: oneOf
       properties:
@@ -2012,14 +2269,18 @@ resources:
           $ref: '#/resources/entity/OfferPeriodRange'
           optional: true
           description: |
-            **기간 범위**
+            **서비스 제공 기간 범위**
         interval:
           type: string
           optional: true
           description: |
-            **제공 주기**
+            **서비스 제공 주기**
 
-            제공 주기 (`${number}d | ${number}m | ${number}y` 형태로 입력할 수 있습니다.)
+            아래 형식 중 하나로 입력합니다.
+
+            - `{number}d`: `{number}`일
+            - `{number}m`: `{number}`개월
+            - `{number}y`: `{number}`년
       description: |
         **서비스 제공 기간**
 
@@ -2045,8 +2306,8 @@ resources:
         예3) 2023년 1월 1일 00시 00분 00초(KST) ~ 2023년 12월 31일 23시 59분 59초(KST)
         ```js
         range: {
-         from: '2023-12-31T23:59:59+09:00'
-         to: '2023-01-01T00:00:00+09:00'
+         from: '2023-01-01T00:00:00+09:00',
+         to: '2023-12-31T23:59:59+09:00'
         }
         ```
 
@@ -2058,6 +2319,10 @@ resources:
 
         예6) 1년 주기
         `interval: '1y'`
+
+        <PgSection pgName={(name) => ['inicis', 'welcome'].includes(name)}>
+        KG이니시스, 웰컴페이먼츠의 모바일 빌링키 발급, 모바일 빌링키 발급 및 결제에서는 필수입니다. PC에서는 선택입니다.
+        </PgSection>
     PaymentUIType:
       type: enum
       variants:
@@ -2091,6 +2356,71 @@ resources:
         PG사별 지원되는 결제수단이 모두 상이합니다.
 
         [각 PG사별 결제 연동 가이드](https://developers.portone.io/opi/ko/integration/pg/v2/readme?v=v2)를 참고하세요
+
+        <PgSection pgName={(name) => ['toss'].includes(name)}>
+        토스페이먼츠에서 지원하는 결제수단은 아래와 같습니다. 휴대폰 소액결제, 간편결제, 상품권 결제는 별도 계약이 필요합니다.
+
+        - 카드: `CARD`
+        - 실시간 계좌이체: `TRANSFER`
+        - 가상계좌: `VIRTUAL_ACCOUNT`
+        - 휴대폰 소액결제: `MOBILE`
+        - 상품권: `GIFT_CERTIFICATE`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['nice', 'inicis', 'kcp', 'welcome', 'galaxia', 'payletter'].includes(name)}>
+        지원하는 결제수단은 아래와 같습니다.
+
+        - 카드: `CARD`
+        - 실시간 계좌이체: `TRANSFER`
+        - 가상계좌: `VIRTUAL_ACCOUNT`
+        - 휴대폰 소액결제: `MOBILE`
+        - 상품권: `GIFT_CERTIFICATE`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['smartro', 'kpn', 'ksnet'].includes(name)}>
+        지원하는 결제수단은 아래와 같습니다.
+
+        - 카드: `CARD`
+        - 실시간 계좌이체: `TRANSFER`
+        - 가상계좌: `VIRTUAL_ACCOUNT`
+        - 휴대폰 소액결제: `MOBILE`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc'].includes(name)}>
+        KICC 국내 결제에서 지원하는 결제수단은 아래와 같습니다.
+
+        - 카드: `CARD`
+        - 실시간 계좌이체: `TRANSFER`
+        - 가상계좌: `VIRTUAL_ACCOUNT`
+        - 휴대폰 소액결제: `MOBILE`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+        KG이니시스 일본결제에서 지원하는 결제수단은 아래와 같습니다.
+
+        - 카드: `CARD`
+        - 편의점 결제: `CONVENIENCE_STORE`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+        헥토파이낸셜 해외결제에서 지원하는 결제수단은 아래와 같습니다.
+
+        - 카드: `CARD`
+        - 간편결제: `EASY_PAY`
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kakao', 'naver', 'tosspay'].includes(name)}>
+        간편결제(`EASY_PAY`)만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['eximbay'].includes(name)}>
+        엑심베이에서는 결제수단과 관계없이 `CARD`를 입력합니다. 결제창에는 MID에 설정된 결제수단이 표시되며, 특정 결제수단만 표시하려면 `bypass.eximbay_v2`를 사용합니다.
+        </PgSection>
     PayMethod:
       type: resourceRef
       $ref: '#/resources/entity/PaymentPayMethod'
@@ -2099,13 +2429,49 @@ resources:
       description: |
         **면세 금액**
 
+        결제 금액 중 면세 금액에 해당하는 금액입니다. 결제 금액과 같이 통화의 최소 단위를 기준으로 입력합니다.
+
         미입력 시 0으로 취급됩니다.
+
+        <PgSection pgName={(name) => ['toss'].includes(name)}>
+        토스페이먼츠에서 면세 및 복합과세를 이용하려면 별도 계약이 필요합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['nice'].includes(name)}>
+        나이스페이먼츠와 지정금액 또는 복합과세 방식으로 계약한 경우 면세 처리를 위해 반드시 입력해야 합니다. 입력하지 않으면 결제 금액이 모두 과세 처리됩니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+        KSNET과 복합과세로 계약한 경우 면세 처리를 위해 반드시 입력해야 합니다. 입력하지 않으면 결제 금액이 모두 과세 처리됩니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kcp'].includes(name)}>
+        NHN KCP에서 면세 금액을 직접 지정하려면 별도 계약이 필요합니다. 계약하지 않고 값을 지정하면 요청과 다른 금액으로 결제될 수 있습니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kpn'].includes(name)}>
+        한국결제네트웍스에서 면세 금액을 직접 지정하려면 별도 계약이 필요합니다. 계약하지 않고 값을 지정하면 요청과 다른 금액으로 결제될 수 있습니다. 면세 금액을 지정하면 MID에 설정된 면세 및 과세 여부보다 지정한 금액을 우선합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스에서 면세 금액을 직접 지정하려면 별도 계약이 필요합니다.
+        </PgSection>
     VatAmount:
       type: integer
       description: |
         **부가세 금액**
 
+        결제 금액과 같이 통화의 최소 단위를 기준으로 입력합니다.
+
         미입력 시 과세 금액의 1/11로 자동 계산됩니다.
+
+        <PgSection pgName={(name) => ['kcp'].includes(name)}>
+        NHN KCP에서 부가세 금액을 직접 지정하려면 별도 계약이 필요합니다. 계약하지 않고 값을 지정하면 요청과 다른 금액으로 결제될 수 있습니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스에서 부가세 금액을 직접 지정하려면 별도 계약이 필요합니다.
+        </PgSection>
     Product:
       type: object
       description: |
@@ -2115,6 +2481,12 @@ resources:
           type: string
           description: |
             **상품 ID**
+
+            상품 정보의 각 항목을 고유하게 식별하는 값입니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 40바이트 이내로 입력해야 합니다.
+            </PgSection>
         name:
           type: string
           description: |
@@ -2123,11 +2495,17 @@ resources:
             <PgSection pgName={(name) => ['triple_a'].includes(name)}>
             Triple-A에 전달됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에는 50바이트까지만 전달됩니다.
+            </PgSection>
         code:
           type: string
           optional: true
           description: |
             **상품 코드**
+
+            상품의 종류를 고유하게 식별하는 값입니다. 상품 정보 내의 여러 항목이 같은 코드를 공유할 수 있습니다.
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠의 경우 필수입니다.
@@ -2193,6 +2571,12 @@ resources:
       valuePrefix: PRODUCT_TYPE
       description: |
         **상품 유형**
+
+        휴대폰 소액결제 시 필수입니다. 상점에 설정된 상품 유형과 입력한 상품 유형이 다르면 결제가 실패합니다.
+
+        <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+        KSNET 상점 아이디에 디지털 상품 유형으로 설정된 경우 항상 `PRODUCT_TYPE_DIGITAL`로 입력해야 합니다.
+        </PgSection>
     StoreDetails:
       type: object
       properties:
@@ -2218,6 +2602,10 @@ resources:
             <PgSection pgName={(name) => ['ksnet'].includes(name)}>
             KSNET에서 카카오페이 UI를 직접 열 때 필수입니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
         address:
           type: string
           optional: true
@@ -2232,9 +2620,14 @@ resources:
           optional: true
           description: 우편번호
         email:
+          description: |
+            **이메일**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 이메일
         businessName:
           type: string
           optional: true
@@ -2258,7 +2651,11 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
-            헥토파이낸셜 해외결제에서 상점 이름으로 전달됩니다.
+            헥토파이낸셜 해외결제에서 상점 이름으로 전달됩니다. UTF-8 기준 최대 100바이트까지 허용합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 국민카드, 우리카드, 하나카드, 농협카드, 삼성카드, 현대카드, 롯데카드, 신한카드, 씨티카드를 다이렉트 호출하는 경우 필수입니다.
             </PgSection>
         businessRegistrationNumber:
           type: string
@@ -2270,25 +2667,62 @@ resources:
             나이스페이먼츠에 전달됩니다. 매출전표에 판매사업자 사업자등록번호로 기재됩니다.
             </PgSection>
 
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 국민카드, 우리카드, 하나카드, 농협카드, 삼성카드, 현대카드, 롯데카드, 신한카드, 씨티카드를 다이렉트 호출하는 경우 필수입니다.
+            </PgSection>
+
         storeName:
           type: string
           optional: true
           description: |
             **상점명**
 
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에 결제 서비스명으로 전달됩니다. EUC-KR 기준 20바이트(한글 10자, 영문 20자) 이내로 입력해야 하며, 삼성페이와 토스페이 결제 시 필수입니다.
+            </PgSection>
+
         storeNameShort:
+          description: |
+            **상점명 (약어)**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 약어
         storeNameEn:
+          description: |
+            **상점명 (영문)**
+
+            알파벳만 허용합니다.
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 영문
         storeNameKana:
+          description: |
+            **상점명 (후리가나)**
+
+            가타카나만 허용합니다.
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: string
           optional: true
-          description: 상점명 후리카나 (일본어 읽는법 표기)
         openingHours:
+          description: |
+            **상점 영업시간**
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
           type: resourceRef
           $ref: '#/resources/entity/StoreDetailsOpeningHours'
           optional: true
@@ -2299,30 +2733,42 @@ resources:
             **상점 연락처 정보 이름**
 
             ex: 문의창구, 연락처, 지원창구
+
+            <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+            KG이니시스 일본결제에서 CBT 유형이 JPPG인 경우 필수입니다.
+            </PgSection>
       description: |
         **상점 정보**
 
         <PgSection pgName={(name) => name === 'ksnet'}>
-        KSNET 카카오페이의 경우 필수 입력
+        KSNET 카카오페이 UI를 직접 호출할 때 `ceoFullName`, `address`, `phoneNumber`가 필수입니다.
         </PgSection>
+
         <PgSection pgName={(name) => name === 'nice'}>
-        나이스페이먼츠의 경우 매출 전표에 표기 할 용도로 선택 입력
+        나이스페이먼츠에서는 매출 전표에 표기할 용도로 선택 입력합니다.
         </PgSection>
+
         <PgSection pgName={(name) => name === 'inicis_jp'}>
-        KG이니시스 일본결제의 경우 JPPG(gmoPayment) 결제의 상점정보로 사용되거나 편의점 결제 시 영수증 표시 정보로 사용됨.
+        KG이니시스 일본결제에서는 JPPG(gmoPayment) 결제의 상점 정보로 사용되거나, 편의점 결제 시 영수증 표시 정보로 사용됩니다.
         </PgSection>
     StoreDetailsOpeningHours:
       type: object
       description: 상점 영업시간 (HH:mm)
       properties:
         open:
+          description: |
+            **영업 시작 시간**
+
+            `HH:mm` 형식으로 `00:00`부터 `23:59`까지의 값만 허용합니다.
           type: string
           optional: true
-          description: 영업 시작 시간
         close:
+          description: |
+            **영업 종료 시간**
+
+            `HH:mm` 형식으로 `00:00`부터 `23:59`까지의 값만 허용합니다.
           type: string
           optional: true
-          description: 영업 종료 시간
     TransactionType:
       type: enum
       variants:
@@ -2481,6 +2927,22 @@ resources:
         모빌리언스에서 최대 255바이트까지 입력할 수 있습니다.
         모빌리언스 상품권결제에서 최대 50bytes까지 입력할 수 있습니다.
         </PgSection>
+
+        <PgSection pgName={(name) => name === 'kicc'}>
+        KICC에는 50바이트까지만 전달됩니다. 해외 결제의 위챗페이, 알리페이 플러스에서는 영문만 사용하는 것을 권장합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => name === 'payletter'}>
+        페이레터에서는 최대 100자까지 입력할 수 있습니다. `<`, `>`와 제어 문자는 사용할 수 없습니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => name === 'hecto_global'}>
+        헥토파이낸셜 해외결제에서는 UTF-8 기준 최대 128바이트까지 입력할 수 있습니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => name === 'triple_a'}>
+        Triple-A로 전달되지 않으며 포트원 결제 내역 확인 시에만 사용됩니다.
+        </PgSection>
     PaymentOrderDescription:
       type: string
       description: |
@@ -2509,6 +2971,70 @@ resources:
         **결제 통화**
 
         원화 결제 시 `KRW`입니다.
+
+        <PgSection pgName={(name) => ['toss'].includes(name)}>
+        토스페이먼츠는 `KRW`만 지원합니다. 페이팔 결제에서는 `USD`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['nice'].includes(name)}>
+        나이스페이먼츠는 `KRW`와 `USD`를 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['smartro'].includes(name)}>
+        스마트로는 `KRW`와 `USD`를 지원합니다. 상점 아이디의 설정에 따라 결제 통화가 고정되어 `currency`와 일치하지 않을 수 있습니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kpn'].includes(name)}>
+        한국결제네트웍스는 `KRW`와 `USD`를 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+        KSNET은 `KRW`와 `USD`를 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kcp'].includes(name)}>
+        NHN KCP는 `KRW`와 `USD`를 지원합니다. `USD`는 별도 계약이 필요합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis'].includes(name)}>
+        KG이니시스 카드 결제는 `KRW`와 `USD`를 지원합니다. 그 외 결제수단은 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['inicis_jp'].includes(name)}>
+        KG이니시스 일본결제는 `JPY`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc'].includes(name)}>
+        KICC 국내 결제는 `KRW`만 지원합니다. 해외 결제는 `KRW`와 `USD`를 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['payletter'].includes(name)}>
+        페이레터 국내 결제는 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+        갤럭시아머니트리는 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kakao'].includes(name)}>
+        카카오페이는 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['naver'].includes(name)}>
+        네이버페이는 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['tosspay'].includes(name)}>
+        토스페이는 `KRW`만 지원합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+        헥토파이낸셜 해외결제에서는 발급받은 상점 아이디에 설정된 통화를 입력합니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['triple_a'].includes(name)}>
+        Triple-A에서 사용 가능한 통화 목록은 [Triple-A 공식 문서](https://developers.triple-a.io/docs/triplea-api-doc/8974dfffa9418-presentment-currencies-for-crypto-payments)에서 확인할 수 있습니다.
+        </PgSection>
     Popup:
       type: object
       description: |
@@ -2763,7 +3289,9 @@ resources:
             BLUE: {}
             PURPLE: {}
           description: |
-            UI 스타일(기본: RED)
+            **결제창 색상**
+
+            `RED`, `GREEN`, `BLUE`, `PURPLE` 중 하나를 입력하며, 기본값은 `RED`입니다.
         SmartroV2IsPwdPass:
           type: enum
           variants:
@@ -2774,7 +3302,10 @@ resources:
               description: |
                 비밀번호 설정 사용
           description: |
-            결제 비밀번호 등록 Skip 여부
+            **결제 비밀번호 등록 생략 여부**
+
+            - `Y`: 비밀번호 설정 미사용
+            - `N`: 비밀번호 설정 사용 (기본값)
         InicisV2CardUse:
           type: enum
           variants:
@@ -2799,6 +3330,8 @@ resources:
             결제창에서 주민번호/사업자 번호 고정여부 설정
       IssueBillingKeyBypass:
         type: object
+        description: |
+          **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
         properties:
           inicis_v2:
             type: resourceRef
@@ -2942,14 +3475,18 @@ resources:
             payment_method:
               type: string
               description: |
-                결제수단 단독 노출
+                **결제수단 단독 노출**
+
+                엑심베이의 결제수단 코드는 포트원 코드와 상이하므로, [EXIMBAY Docs](https://developer.eximbay.com/eximbay/api_sdk/code-organization.html#paymentCode)에서 확인 후 입력해야 합니다.
               optional: true
             multi_payment_method:
               type: array
               items:
                 type: string
               description: |
-                결제수단 노출 목록
+                **결제수단 노출 목록**
+
+                여러 결제수단을 노출합니다.
               optional: true
         EximbayV2Merchant:
           type: object
@@ -3481,7 +4018,10 @@ resources:
             purchase_units:
               type: array
               description: |
-                create order API 호출에 필요한 파라미터
+                **페이팔 주문 상세 정보**
+
+                - 각각의 element에 배송 정보를 담을 수 있습니다.
+                - 포트원을 통해 페이팔을 연동하는 고객사는 **`purchase_units`의 길이가 항상 0 또는 1이어야** 합니다.
               optional: true
               items:
                 type: resourceRef
@@ -3501,7 +4041,9 @@ resources:
         PaypalV2Style:
           type: object
           description: |
-            SPB 버튼 렌더링에 필요한 파라미터
+            **페이팔 버튼 커스터마이징**
+
+            페이팔 결제 버튼을 커스터마이징 할 경우 자세한 내용은 페이팔에서 제공하는 문서([https://developer.paypal.com/sdk/js/reference/#link-style](https://developer.paypal.com/sdk/js/reference/#link-style))를 참고하세요.
           properties:
             color:
               type: resourceRef
@@ -3510,7 +4052,9 @@ resources:
             height:
               type: integer
               description: |
-                버튼 높이
+                **페이팔 버튼 크기**
+
+                크기 변경은 25~55 사이의 값으로만 지정할 수 있습니다.
               optional: true
             label:
               type: resourceRef
@@ -3527,12 +4071,16 @@ resources:
             period:
               type: string
               description: |
-                label이 installment일 때 할부 결제 되는 월
+                **페이팔 버튼에 할부 결제 표시**
+
+                `label` 파라미터가 `installment`인 경우 버튼에 표시됩니다.
               optional: true
             tagline:
               type: boolean
               description: |
-                버튼 하위에 문구 노출 여부
+                **페이팔 버튼에 제공되는 추가 설명**
+
+                해당 파라미터를 사용하시기 위해서는 `layout` 파라미터를 `horizontal`로 지정해야 사용하실 수 있습니다.
               optional: true
         PaypalV2PurchaseUnit:
           type: object
@@ -3543,6 +4091,8 @@ resources:
               optional: true
         PaypalV2Payer:
           type: object
+          description: |
+            **구매자 상세정보**
           properties:
             tax_info:
               type: resourceRef
@@ -3568,7 +4118,10 @@ resources:
             white: {}
             black: {}
           description: |
-            버튼 색상
+            **페이팔 버튼 색상**
+
+            - `gold`, `blue`, `silver`, `white`, `black` 중 선택할 수 있습니다.
+            - 기본적으로는 `gold`로 표시됩니다.
         PaypalV2StyleLabel:
           type: enum
           variants:
@@ -3580,7 +4133,11 @@ resources:
             subscribe: {}
             donate: {}
           description: |
-            버튼 라벨
+            **페이팔 버튼 라벨**
+
+            - `paypal`, `checkout`, `buynow`, `pay`, `installment` 중 선택할 수 있습니다.
+            - 기본적으로 `paypal`로 표시됩니다.
+            - `installment`는 결제 국가가 `MX`혹은 `BR`인 경우에만 유효합니다.
         PaypalV2StyleLayout:
           type: enum
           variants:
@@ -3594,11 +4151,13 @@ resources:
             rect: {}
             pill: {}
           description: |
-            버튼 모양
+            **페이팔 버튼 모양**
+
+            `rect`(사각 모양)과 `pill`(둥근 모양) 중에 선택할 수 있으며, 기본적으로 `rect` 모양으로 표시됩니다.
         PaypalV2PurchaseUnitShipping:
           type: object
           description: |
-            구매 상품 정보
+            **상품 배송지 정보**
           properties:
             address:
               type: resourceRef
@@ -3607,31 +4166,55 @@ resources:
         PaypalV2PayerTaxInfo:
           type: object
           description: |
-            구매자 정보
+            **구매자 세금 정보**
           properties:
             tax_id:
               type: string
               description: |
-                구매자 세금 정보 (브라질 구매자의 경우 필수 입력)
+                **구매자 세금 ID**
+
+                브라질 구매자는 필수로 입력해야 합니다.
             tax_id_type:
               type: string
+              description: |
+                **구매자 세금 유형**
+
+                브라질(에서 접속한 또는 브라질 계정으로 로그인 한) 구매자인 경우 `bypass.paypal_v2.payer.tax_info` 정보를 필수로 입력해야 합니다.
+
+                ```ts
+                tax_info: {
+                  tax_id: "examplestring",
+                  tax_id_type: "BR_CPF",
+                }
+                ```
         PaypalV2PayerAddress:
           type: object
           properties:
             address_line_1:
               type: string
               description: |
-                구매자 주소지 정보
+                **도로명 주소, ex) `200 N Spring St`**
               optional: true
             address_line_2:
               type: string
               optional: true
+              description: |
+                **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
             admin_area_1:
               type: string
               optional: true
+              description: |
+                **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
+
+                - country(UK)
+                - state(US)
+                - province(Canada)
+                - 특별시/광역시/도(Korea)
             admin_area_2:
               type: string
               optional: true
+              description: |
+                **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
             postal_code:
               type: string
               description: |
@@ -3640,7 +4223,7 @@ resources:
             country_code:
               type: resourceRef
               description: |
-                국가 코드
+                **국가 코드, ex) `KR`**
               $ref: '#/resources/entity/Country'
         PaypalV2PurchaseUnitShippingAddress:
           type: object
@@ -3650,27 +4233,44 @@ resources:
             address_line_1:
               type: string
               description: |
-                수령지 주소. 미 입력 시 입력된 주소로 override되지 않음
+                **도로명 주소, ex) `200 N Spring St`**
+
+                입력하지 않으면 구매자가 입력한 주소를 덮어쓰지 않습니다.
             address_line_2:
               type: string
               optional: true
+              description: |
+                **번지 혹은 건물 호수, ex) `Los Angeles City Hall 1`**
             admin_area_1:
               type: string
               optional: true
+              description: |
+                **주와 같은 큰 단위의 주소, ex) `CA`, `NY`**
+
+                - country(UK)
+                - state(US)
+                - province(Canada)
+                - 특별시/광역시/도(Korea)
             admin_area_2:
               type: string
               description: |
-                필수 입력. 미 입력 시 create order 실패
+                **도시, 마을 등 중간 단위의 주소, ex) `Los Angeles`**
+
+                필수입니다. 입력하지 않으면 주문 생성에 실패합니다.
             postal_code:
               type: string
               optional: true
+              description: |
+                **우편 번호**
             country_code:
               type: resourceRef
               description: |
-                국가 코드
+                **국가 코드, ex) `KR`**
               $ref: '#/resources/entity/Country'
       LoadPaymentUIBypass:
         type: object
+        description: |
+          **PG사 결제창 호출 시 PG사로 그대로 bypass할 파라미터들의 모음**
         properties:
           paypal_v2:
             type: resourceRef
@@ -3680,17 +4280,50 @@ resources:
         Tosspayments:
           type: object
           name: TosspaymentsPaymentBypass
-          description: '토스페이먼츠 bypass 파라미터'
+          description: |
+            **토스페이먼츠 bypass 파라미터**
+
+            예시:
+
+            ```json
+            {
+              "tosspayments": {
+                "discountCode": "즉시 할인 코드(카드사 고유 번호)",
+                "useInternationalCardOnly": true,
+                "paypal": {
+                  "shipping": {
+                    "fullName": "John Smith",
+                    "address": {
+                      "country": "US",
+                      "line1": "706 E Alisal St",
+                      "area1": "CA",
+                      "area2": "Salinas",
+                      "postalCode": "93905"
+                    }
+                  },
+                  "setTransactionContext": {
+                    "sender_account_id": "10000600",
+                    "sender_email": "john@example.com",
+                    "sender_country_code": "US"
+                  }
+                }
+              }
+            }
+            ```
           properties:
             discountCode:
               type: string
               description: |
-                토스페이먼츠 \<-> 고객사 계약에 따라 프로모션 적용이 가능한 코드
+                **즉시 할인 코드**
+
+                토스페이먼츠와 고객사 간의 계약에 따라 결제수단에 프로모션을 적용할 때, 토스페이먼츠로부터 제공받은 코드(카드사 고유 번호)를 입력합니다.
               optional: true
             useInternationalCardOnly:
               type: boolean
               description: |
-                해외 카드로만 결제가 가능하도록 할 지 여부
+                **해외 카드 전용 결제 여부**
+
+                `true`로 설정하면 해외 카드로만 결제할 수 있습니다.
               optional: true
             paypal:
               type: resourceRef
@@ -3709,50 +4342,73 @@ resources:
               type: json
               optional: true
               description: |
-                페이팔 STC로 전달되어 부정거래/리스크 평가에 활용됩니다.
-                키 정의는 [페이팔 STC 문서](https://static.tosspayments.com/public/STC.pdf)를 참고하세요.
+                **Set Transaction Context (STC)**
+
+                페이팔의 부정 거래·결제 취소·환불 등 리스크 관리에 활용되는 자유 JSON 객체입니다. 결제 거래의 안전성과 신뢰성 확보를 위해 반드시 전달해야 합니다.
+
+                업종별 권장 STC 키 정의는 [페이팔 STC 가이드](https://static.tosspayments.com/public/STC.pdf)를 참고해 업종(industry)에 맞는 파라미터를 추가합니다. 문서 표의 `Data Field Name` 컬럼 값을 객체의 key로, 같은 행의 `Description`에 부합하는 값을 객체의 value로 입력합니다.
         TosspaymentsPaypalShipping:
           type: object
+          description: |
+            **배송 정보**
+
+            페이팔 Seller Protection 자격 충족을 위해 권장되는 배송지 정보입니다.
           properties:
             fullName:
               type: string
               optional: true
               description: |
-                구매자 전체 이름
+                **수령인 이름**
+
+                페이팔 결제창/배송 라벨에 표시됩니다.
             address:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/TosspaymentsPaypalShippingAddress'
         TosspaymentsPaypalShippingAddress:
           type: object
+          description: |
+            **배송지 주소**
           properties:
             country:
               type: string
               description: |
-                국가 코드 (ISO-3166 alpha-2, 예: "US")
+                **국가 코드**
+
+                배송지 국가의 ISO 3166-1 alpha-2 코드를 입력합니다. (예: 미국 `"US"`, 한국 `"KR"`) `address` 객체를 전달할 경우 반드시 입력해야 합니다.
             line1:
               type: string
               optional: true
               description: |
-                도로명/건물/번지
+                **주소 첫 번째 줄**
+
+                도로명/번지 등 기본 주소를 입력합니다. (예: `"706 E Alisal St"`)
             line2:
               type: string
               optional: true
               description: |
-                상세 주소
+                **주소 두 번째 줄**
+
+                동·호수, 빌딩명 등 상세 주소를 입력합니다. (예: `"Suite 200"`)
             area1:
               type: string
               optional: true
               description: |
-                주/도 (예: "CA")
+                **상위 행정구역**
+
+                주(state) / 도(province) / 광역시 등 국가별 상위 행정구역을 입력합니다. (예: 미국 캘리포니아주 `"CA"`)
             area2:
               type: string
               description: |
-                도시명 (예: "San Jose")
+                **도시(city) 명**
+
+                도시명을 입력합니다. (예: `"Salinas"`)
             postalCode:
               type: string
               optional: true
               description: |
-                우편번호 (중국, 일본, 프랑스, 독일 등은 필수)
+                **우편번호**
+
+                중국, 일본, 프랑스, 독일 등 페이팔이 요구하는 일부 국가에서는 필수이며, 그 외 국가에서는 선택입니다.
         Ksnet:
           type: object
           description: 'KSNET bypass 파라미터'
@@ -3765,7 +4421,11 @@ resources:
             easyPayDirect:
               type: boolean
               description: |
-                **KSNET 간편결제 다이렉트 여부**
+                **간편결제 직접 호출 여부**
+
+                - `true`로 설정하면 KSNET 결제창을 표시하지 않고 간편결제 화면을 바로 표시합니다.
+                - 간편결제 직접 호출 시 `productType` 파라미터는 필수입니다.
+                - 카카오페이 직접 호출 시 `storeDetails.ceoFullName`, `storeDetails.address`, `storeDetails.phoneNumber` 값이 필수입니다.
               optional: true
             sndKakaopayType:
               type: resourceRef
@@ -3863,13 +4523,14 @@ resources:
               optional: true
         SmartroV2:
           type: object
-          description: '스마트로 V2 bypass 파라미터'
+          description: |
+            **스마트로 V2 bypass 파라미터**
           name: SmartroV2PaymentBypass
           properties:
             GoodsCnt:
               type: integer
               description: |
-                결제 상품 품목 개수
+                **결제 상품 품목 개수**
               optional: true
             SkinColor:
               type: resourceRef
@@ -3911,7 +4572,7 @@ resources:
             LogoImage:
               type: string
               description: |
-                결제창 로고 이미지 URL
+                **결제창 로고 이미지 URL**
               optional: true
             NPDisableScroll:
               type: resourceRef
@@ -3924,12 +4585,16 @@ resources:
             UserCI:
               type: string
               description: |
-                문화 상품권 결제시 결제 고객 사용자 인증 CI 정보. 아이디/비밀번호 외 추가로 CI 인증이 필요한 경우 사용. 사용 전 영업 담당자와 사전 협의 필수
+                **문화상품권 결제 시 구매자 CI 정보**
+
+                아이디/비밀번호 외 추가로 CI 인증이 필요한 경우 사용합니다. 나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             MallUserID:
               type: string
               description: |
-                상점 사용자 아이디. 문화 상품권 결제시 경우 필수 입력
+                **구매자 식별 번호**
+
+                문화 상품권 결제 시 필수 입력입니다.
               optional: true
             DirectCouponYN:
               type: resourceRef
@@ -3942,24 +4607,43 @@ resources:
             CardShowOpt:
               type: string
               description: |
-                카드사 별 호출 방식
+                **카드사별 호출 방식**
 
-                형식) 카드코드:노출유형|카드코드:노출유형
+                `카드 코드:노출 유형` 값의 목록을 `|`로 구분하여 입력해주세요.
 
-                예시) 08:3|02:3 → 롯데카드와 국민카드 선택시 앱 카드 직접 호출 방식으로 렌더링
+                - 카드 코드
+                - `02` (국민)
+                - `04` (삼성)
+                - `06` (신한)
+                - `07` (현대)
+                - `08` (롯데)
+                - `12` (NH)
+                - `15` (우리)
 
-                - 노출 유형: 1(안심클릭), 2(간편결제), 3(앱 카드 직접 호출)
-                - 카드 코드: 02(국민), 04(삼성), 06(신한), 07(현대), 08(롯데), 12(NH), 15(우리)만 가능
+                - 노출 유형
+                - `1` (안심클릭)
+                - `2` (간편결제)
+                - `3` (앱카드 직접 호출)
+
+                - `08:3|02:3`의 경우 롯데카드와 국민카드 선택시 앱카드를 직접 호출합니다.
               optional: true
             PaycoClientId:
               type: string
               description: |
-                페이코 계정 자동 로그인 기능 사용하기 위해 페이코에서 고객사에 발급한 ClientId
+                **페이코에서 고객사에 발급한 Client Id**
+
+                페이코 계정 자동 로그인 기능을 사용하는 경우 입력합니다.
+
+                나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             PaycoAccessToken:
               type: string
               description: |
-                페이코 계정 자동 로그인 기능 사용을 위한 접속 토큰
+                **페이코 접속 토큰**
+
+                페이코 계정 자동 로그인 기능을 사용하는 경우 입력합니다.
+
+                나이스페이먼츠와 별도 계약이 필요합니다.
               optional: true
             SamPayMallType:
               type: resourceRef
@@ -3990,7 +4674,34 @@ resources:
               optional: true
         Welcome:
           type: object
-          description: '웰컴페이먼츠 bypass 파라미터'
+          description: |
+            **웰컴페이먼츠 bypass 파라미터**
+
+            웰컴페이먼츠는 PC 결제 모듈과 모바일 결제 모듈이 분리되어 있기 때문에 bypass 파라미터 또한 PC용과 모바일용이 분리되어 있습니다.
+
+            예시:
+
+            ```json
+            {
+              "bypass": {
+                "welcome": {
+                  "logo_url": "https://portone.io/assets/portone.87061e94.avif",
+                  "logo_2nd": "https://admin.portone.io/assets/img/auth/lock.png",
+                  "acceptmethod": [
+                    "SKIN(#C1272C)",
+                    "below1000",
+                    "ocb"
+                  ],
+                  "P_CARD_OPTION": "selcode=14",
+                  "P_MNAME": "포트원",
+                  "P_RESERVED": [
+                    "below1000=Y",
+                    "noeasypay=Y"
+                  ]
+                }
+              }
+            }
+            ```
           name: WelcomePaymentBypass
           properties:
             logo_url:
@@ -4094,13 +4805,16 @@ resources:
               optional: true
         TosspayV2:
           type: object
-          description: '토스페이 bypass 파라미터'
+          description: |
+            **토스페이 bypass 파라미터**
           name: TosspayV2PaymentBypass
           properties:
             expiredTime:
               type: string
               description: |
-                결제 만료 기한 (yyyy-MM-dd HH:mm:ss)
+                **결제 만료 기한**
+
+                `yyyy-MM-dd HH:mm:ss` 형식으로 입력합니다. 입력하지 않으면 15분으로 설정되며, 최대 60분까지 설정할 수 있습니다.
               optional: true
             cashReceiptTradeOption:
               type: resourceRef
@@ -4109,9 +4823,35 @@ resources:
         InicisV2:
           type: object
           description: |
-            KG이니시스 bypass 파라미터
+            **KG이니시스 bypass 파라미터**
 
             KG이니시스는 PC 결제 모듈과 모바일 결제 모듈이 분리되어 있기 때문에 bypass 파라미터 또한 PC용과 모바일용이 분리되어 있습니다.
+
+            예시:
+
+            ```json
+            {
+              "bypass": {
+                "inicis_v2": {
+                  "logo_url": "https://portone.io/assets/portone.87061e94.avif",
+                  "logo_2nd": "https://admin.portone.io/assets/img/auth/lock.png",
+                  "parentemail": "parentemail",
+                  "Ini_SSGPAY_MDN": "01012341234",
+                  "acceptmethod": [
+                    "SKIN(#C1272C)",
+                    "below1000",
+                    "ocb"
+                  ],
+                  "P_CARD_OPTION": "selcode=14",
+                  "P_MNAME": "포트원",
+                  "P_RESERVED": [
+                    "below1000=Y",
+                    "noeasypay=Y"
+                  ]
+                }
+              }
+            }
+            ```
           name: InicisV2Bypass
           properties:
             logo_url:
@@ -4252,7 +4992,8 @@ resources:
               optional: true
         Kpn:
           type: object
-          description: 'KPN bypass 파라미터'
+          description: |
+            **KPN bypass 파라미터**
           name: KpnBypass
           properties:
             CardSelect:
@@ -4261,27 +5002,61 @@ resources:
                 type: resourceRef
                 $ref: '#/resources/entity/bypass/payment/KpnCardSelect'
               description: |
-                - 해외카드 (VISA + MASTER + JCB) : `GLOBAL`
-                - 11Pay (SKPay) : `11PAY`
-                - 구인증 : `LEGACY_AUTH`
-                - 키인 : `KEY_IN`
+                **카드 결제 특수 결제방식 노출**
+
+                카드 결제 시 특정 카드사에 해당하지 않는 특수 결제방식을 노출합니다.
+
+                - `GLOBAL`: 해외 카드(Visa, Mastercard, JCB)
+                - `11PAY`: 11Pay(SK Pay)
+                - `LEGACY_AUTH`: 구 인증 결제
+                - `KEY_IN`: 키인 결제
               optional: true
         KcpV2:
           type: object
-          description: 'NHN KCP bypass 파라미터'
+          description: |
+            **NHN KCP bypass 파라미터**
           name: KcpV2Bypass
           properties:
             skin_indx:
               type: string
               optional: true
+              description: |
+                **결제창 색상**
+
+                PC로 결제창을 호출할 때 결제창 색상을 변경합니다. `1`부터 `12`까지 설정할 수 있습니다.
+
+                - 1: 청색 (#207bba, 기본값)
+                - 2: 자주색 (#b52ecb)
+                - 3: 갈색 (#9a6d3f)
+                - 4: 분홍색 (#e41f7d)
+                - 5: 남색 (#284c8c)
+                - 6: 청록색 (#319cb9)
+                - 7: 황토색 (#a77f1d)
+                - 8: 주황색 (#b2b2b2)
+                - 9: 초록색 (#3cc871)
+                - 10: 다홍색 (#ee3b34)
+                - 11: 검은색 (#000000)
+                - 12: 은색 (#f4f4f4)
             site_logo:
               type: string
               optional: true
+              description: |
+                **결제창 로고 URL**
+
+                결제창 좌측 상단에 표시됩니다. 이미지 크기는 가로 150px, 세로 50px 미만이어야 하며, GIF, JPG 파일만 지원합니다.
             shop_user_id:
               type: string
+              description: |
+                **리스크 관리를 위한 고객사 회원 ID**
+
+                KCP에서 부정거래를 신속하게 탐지하기 위한 파라미터로, 고객사에서 관리하는 구매자의 회원 ID를 입력합니다. 상품권, 휴대폰 결제 시 필수입니다.
             kcp_pay_title:
               type: string
               optional: true
+              description: |
+                **결제창 상단 문구**
+
+                결제창의 상단에 `NHN KCP - 결제의 중심!` 대신 표시될 문구입니다.
             complex_pnt_yn:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/KcpV2ComplexPnt'
@@ -4289,6 +5064,10 @@ resources:
             pt_memcorp_cd:
               type: string
               optional: true
+              description: |
+                **베네피아 회원소속사코드**
+
+                베네피아 복지포인트를 사용하는 경우 필수로 입력합니다.
             disp_tax_yn:
               type: resourceRef
               $ref: '#/resources/entity/bypass/payment/KcpV2DispTax'
@@ -4296,12 +5075,22 @@ resources:
             site_name:
               type: string
               description: |
-                결제창에 노출될 고객사 상호명
+                **결제창에 표기될 상호명**
+
+                카드사 단독 노출(다이렉트 호출) 시 결제창에 표기됩니다.
+
+                - PC에서는 신한, 현대, 삼성, 농협, 하나, 외환, 롯데, 씨티, 우리카드를 단독 노출할 때 필수입니다.
+                - 모바일에서는 필수입니다.
               optional: true
             deli_term:
               type: string
               description: |
-                에스크로 배송 예상 소요일
+                **에스크로 결제 예상 배송 소요일**
+
+                에스크로 결제 시 결제 상품의 예상 배송 소요일입니다. 에스크로 결제 시 입력을 권장합니다.
+
+                - 기본값은 `00`입니다.
+                - 항상 두 자리 수로 입력합니다. 예상 배송 소요기간이 3일이면 `03`으로 입력합니다.
               optional: true
         Hyphen:
           type: object
@@ -4314,7 +5103,8 @@ resources:
               optional: true
         EximbayV2:
           type: object
-          description: '엑심베이 V2 bypass 파라미터'
+          description: |
+            **엑심베이 V2 bypass 파라미터**
           name: EximbayV2Bypass
           properties:
             payment:
@@ -4406,7 +5196,12 @@ resources:
               description: |
                 간편 결제 미표시
           description: |
-            간편 결제 표시 구분
+            **간편결제 표시 구분**
+
+            카드 결제 시 결제창에 간편결제 수단을 표시할지 설정합니다.
+
+            - `0`: 표시하지 않음
+            - `1`: 표시
         KsnetSndKakaopayType:
           type: enum
           variants:
@@ -4415,7 +5210,12 @@ resources:
             'MONEY':
               description: 카카오머니 결제만 허용
           description: |
-            카드 결제창에서 카카오페이 결제시 허용할 결제수단
+            **카카오페이 결제 시 허용할 결제수단**
+
+            - `CARD`: 카드 결제만 허용
+            - `MONEY`: 카카오머니 결제만 허용
+
+            입력하지 않으면 모든 결제수단을 허용합니다.
         SmartroV2SkinColor:
           type: enum
           variants:
@@ -4424,18 +5224,19 @@ resources:
             BLUE: {}
             PURPLE: {}
           description: |
-            UI 스타일 (기본값: `"RED"`)
+            **결제창 색상**
 
-            `"RED"`, `"GREEN"`, `"BLUE"`, `"PURPLE"` 중 하나의 값으로 입력해주세요.
+            `RED`, `GREEN`, `BLUE`, `PURPLE` 중 하나를 입력하며, 기본값은 `RED`입니다.
         SmartroV2OpenType:
           type: enum
           variants:
             KR: {}
             EN: {}
           description: |
-            해외 카드만 결제를 허용할지 여부(기본값: `"KR"`)
+            **허용 카드 국가 설정**
 
-            `"KR"`, `"EN"` 중 하나의 값으로 입력해주세요.
+            - `KR`: 국내 카드만 허용 (기본값)
+            - `EN`: 해외 카드만 허용
         NaverpayProductItem:
           type: object
           properties:
@@ -4513,7 +5314,12 @@ resources:
             Y: {}
             N: {}
           description: |
-            결제창 스크롤 미사용 여부 (PC Only, Y: 미사용 / N(default): 사용)
+            **PC환경 결제창 스크롤 미사용 여부**
+
+            기본값은 `N`입니다.
+
+            - `Y`: 미사용
+            - `N`: 사용
         NiceV2SkinType:
           type: enum
           variants:
@@ -4523,9 +5329,9 @@ resources:
             gray: {}
             dark: {}
           description: |
-            결제창 스킨 색상 설정
+            **결제창 스킨 색상**
 
-            `"red", "green", "purple", "gray", "dark"` 중 하나의 값으로 입력해주세요.
+            `red`, `green`, `purple`, `gray`, `dark` 중 하나를 입력해주세요.
         NiceV2DirectCoupon:
           type: enum
           variants:
@@ -4534,9 +5340,14 @@ resources:
             N:
               description: 쿠폰 미적용(기본값)
           description: |
-            신용카드 쿠폰 자동 적용 여부 (Y: 사전 등록된 선 할인 쿠폰을 자동 적용 / N: 쿠폰 미적용(기본값))
+            **신용카드 쿠폰 자동 적용 여부**
 
-            할부 거래 요청 시 할인 적용 후 승인 금액이 할부 가능 금액 (50,000) 미만인 경우 인증 실패 처리
+            기본값은 `N`입니다.
+
+            - `Y`: 사전 등록된 선 할인 쿠폰을 자동 적용
+            - `N`: 쿠폰 미적용
+
+            할부 거래 요청 시 할인 적용 후 승인 금액이 할부 가능 금액(50,000원) 미만이면 인증에 실패합니다. 나이스페이먼츠와 별도 계약이 필요합니다.
         NiceV2DirectShow:
           type: enum
           variants:
@@ -4545,7 +5356,10 @@ resources:
             CELLPHONE:
               description: 휴대폰 소액결제
           description: |
-            다이렉트 호출 결제 수단 (BANK: 계좌이체/CELLPHONE: 휴대폰 소액결제)
+            **단독 호출 결제 수단**
+
+            - `BANK`: 계좌이체
+            - `CELLPHONE`: 휴대폰 소액결제
         NiceV2SamPayMallType:
           type: enum
           variants:
@@ -4592,10 +5406,11 @@ resources:
             PUBLIC_TP:
               description: 교통비
           description: |
-            현금영수증 발급타입
-            - CULTURE: 문화비
-            - GENERAL: 일반 (기본값)
-            - PUBLIC_TP: 교통비
+            **현금영수증 발급 대상 타입**
+
+            - `GENERAL`: 일반 (기본값)
+            - `CULTURE`: 문화비
+            - `PUBLIC_TP`: 교통비
         KpnCardSelect:
           type: enum
           variants:
@@ -4613,7 +5428,10 @@ resources:
             Y: {}
             N: {}
           description: |
-            포인트 결제의 경우 신용카드 + 포인트 결제인데, N으로 설정 시 포인트로만 결제가 이루어짐
+            **복합 포인트 사용 여부**
+
+            - `Y`: 카드 및 포인트 결제
+            - `N`: 포인트로만 결제
         KcpV2DispTax:
           type: enum
           variants:
@@ -4622,7 +5440,14 @@ resources:
             R: {}
             E: {}
           description: |
-            가상계좌, 계좌이체 시 현금영수증 노출 여부
+            **가상계좌 및 계좌이체 현금영수증 노출 여부**
+
+            결제창에서 현금영수증 노출 여부를 설정합니다. 실시간 계좌이체 또는 가상계좌 결제 시 사용할 수 있습니다.
+
+            - `Y`: 노출
+            - `N`: 노출하지 않음
+            - `R`: 소득공제로 노출
+            - `E`: 지출증빙으로 노출
         HyphenDesignCd:
           type: string
         EximbayV2Payment:
@@ -4633,14 +5458,18 @@ resources:
             payment_method:
               type: string
               description: |
-                결제수단 단독 노출
+                **결제수단 단독 노출**
+
+                엑심베이의 결제수단 코드는 포트원 코드와 상이하므로, [EXIMBAY Docs](https://developer.eximbay.com/eximbay/api_sdk/code-organization.html#paymentCode)에서 확인 후 입력해야 합니다.
               optional: true
             multi_payment_method:
               type: array
               items:
                 type: string
               description: |
-                결제수단 노출 목록
+                **결제수단 노출 목록**
+
+                여러 결제수단을 노출합니다.
               optional: true
         EximbayV2Merchant:
           type: object
@@ -4687,7 +5516,9 @@ resources:
         EximbayV2ShipTo:
           type: object
           description: |
-            배송지 정보
+            **배송지 정보**
+
+            PayPal 실물 상품 결제, 혹은 디지털/실물 상품 혼합 결제 시 필수입니다.
           properties:
             city:
               type: string
@@ -4732,7 +5563,9 @@ resources:
         EximbayV2BillTo:
           type: object
           description: |
-            청구지 정보
+            **청구지 정보**
+
+            Klarna 결제 시 구매자의 정확한 주소 정보를 필수로 전달해야 합니다.
           properties:
             city:
               type: string
@@ -4786,10 +5619,10 @@ resources:
         EximbayV2PaypalIspp:
           type: object
           description: |
-            PayPal ISPP 정보
+            **PayPal ISPP 정보**
 
             ISPP 서비스를 신청하여 엑심베이 및 PayPal의 심사를 통과한 경우 사용합니다.
-            기본적으로 모든 값이 필수이며, 전송 불가능할 경우 엑심베이에 사전 문의해야 합니다.
+            기본적으로 모든 하위 값이 필수이며, 전송이 불가능한 값이 있는 경우 엑심베이에 사전 문의해야 합니다.
           properties:
             sender_account_id:
               type: string
@@ -4815,21 +5648,21 @@ resources:
               type: string
               optional: true
               description: |
-                구매자 전화번호
+                **구매자 전화번호**
 
                 [E.123 international format](https://www.itu.int/rec/t-rec-e.123/en) 형식입니다.
             sender_country_code:
               type: string
               optional: true
               description: |
-                구매자 국가 코드
+                **구매자 국가 코드**
 
                 [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) 코드입니다.
             sender_create_date:
               type: string
               optional: true
               description: |
-                구매자 계정 생성 일자
+                **구매자 계정 생성 일자**
 
                 `YYYY-MM-DD HH:mm:ss` 형식으로 입력합니다.
         EximbayV2Settings:
@@ -4844,7 +5677,9 @@ resources:
             issuer_country:
               type: string
               description: |
-                해외 결제 가맹점에서 국내 결제를 사용할 경우 `KR`
+                **발급 국가**
+
+                해외 결제 가맹점에서 국내 결제를 사용할 경우 `KR`을 입력합니다.
               optional: true
             virtualaccount_expiry_date:
               type: string
@@ -4908,14 +5743,24 @@ resources:
             Y: {}
             N: {}
           description: |
-            현금영수증 발급 여부
+            **현금영수증 발급 여부**
+
+            - `Y`: 발급
+            - `N`: 미발급
+
+            네이버페이 결제 시 필수이며, 계좌이체 사용 시에는 반드시 `Y`로 입력해야 합니다.
         EximbayV2SettingsCallFromApp:
           type: enum
           variants:
             Y: {}
             N: {}
           description: |
-            인앱 웹뷰 여부
+            **인앱 웹뷰 여부**
+
+            모바일 앱 내에서 결제를 연동할 때 설정합니다.
+
+            - `Y`: 모바일 앱 환경인 경우
+            - `N`: 모바일 앱 환경이 아닌 경우
         TossBrandpayBrandpayOptionsUiButtonStyle:
           type: enum
           variants:
@@ -5274,7 +6119,8 @@ resources:
               optional: true
         TripleA:
           type: object
-          description: 'Triple-A bypass 파라미터'
+          description: |
+            **Triple-A bypass 파라미터**
           name: TripleABypass
           properties:
             payer_poi:
@@ -5319,23 +6165,30 @@ resources:
               optional: true
         Paymentwall:
           type: object
-          description: 'Paymentwall bypass 파라미터'
+          description: |
+            **Paymentwall bypass 파라미터**
           name: PaymentwallBypass
           properties:
             widget:
               type: string
               description: |
                 **위젯 코드**
+
+                `pw_1`과 `t3_1`만 입력 가능하며, 미설정시 기본(`pw_1`) 결제창이 활성화됩니다.
               optional: true
             ps:
               type: string
               description: |
-                **결제수단 코드**
+                **결제수단 단독 노출**
+
+                페이먼트월 결제수단 코드는 포트원 코드와 상이하므로, [PAYMENTWALL Docs](https://docs.paymentwall.com/reference/payment-system-shortcodes)에서 `Payment System short code`를 확인 후 입력해야 합니다.
               optional: true
             country_code:
               type: string
               description: |
-                **국가 코드 (ISO 3166 두 자리)**
+                **국가 코드**
+
+                지정된 국가에서 지원되는 결제수단이 결제창에 노출됩니다. [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)를 참고하여 해당하는 국가코드를 입력해야 합니다.
               optional: true
       PaymentBypass:
         type: object
@@ -5563,6 +6416,16 @@ resources:
             **구매자가 선택할 수 없도록 고정된 할부 개월수**
 
             구매자가 할부 개월 수를 선택할 수 있도록 하려면 `availableMonthList`를 사용해주세요.
+
+            일시불은 `0`으로 설정합니다.
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서는 현대카드는 1만원, 그 외 카드는 5만원 이상 결제에만 적용됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kakao'].includes(name)}>
+            카카오페이에서는 결제 금액이 5만원 미만이어도 이 값이 있으면 체크카드로 결제할 수 없습니다.
+            </PgSection>
           optional: true
         availableMonthList:
           type: array
@@ -5570,6 +6433,8 @@ resources:
             **구매자가 선택할 수 있는 할부 개월수 리스트**
 
             구매자가 할부 개월 수를 선택할 수 없도록 하려면 `fixedMonth`를 사용해주세요.
+
+            목록에 `0`을 포함하면 일시불도 선택할 수 있습니다. 예를 들어 `[0, 2, 3, 4, 5, 6]`이면 일시불과 2~6개월 할부를 선택할 수 있습니다.
           optional: true
           items:
             type: integer
@@ -6042,12 +6907,40 @@ resources:
           description: |
             **결제 ID**
 
-            고객사에서 임의로 ID를 정합니다.
+            고객사에서 결제마다 고유한 ID를 정합니다.
 
             이미 결제 완료된 `paymentId`로 결제를 요청하는 경우 실패합니다.
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠에서는 6~64자의 영문 대소문자, 숫자, 특수문자 `-`, `_`, `=`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kcp'}>
+            KCP에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'smartro'}>
+            스마트로에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kpn'}>
+            한국결제네트웍스에서는 32자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'inicis'}>
+            KG이니시스에서는 40자 이하의 ASCII 문자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kicc'}>
+            KICC에서는 40자 이하의 영문 대소문자, 숫자, 특수문자 `-`, `_`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'payletter'}>
+            페이레터에서는 50자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'galaxia'}>
+            갤럭시아머니트리에서는 최대 64자까지 입력할 수 있습니다.
             </PgSection>
         orderName:
           type: resourceRef
@@ -6242,13 +7135,31 @@ resources:
           optional: true
           type: integer
           description: |
-            빌링키 발급 창에 디스플레이 용으로 띄우는 금액
+            **결제창에 표시할 금액**
+
+            빌링키 발급 창에 표시하는 금액입니다. 빌링키 발급 시 실제 결제는 일어나지 않습니다.
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스 PC에서 공동인증서를 이용하지 않는 신규 결제창을 사용하려면 `currency`와 함께 입력해야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서는 값이 0이거나 없으면 1,000원으로 표시됩니다.
+            </PgSection>
         currency:
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/Currency'
           description: |
-            displayAmount 의 화폐
+            **`displayAmount`의 통화**
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스 PC에서 공동인증서를 이용하지 않는 신규 결제창을 사용하려면 `displayAmount`와 함께 입력해야 합니다. `KRW`만 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리는 `KRW`만 지원합니다.
+            </PgSection>
         storeId:
           type: resourceRef
           $ref: '#/resources/entity/StoreId'
@@ -6264,12 +7175,46 @@ resources:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 명
+            **빌링키 발급 시 결제창에 표시되는 제목**
+
+            <PgSection pgName={(name) => ['galaxia', 'inicis', 'nice', 'welcome'].includes(name)}>
+            갤럭시아머니트리, KG이니시스, 나이스페이먼츠, 웰컴페이먼츠에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP 모바일 빌링키 발급에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 필수이며, 1바이트 이상 50바이트 이하로 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 100자 이내로 입력합니다. 입력하지 않으면 `빌링키 발급`으로 표시됩니다.
+            </PgSection>
         issueId:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 고유 번호
+            **빌링키 발급 건 고유 ID**
+
+            고객사에서 채번하는 고유 번호입니다.
+
+            <PgSection pgName={(name) => ['inicis', 'welcome', 'payletter'].includes(name)}>
+            KG이니시스, 웰컴페이먼츠, 페이레터에서는 필수입니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 필수입니다. 영문 대소문자와 숫자만 사용하여 40자 이내로 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서는 필수이며, 특수문자는 사용할 수 없습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 필수이며, 1바이트 이상 40바이트 이하로 입력합니다.
+            </PgSection>
         customer:
           optional: true
           type: resourceRef
@@ -6364,9 +7309,41 @@ resources:
           description: |
             **결제 ID**
 
-            고객사에서 임의로 ID를 정합니다.
+            고객사에서 결제마다 고유한 ID를 정합니다.
 
             이미 결제 완료된 `paymentId`로 결제를 요청하는 경우 실패합니다.
+
+            <PgSection pgName={(name) => name === 'toss'}>
+            토스페이먼츠에서는 6~64자의 영문 대소문자, 숫자, 특수문자 `-`, `_`, `=`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kcp'}>
+            KCP에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'smartro'}>
+            스마트로에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kpn'}>
+            한국결제네트웍스에서는 32자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'inicis'}>
+            KG이니시스에서는 40자 이하의 ASCII 문자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kicc'}>
+            KICC에서는 40자 이하의 영문 대소문자, 숫자, 특수문자 `-`, `_`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'payletter'}>
+            페이레터에서는 50자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'galaxia'}>
+            갤럭시아머니트리에서는 최대 64자까지 입력할 수 있습니다.
+            </PgSection>
         orderName:
           type: resourceRef
           $ref: '#/resources/entity/PaymentOrderName'
@@ -6375,7 +7352,7 @@ resources:
           $ref: '#/resources/entity/PaymentTotalAmount'
         currency:
           type: resourceRef
-          $ref: '#/resources/entity/Currency'
+          $ref: '#/resources/entity/PaymentCurrency'
         channelKey:
           type: resourceRef
           $ref: '#/resources/entity/ChannelKey'
@@ -6506,9 +7483,41 @@ resources:
           description: |
             **결제 ID**
 
-            고객사에서 임의로 ID를 정합니다.
+            고객사에서 결제마다 고유한 ID를 정합니다.
 
             이미 결제 완료된 `paymentId`로 결제를 요청하는 경우 실패합니다.
+
+            <PgSection pgName={(name) => name === 'toss'}>
+            토스페이먼츠에서는 6~64자의 영문 대소문자, 숫자, 특수문자 `-`, `_`, `=`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kcp'}>
+            KCP에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'smartro'}>
+            스마트로에서는 40자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kpn'}>
+            한국결제네트웍스에서는 32자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'inicis'}>
+            KG이니시스에서는 40자 이하의 ASCII 문자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'kicc'}>
+            KICC에서는 40자 이하의 영문 대소문자, 숫자, 특수문자 `-`, `_`를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'payletter'}>
+            페이레터에서는 50자 이하의 영문 대소문자, 숫자를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => name === 'galaxia'}>
+            갤럭시아머니트리에서는 최대 64자까지 입력할 수 있습니다.
+            </PgSection>
         orderName:
           type: resourceRef
           $ref: '#/resources/entity/PaymentOrderName'
@@ -6577,6 +7586,8 @@ resources:
 
             포트원 관리자 콘솔에 설정한 웹훅 URL 대신 사용할 웹훅 URL을 결제시마다 설정할 수 있습니다.
 
+            설정하면 관리자 콘솔에 설정한 웹훅 URL로는 웹훅이 발송되지 않습니다.
+
             올바른 HTTP(S) URL이어야 합니다.
         confirmUrl:
           optional: true
@@ -6597,6 +7608,18 @@ resources:
 
             - WebView 환경 결제시 필수설정 항목 입니다.
             - ISP/앱카드 앱에서 결제정보인증 후 기존 앱으로 복귀할 때 사용합니다.
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서는 `myappscheme://` 형식으로 입력합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kakao'].includes(name)}>
+            카카오페이에서는 iOS에서만 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서는 iOS 앱 결제 시 필수입니다. 앱이 아닌 모바일 웹 결제에서는 입력하지 않습니다.
+            </PgSection>
         isEscrow:
           optional: true
           type: boolean
@@ -6606,6 +7629,22 @@ resources:
             미입력 시 기본값: `false`
 
             - 에스크로 설정은 PG사와 협의 이후 진행되어야 합니다.
+
+            <PgSection pgName={(name) => ['toss', 'nice', 'kpn', 'inicis'].includes(name)}>
+            토스페이먼츠, 나이스페이먼츠, 한국결제네트웍스, KG이니시스에서 에스크로를 사용하려면 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kakao'].includes(name)}>
+            카카오페이는 에스크로 결제를 지원하지 않으며, `isEscrow` 값은 포트원 내부에만 저장됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서는 계좌이체와 가상계좌 결제에서만 에스크로를 사용할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 실시간 계좌이체와 가상계좌 결제에서만 사용할 수 있습니다. `true`로 설정하면 구매자 이름(`customer.fullName` 또는 `customer.firstName`과 `customer.lastName`), 구매자 연락처(`customer.phoneNumber`), 구매자 이메일(`customer.email`), 상품 정보(`products`)를 모두 입력해야 합니다.
+            </PgSection>
         products:
           optional: true
           type: array
@@ -6618,6 +7657,25 @@ resources:
             <PgSection pgName={(name) => name === 'eximbay'}>
             해외카드 결제를 제외하고 필수 입력입니다. 해외카드의 경우에도 위험 거래 관리가 필요한 경우 요구될 수 있습니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 에스크로 결제에서는 상품 정보를 1개 이상 20개 이하로 입력해야 합니다. 각 상품의 단가(`amount`)와 수량(`quantity`)을 곱한 금액의 합계가 `totalAmount`와 같아야 합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠 페이팔 결제 시 사용합니다. 각 상품의 `amount × quantity` 합계가 `totalAmount`와 일치해야 하며, 일치하지 않으면 오류가 반환되고 결제창이 호출되지 않습니다.
+
+            ```json
+            [
+              { "id": "1666779119262", "name": "Blue Widget", "code": "WIDGET_BLUE", "amount": 2999, "quantity": 1 },
+              { "id": "1666779134572", "name": "Red Hat", "code": "HAT_RED", "amount": 1500, "quantity": 1 }
+            ]
+            ```
+            </PgSection>
+
+            <PgSection pgName={(name) => ['triple_a'].includes(name)}>
+            Triple-A에서는 입력하면 결제창에 상품 정보가 표시됩니다.
+            </PgSection>
         isCulturalExpense:
           optional: true
           type: boolean
@@ -6625,6 +7683,10 @@ resources:
             **문화비 지출 여부**
 
             도서, 공연, 박물관 등 문화비 지출 여부
+
+            <PgSection pgName={(name) => ['kakao'].includes(name)}>
+            카카오페이는 문화비를 지원하지 않으며, `isCulturalExpense` 값은 포트원 내부에만 저장됩니다.
+            </PgSection>
         locale:
           optional: true
           type: resourceRef
@@ -6634,6 +7696,8 @@ resources:
           type: json
           description: |
             **결제 정보에 포함할 고객사 커스텀 JSON 데이터**
+
+            서버에서 결제 건을 조회할 때 확인할 수 있습니다. 예를 들어 상품 정보를 담아 두면 서버가 인식한 상품 정보와 일치하는지 확인할 수 있습니다.
         country:
           optional: true
           type: resourceRef
@@ -6665,11 +7729,17 @@ resources:
             **프로모션 아이디**
 
             포트원의 프로모션 기능 이용시 지정합니다.
+
+            관리자 콘솔의 [프로모션] 메뉴에서 확인할 수 있습니다. 프로모션 ID를 지정하고 카드 다이렉트 방식으로 결제창을 호출하면, 프로모션에 설정된 할인 조건과 금액에 따라 할인이 적용됩니다.
         merpayCategoryId:
           optional: true
           type: string
           description: |
             **Merpay 상품 카테고리 ID**
+
+            Merpay 결제 시 필수입니다.
+
+            상품 카테고리 ID는 [GMO Payment Gateway 문서](https://docs.gmo-pg.com/mulpay/docs/payment-method/wallet/merpay/itemcategoryid)에서 `プロトコルタイプ・リンクタイプ Plus` 탭을 참고하시면 됩니다.
         popup:
           optional: true
           type: resourceRef
@@ -6746,15 +7816,39 @@ resources:
             type: resourceRef
             $ref: '#/resources/entity/Carrier'
     IssueBillingKeyRequestUnionEasyPay:
+      description: |
+        **간편결제 설정**
+
+        `billingKeyMethod`가 `EASY_PAY`일 때 사용합니다.
       type: object
       properties:
         availableCards:
+          description: |
+            **노출할 카드사 목록**
+
+            입력할 수 있는 카드사 코드는 결제 요청의 `card.cardCompany`와 같습니다.
           type: array
           optional: true
           items:
             type: resourceRef
             $ref: '#/resources/entity/CardCompany'
         easyPayProvider:
+          description: |
+            **간편결제 수단**
+
+            PG 제휴 간편결제로 빌링키를 발급할 간편결제 서비스를 지정합니다.
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서는 카카오페이(`KAKAOPAY`)만 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 카카오페이(`KAKAOPAY`)와 네이버페이(`NAVERPAY`)를 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 네이버페이(`NAVERPAY`)만 지원합니다.
+            </PgSection>
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/EasyPayProvider'
@@ -6765,13 +7859,35 @@ resources:
             type: resourceRef
             $ref: '#/resources/entity/EasyPayPaymentMethod'
           description: |
-            노출을 허용할 결제 수단의 종류
+            **노출을 허용할 결제 수단의 종류**
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠 네이버페이 빌링키 발급에서는 카드와 포인트 중 하나를 선택해야 합니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 네이버페이 빌링키 발급에서는 반드시 입력해야 하며, 목록의 첫 번째 값만 사용됩니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트·머니
+            </PgSection>
     IssueBillingKeyRequestUnionPaypal:
       type: emptyObject
     IssueBillingKeyAndPayRequestUnionMobile:
+      description: |
+        **휴대전화 결제 설정**
+
+        `billingKeyAndPayMethod`가 `MOBILE`일 때 사용합니다.
       type: object
       properties:
         carrier:
+          description: |
+            **통신사**
+
+            구매자가 통신사를 선택하지 않고 지정한 통신사가 자동 선택되도록 합니다.
           type: resourceRef
           optional: true
           $ref: '#/resources/entity/Carrier'
@@ -6791,6 +7907,89 @@ resources:
           optional: true
           description: |
             **카드사 다이렉트 호출 시 필요한 카드사 식별 값**
+
+            구매자가 카드사를 선택하지 않고 지정한 카드사의 결제창으로 바로 이동합니다.
+
+            <PgSection pgName={(name) => ['toss', 'nice', 'smartro', 'kpn', 'inicis', 'ksnet', 'kicc'].includes(name)}>
+            지원하는 카드사는 아래와 같습니다.
+
+            - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
+            - `KFCC` (새마을금고 카드)
+            - `SHINHYUP` (신협 카드)
+            - `EPOST` (우체국 카드)
+            - `SAVINGS_BANK_KOREA` (저축은행 카드)
+            - `KAKAO_BANK` (카카오뱅크 카드)
+            - `WOORI_CARD` (우리카드)
+            - `BC_CARD` (BC카드)
+            - `GWANGJU_CARD` (광주카드)
+            - `SAMSUNG_CARD` (삼성카드)
+            - `SHINHAN_CARD` (신한카드)
+            - `HYUNDAI_CARD` (현대카드)
+            - `LOTTE_CARD` (롯데카드)
+            - `SUHYUP_CARD` (수협카드)
+            - `CITI_CARD` (씨티카드)
+            - `NH_CARD` (NH농협카드)
+            - `JEONBUK_CARD` (전북카드)
+            - `JEJU_CARD` (제주카드)
+            - `HANA_CARD` (하나카드)
+            - `KOOKMIN_CARD` (국민카드)
+            - `K_BANK` (케이뱅크 카드)
+            - `TOSS_BANK` (토스뱅크 카드)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 카드사는 아래와 같습니다.
+
+            - `KOREA_DEVELOPMENT_BANK` (KDB산업은행 카드)
+            - `KFCC` (새마을금고 카드)
+            - `SHINHYUP` (신협 카드)
+            - `EPOST` (우체국 카드)
+            - `SAVINGS_BANK_KOREA` (저축은행 카드)
+            - `KAKAO_BANK` (카카오뱅크 카드)
+            - `WOORI_CARD` (우리카드)
+            - `BC_CARD` (BC카드)
+            - `GWANGJU_CARD` (광주카드)
+            - `SAMSUNG_CARD` (삼성카드)
+            - `SHINHAN_CARD` (신한카드)
+            - `HYUNDAI_CARD` (현대카드)
+            - `LOTTE_CARD` (롯데카드)
+            - `SUHYUP_CARD` (수협카드)
+            - `CITI_CARD` (씨티카드)
+            - `NH_CARD` (NH농협카드)
+            - `JEJU_CARD` (제주카드)
+            - `HANA_CARD` (하나카드)
+            - `KOOKMIN_CARD` (국민카드)
+            - `K_BANK` (케이뱅크 카드)
+            - `TOSS_BANK` (토스뱅크 카드)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 카드사 단독 노출과 함께 할부를 설정하려면 `card.installment.monthOption.fixedMonth`를 반드시 전달해야 합니다. 전달하지 않으면 일시불로 결제됩니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 카드사 단독 노출 시 `card.installment.monthOption.fixedMonth`를 반드시 지정해야 합니다. 결제 금액이 할부 지원 금액 미만이면 할부 개월 수를 `0`으로 전달합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서 전북카드, 카카오뱅크 카드는 Windows에서만 단독 노출할 수 있습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 카드사 단독 노출 시 `bypass.kcp_v2.site_name`을 지정해야 할 수 있습니다. 자세한 사항은 해당 파라미터 설명을 참고해 주세요.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kpn'].includes(name)}>
+            한국결제네트웍스에서 카드사 단독 노출 시 아래 3가지 약관 동의 절차가 고객사 페이지에 있어야 합니다. 영어 약관이 필요하면 URL 뒤에 `&langType=ENG`를 추가합니다.
+
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=1` (전자금융거래 이용약관)
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=3` (개인정보 수집 및 이용처리 동의)
+            - `https://www.firstpay.co.kr/jsp/common/agreementPopup.jsp?type=4` (개인정보 제3자 제공 동의)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서 카드사 단독 노출을 사용하려면 별도 계약이 필요합니다.
+            </PgSection>
           $ref: '#/resources/entity/CardCompany'
         availableCards:
           optional: true
@@ -6798,6 +7997,12 @@ resources:
             **일부 카드사만 노출 설정**
 
             일부 카드사만을 선택 가능하게 하고 싶은 경우 사용하는 옵션입니다.
+
+            입력할 수 있는 카드사 코드는 `cardCompany`와 같습니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `cardCompany`를 입력하면 `availableCards`는 무시되고 지정한 카드사만 사용됩니다.
+            </PgSection>
           type: array
           items:
             type: resourceRef
@@ -6806,6 +8011,14 @@ resources:
           optional: true
           description: |
             **상점분담 무이자 활성화 여부**
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 상점 분담 무이자 할부를 이용하려면 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 `true`로 입력하면 페이레터에 설정된 상점 분담 무이자 할부 개월이 결제창에 표시됩니다. 페이레터와 상점 분담 무이자 계약이 필요합니다.
+            </PgSection>
           type: boolean
         installment:
           optional: true
@@ -6818,6 +8031,14 @@ resources:
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠에서 카드 포인트 사용을 제어합니다. `true`로 설정하면 카드 포인트 사용이 체크된 상태로 결제창이 열리고, `false`로 설정하거나 값을 지정하지 않으면 구매자가 직접 카드 포인트 사용 여부를 선택할 수 있습니다. 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice', 'inicis'].includes(name)}>
+            나이스페이먼츠, KG이니시스에서 카드사 포인트를 사용하려면 별도 계약이 필요합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `true`로 설정하면 결제창에서 카드사 포인트 사용 여부를 선택할 수 있습니다.
             </PgSection>
           type: boolean
         useCardPointOnly:
@@ -6837,6 +8058,10 @@ resources:
 
             <PgSection pgName={(name) => name === 'toss'}>
             토스페이먼츠에서 특정 카드사(국민, 농협, 롯데, 삼성, 신한, 우리, 현대)의 앱카드 결제만 사용할지 여부를 설정합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 씨티카드에는 적용되지 않습니다.
             </PgSection>
           type: boolean
         useInstallment:
@@ -6860,6 +8085,8 @@ resources:
       type: object
       description: |
         **가상계좌 결제 설정**
+
+        `payMethod`가 `VIRTUAL_ACCOUNT`일 때 사용합니다.
       properties:
         cashReceiptType:
           optional: true
@@ -6880,7 +8107,7 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에서는 UI를 건너뛸 때 필수입니다. 이외에는 무시됩니다.
+            스마트로에서는 UI를 건너뛸 때 필수이며, `bankCode`와 함께 사용해야 합니다. 이외에는 무시됩니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kpn'].includes(name)}>
@@ -6888,6 +8115,10 @@ resources:
             지정하지 않으면 현금영수증 정보 입력은 선택입니다.
 
             `PERSONAL`과 `CORPORATE`의 차이는 없습니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 입력하면 결제창에 현금영수증 발급 창이 표시됩니다. 발급 유형과 식별 번호는 구매자가 결제창에서 직접 입력하므로, 이 값과 `customerIdentifier`는 페이레터로 전달되지 않습니다.
             </PgSection>
         customerIdentifier:
           optional: true
@@ -6915,7 +8146,23 @@ resources:
             </PgSection>
 
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
-            스마트로에서는 설정하면 UI가 열리지 않고 바로 가상계좌가 발급됩니다. 에스크로 결제에서는 사용할 수 없습니다.
+            스마트로에서는 설정하면 UI가 열리지 않고 바로 가상계좌가 발급됩니다. 에스크로 결제에서는 사용할 수 없습니다. 지원하는 은행은 아래와 같습니다.
+
+            - `INDUSTRIAL_BANK_OF_KOREA` (기업은행)
+            - `KOOKMIN_BANK` (국민은행)
+            - `NH_NONGHYUP_BANK` (NH농협은행)
+            - `WOORI_BANK` (우리은행)
+            - `SC_BANK_KOREA` (SC제일은행)
+            - `DAEGU_BANK` (대구은행)
+            - `BUSAN_BANK` (부산은행)
+            - `GWANGJU_BANK` (광주은행)
+            - `EPOST` (우체국)
+            - `HANA_BANK` (하나은행)
+            - `SHINHAN_BANK` (신한은행)
+            - `K_BANK` (케이뱅크)
+            - `SUHYUP_BANK` (수협은행)
+            - `JEONBUK_BANK` (전북은행)
+            - `KYONGNAM_BANK` (경남은행)
             </PgSection>
         accountExpiry:
           type: resourceRef
@@ -6935,6 +8182,8 @@ resources:
       type: object
       description: |
         **계좌이체 결제 설정**
+
+        `payMethod`가 `TRANSFER`일 때 사용합니다.
       properties:
         cashReceiptType:
           optional: true
@@ -6968,6 +8217,10 @@ resources:
 
             `PERSONAL`과 `CORPORATE`의 차이는 없습니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 가상계좌의 `cashReceiptType`과 같이 결제창에 현금영수증 발급 창을 표시할지만 결정합니다.
+            </PgSection>
         customerIdentifier:
           optional: true
           type: string
@@ -6984,15 +8237,27 @@ resources:
             <PgSection pgName={(name) => ['smartro'].includes(name)}>
             스마트로에서는 PG UI를 건너뛰고 `cashReceiptType`이 `ANONYMOUS`가 아닐 때 필수입니다. 설정할 경우 자동으로 PG UI를 건너뜁니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서는 휴대전화번호와 사업자등록번호를 숫자만 입력해야 합니다. 하이픈(`-`) 등 다른 문자가 포함되면 결제는 정상 승인되지만 현금영수증이 발급되지 않습니다.
+            </PgSection>
     PaymentRequestUnionMobile:
       type: object
       description: |
         **휴대전화 결제 설정**
+
+        `payMethod`가 `MOBILE`일 때 사용합니다.
       properties:
         carrier:
           type: resourceRef
           description: |
             **휴대폰 소액결제 통신사 바로 호출을 위한 통신사 구분 값**
+
+            구매자가 통신사를 선택하지 않고 지정한 통신사가 자동 선택되도록 합니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `SKT`, `KT`, `LGU`, `SK7`을 지원합니다.
+            </PgSection>
           optional: true
           $ref: '#/resources/entity/Carrier'
         avaliableCarriers:
@@ -7009,12 +8274,53 @@ resources:
       type: object
       description: |
         **상품권 결제 설정**
+
+        `payMethod`가 `GIFT_CERTIFICATE`일 때 사용합니다.
       properties:
         giftCertificateType:
+          description: |
+            <PgSection pgName={(name) => ['toss', 'inicis'].includes(name)}>
+            토스페이먼츠, KG이니시스에서 지원하는 상품권은 아래와 같습니다. 토스페이먼츠에서는 필수이며, KG이니시스에서는 모바일 환경에서 필수입니다.
+
+            - `BOOKNLIFE` (도서문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서는 필수이며, 컬쳐랜드 문화상품권(`CULTURELAND`)만 지원합니다.
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 상품권은 아래와 같습니다.
+
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            - `BOOKNLIFE` (도서문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서 지원하는 상품권은 아래와 같습니다.
+
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `BOOKNLIFE` (도서문화상품권)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 상품권 결제 시 필수이며, 지원하는 상품권은 아래와 같습니다.
+
+            - `BOOKNLIFE` (도서문화상품권)
+            - `SMART_MUNSANG` (스마트문상, (구)게임문화상품권)
+            - `CULTURELAND` (컬쳐랜드 문화상품권)
+            </PgSection>
           type: resourceRef
           optional: true
           $ref: '#/resources/entity/GiftCertificateType'
     PaymentRequestUnionEasyPay:
+      description: |
+        **간편결제 설정**
+
+        `payMethod`가 `EASY_PAY`일 때 사용합니다.
       type: object
       properties:
         easyPayProvider:
@@ -7025,10 +8331,144 @@ resources:
             **간편결제 UI 직접 호출**
 
             PG 제휴 간편결제의 UI를 직접 호출하기 위해, 간편결제 서비스를 지정합니다.
+
+            <PgSection pgName={(name) => ['toss'].includes(name)}>
+            토스페이먼츠에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `PAYCO` (페이코)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `SSGPAY` (SSG페이)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYPAL` (페이팔)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `PAYCO` (페이코)
+            - `SKPAY` (11페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `SSGPAY` (SSG페이)
+            - `APPLEPAY` (애플페이)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['smartro'].includes(name)}>
+            스마트로에서 지원하는 간편결제는 아래와 같습니다. 네이버페이는 카드 결제만 가능하며, 네이버페이 포인트 및 머니 결제는 결제수단을 `CARD`로 설정해 주세요.
+
+            - `PAYCO` (페이코)
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `SKPAY` (11페이)
+            - `LPAY` (L페이)
+            - `PINPAY` (핀페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `TOSSPAY` (토스페이)
+            - `LINEPAY` (라인페이)
+            - `TMONEY` (티머니)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kpn'].includes(name)}>
+            한국결제네트웍스에서 간편결제 수단을 직접 지정하려면 별도 계약이 필요합니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['inicis'].includes(name)}>
+            KG이니시스에서 간편결제 수단을 지정하려면 별도 계약이 필요합니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `SSGPAY` (SSG페이)
+            - `APPLEPAY` (애플페이)
+            - `LPAY` (L페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kcp'].includes(name)}>
+            NHN KCP에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `NAVERPAY` (네이버페이)
+            - `PAYCO` (페이코)
+            - `KAKAOPAY` (카카오페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `LPAY` (L페이)
+            - `SSGPAY` (SSG페이)
+            - `TOSSPAY` (토스페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['ksnet'].includes(name)}>
+            KSNET에서 지원하는 간편결제는 아래와 같습니다. 카카오페이를 사용하려면 앱 또는 웹 하단에 대표자명, 주소, 전화번호와 같은 상점 정보를 입력해야 합니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `LPAY` (L페이)
+            - `NAVERPAY` (네이버페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['galaxia'].includes(name)}>
+            갤럭시아머니트리에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC 국내 결제에서는 간편결제 시 필수이며, 지정한 간편결제사의 결제창을 엽니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `SAMSUNGPAY` (삼성페이)
+            - `APPLEPAY` (애플페이)
+            - `PAYCO` (페이코)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['payletter'].includes(name)}>
+            페이레터에서는 간편결제 시 필수이며, 지정한 간편결제사의 결제창을 엽니다. 지원하는 간편결제는 아래와 같습니다.
+
+            - `KAKAOPAY` (카카오페이)
+            - `NAVERPAY` (네이버페이)
+            - `TOSSPAY` (토스페이)
+            - `PAYCO` (페이코)
+            - `SAMSUNGPAY` (삼성페이)
+            </PgSection>
+
+            <PgSection pgName={(name) => ['hecto_global'].includes(name)}>
+            헥토파이낸셜 해외결제에서 지원하는 간편결제는 아래와 같습니다.
+
+            - `AUPAY` (auPAY)
+            - `PAYPAY` (PayPay)
+            - `RAKUTENPAY` (라쿠텐페이)
+            - `MERPAY` (Merpay)
+            - `APPLEPAY` (애플페이)
+            - `GOOGLE_PAY` (구글페이)
+            </PgSection>
         useFreeInterestFromMall:
           optional: true
           description: |
             **상점분담 무이자 활성화 여부**
+
+            <PgSection pgName={(name) => ['nice'].includes(name)}>
+            나이스페이먼츠에서 카카오페이, 네이버페이, 애플페이, L페이를 사용할 때는 상점 분담 무이자를 사용할 수 없습니다.
+            </PgSection>
           type: boolean
         availableCards:
           optional: true
@@ -7036,6 +8476,12 @@ resources:
             **일부 카드사만 노출 설정**
 
             일부 카드사만을 선택 가능하게 하고 싶은 경우 사용하는 옵션입니다.
+
+            입력할 수 있는 카드사 코드는 `card.cardCompany`와 같습니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 카드사 1곳만 입력할 수 있습니다.
+            </PgSection>
           type: array
           items:
             type: resourceRef
@@ -7060,6 +8506,10 @@ resources:
             <PgSection pgName={(name) => ['toss_brandpay'].includes(name)}>
             토스페이먼츠 브랜드페이에서 사용됩니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 `customerIdentifier`와 함께 입력해야 하며, 소득공제용(`PERSONAL`)과 지출증빙용(`CORPORATE`)을 지원합니다.
+            </PgSection>
         customerIdentifier:
           optional: true
           type: string
@@ -7070,6 +8520,10 @@ resources:
             카드일련번호, 주민등록번호, 사업자등록번호, 휴대전화번호 중 하나입니다.
 
             `cashReceiptType`이 있고 `ANONYMOUS`가 아닐 때 필수입니다.
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 카드번호, 사업자번호, 휴대폰번호 중 하나를 하이픈 없이 숫자만 입력합니다.
+            </PgSection>
         useCardPoint:
           optional: true
           type: boolean
@@ -7111,7 +8565,7 @@ resources:
             - `CHARGE` 또는 `MONEY`: 토스페이 포인트 결제 UI를 엽니다.
             - 둘 모두 지정: 카드 또는 포인트 결제 중 하나를 선택하는 UI를 엽니다.
 
-            SSGPAY UI를 직접 호출하실 때에는 파라미터 관련 문의 바랍니다.
+            SSGPAY UI를 직접 호출할 때에는 계좌 결제를 표시하는 `TRANSFER`만 유효하며, 카드 또는 머니 결제는 `availablePayMethods`를 생략해야 합니다.
             </PgSection>
 
             <PgSection pgName={(name) => ['kcp'].includes(name)}>
@@ -7129,6 +8583,13 @@ resources:
             - `CHARGE` 또는 `MONEY`: 카카오페이 포인트 결제 UI를 엽니다.
             - 둘 모두 지정: 카드 또는 포인트 결제 중 하나를 선택하는 UI를 엽니다.
             </PgSection>
+
+            <PgSection pgName={(name) => ['kicc'].includes(name)}>
+            KICC에서는 네이버페이 결제 시 사용합니다.
+
+            - `CARD`: 네이버페이 카드
+            - `CHARGE`: 네이버페이 포인트·머니
+            </PgSection>
         useInstallment:
           optional: true
           type: boolean
@@ -7141,6 +8602,10 @@ resources:
     PaymentRequestUnionAlipay:
       type: emptyObject
     PaymentRequestUnionConvenienceStore:
+      description: |
+        **편의점 결제 설정**
+
+        `payMethod`가 `CONVENIENCE_STORE`일 때 사용합니다.
       type: object
       properties:
         paymentDeadline:
@@ -7148,6 +8613,10 @@ resources:
           $ref: '#/resources/request/PaymentRequestUnionConvenienceStorePaymentDeadline'
           optional: true
     PaymentRequestUnionAlipayPlus:
+      description: |
+        **알리페이 플러스 결제 설정**
+
+        `payMethod`가 `ALIPAY_PLUS`일 때 사용합니다.
       type: object
       properties:
         easyPayProvider:
@@ -7160,6 +8629,22 @@ resources:
             알리페이 플러스에서 제공하는 간편결제의 UI를 직접 호출하기 위해, 간편결제 서비스를 지정합니다.
 
             지정하지 않을 경우 이용 가능한 모든 간편결제 수단이 노출되는 통합 결제 페이지로 연결됩니다.
+
+            지원하는 간편결제는 아래와 같습니다.
+
+            - `ALIPAY` (Alipay)
+            - `TRUE_MONEY` (TrueMoney)
+            - `ALIPAY_HK` (AlipayHK)
+            - `TOUCH_N_GO` (Touch 'n Go)
+            - `GCASH` (GCash)
+            - `DANA` (DANA)
+            - `RABBIT_LINE_PAY` (Rabbit LINE Pay)
+            - `BPI` (BPI)
+            - `BOOST` (Boost)
+            - `BILL_EASE` (BillEase)
+            - `TINABA` (Tinaba)
+            - `MPAY` (MPay)
+            - `KREDIVO` (Kredivo)
     PaymentRequestUnionVirtualAccountAccountExpiry:
       type: oneOf
       description: |
@@ -7184,22 +8669,27 @@ resources:
         <PgSection pgName={(name) => ['mobilians'].includes(name)}>
         모빌리언스 가상계좌 결제에서 필수입니다.
         </PgSection>
+
+        <PgSection pgName={(name) => ['nice', 'galaxia', 'kicc'].includes(name)}>
+        나이스페이먼츠, 갤럭시아머니트리, KICC 가상계좌 결제에서 필수입니다.
+        </PgSection>
+
+        <PgSection pgName={(name) => ['kicc', 'payletter'].includes(name)}>
+        KICC, 페이레터에서는 입력한 값을 KST 기준 날짜와 시각으로 변환해 전달합니다.
+        </PgSection>
       properties:
         validHours:
           type: integer
           description: |
             **유효 시간**
 
-            예) 3을 전달하면 지금으로부터 3시간 후가 만료 기한으로 지정 됨
+            입금 기한을 시간 단위로 지정합니다. 예를 들어 `3`을 전달하면 지금으로부터 3시간 후가 입금 기한으로 지정됩니다.
         dueDate:
           type: string
           description: |
             **만료 시각**
 
-            - YYYYMMDD
-            - YYYYMMDDHHmmss
-            - YYYY-MM-DD
-            - YYYY-MM-DD HH:mm:ss
+            RFC 3339 date-time 형식(예: `2025-01-01T23:59:59+09:00`)으로 입력하며, 시간대를 반드시 포함해야 합니다. 미래 시각만 허용됩니다.
     PaymentRequestUnionConvenienceStorePaymentDeadline:
       type: oneOf
       description: |
@@ -7212,9 +8702,9 @@ resources:
         dueDate:
           type: string
           description: |
-            **만료일시**
+            **만료 시각**
 
-            RFC 3339 형식입니다.
+            RFC 3339 date-time 형식(예: `2025-01-01T23:59:59+09:00`)으로 입력하며, 시간대를 반드시 포함해야 합니다. 미래 시각만 허용됩니다.
     SubscriptionRegistrationRequest:
       type: object
       description: |
@@ -7234,7 +8724,7 @@ resources:
           description: |
             **구독 ID**
 
-            결제수단을 등록할 구독의 ID입니다.
+            결제수단을 등록할 구독의 ID입니다. 구독 사전 등록 API로 만든 구독의 ID를 입력합니다.
         registrationSecret:
           type: string
           description: |
@@ -7243,14 +8733,30 @@ resources:
             구독 사전 등록 API 응답의 `registrationSecret`입니다.
             구독 ID와 짝이 맞아야 결제창이 열립니다. URL에 넣지 말고 결제 페이지 응답 본문으로 전달해 주세요.
         billingKeyMethod:
+          description: |
+            **빌링키 발급 수단**
+
+            지정하지 않으면 `CARD`입니다. `PAYPAL`은 페이팔(RT) 채널에서만 사용할 수 있습니다.
           optional: true
           type: resourceRef
           $ref: '#/resources/entity/SubscriptionBillingKeyMethod'
+        easyPay:
+          optional: true
+          type: resourceRef
+          $ref: '#/resources/request/IssueBillingKeyRequestUnionEasyPay'
+          description: |
+            **간편결제 옵션**
+
+            `billingKeyMethod`가 `EASY_PAY`일 때만 사용합니다.
+            PG사 제휴로 간편결제를 이용하는 경우(나이스페이먼츠 V2, KG이니시스 V2, KICC V2) `easyPayProvider`는 필수입니다.
+            KICC V2는 `availablePayMethods`도 필수입니다.
         issueName:
           optional: true
           type: string
           description: |
-            빌링키 발급 주문 명
+            **빌링키 발급 주문명**
+
+            지정하지 않으면 구독의 첫 회차 주문명을 사용합니다.
         issueId:
           optional: true
           type: string
@@ -7259,6 +8765,7 @@ resources:
 
             빌링키만 발급하는 경로에서 PG사에 주문 번호로 전달됩니다.
             스마트로 V2, 나이스페이먼츠 V2, 웰컴페이먼츠는 필수입니다.
+            간편결제는 네이버페이, KG이니시스 V2, KICC V2도 필수입니다.
         windowType:
           optional: true
           type: resourceRef
@@ -7300,9 +8807,9 @@ resources:
           type: union
           name: SubscriptionRegistrationBypass
           description: |
-            **PG사별 추가 파라미터**
+            **결제대행사별 추가 파라미터**
 
-            PG사에 따라 빌링키 발급 또는 빌링키 발급 및 결제 파라미터를 사용합니다.
+            결제대행사에 따라 빌링키 발급 또는 빌링키 발급 및 결제 파라미터를 사용합니다. 각 결제대행사 연동 가이드를 참고해 주세요.
           types:
             - type: resourceRef
               $ref: '#/resources/entity/bypass/IssueBillingKeyBypass'
@@ -7519,7 +9026,9 @@ resources:
           type: stringLiteral
           value: SUBSCRIPTION_REGISTRATION
           description: |
-            `SUBSCRIPTION_REGISTRATION`
+            **트랜잭션 유형**
+
+            항상 `SUBSCRIPTION_REGISTRATION`입니다.
         subscriptionId:
           type: string
           description: |
@@ -7558,14 +9067,14 @@ resources:
           description: |
             **PG 오류 코드**
 
-            실패한 경우 PG 오류 코드입니다.
+            실패한 경우 PG 오류 코드입니다. 결제대행사가 오류 코드를 내려준 경우 그대로 전달됩니다.
         pgMessage:
           type: string
           optional: true
           description: |
             **PG 오류 메시지**
 
-            실패한 경우 PG 오류 메시지입니다.
+            실패한 경우 PG 오류 메시지입니다. 결제대행사가 오류 메시지를 내려준 경우 그대로 전달됩니다.
 methods:
   requestPayment:
     input:

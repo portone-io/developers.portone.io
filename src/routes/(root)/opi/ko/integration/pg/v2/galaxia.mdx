@@ -79,209 +79,83 @@ import Parameter from "~/components/parameter/Parameter";
 
   - `paymentId`
 
-    **고객사 주문 고유 번호**
-
-    고객사에서 채번하는 주문 고유 번호로 매번 고유하게 채번되어야 합니다. (최대 64자)
-
   - `orderName`
 
-    **주문명**
-
-    주문명으로 고객사에서 자유롭게 입력합니다. 갤럭시아머니트리의 경우 필수로 입력해야 합니다.
-
   - channelKey: string
-
-    **채널 키**
-
-    포트원 콘솔 내 \[연동 관리] > \[연동 정보] > \[채널 관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
 
   - `totalAmount`
 
   - `currency`
 
-    **결제 통화**
-
-    결제통화로 원화 결제 시 `KRW`로 입력해야 합니다. 갤럭시아머니트리의 경우 `KRW`만 지원됩니다.
-
   - `payMethod`
-
-    **결제수단 구분코드**
-
-    결제 호출 시 결제수단을 지정할 때 사용됩니다.
-
-    - 신용카드 : `CARD`
-    - 실시간 계좌이체 : `TRANSFER`
-    - 가상계좌 : `VIRTUAL_ACCOUNT`
-    - 휴대폰 소액결제 : `MOBILE`
-    - 상품권 : `GIFT_CERTIFICATE`
-    - 간편 결제 : `EASY_PAY`
 
   - `taxFreeAmount`
 
-    **면세 금액** (기본값: 0)
-
   - `vatAmount`
-
-    **부가세 금액**
-
-    미 입력시 과세 금액의 1/11로 자동 계산됩니다.
 
   - customer: object
 
-    **고객 정보**
-
     <Parameter.Details>
       - customerId: string
-
-        **구매자 고유 ID**
-
-        고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다. 갤럭시아머니트리의 경우 필수 입력이며 최대 20자까지 허용됩니다.
-
       - `fullName`
-
       - `firstName`
-
-        **구매자 이름**
-
       - `lastName`
-
-        **구매자 성**
-
       - `phoneNumber`
-
-        **구매자 연락처**
-
-        계좌이체 결제 시 필수 입력입니다.
-
       - `email`
     </Parameter.Details>
 
   - `redirectUrl`
 
-    **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
-
-    갤럭시아머니트리의 경우 **모바일 환경에서 필수 입력**입니다.
-
   - noticeUrls?: string\[]
-
-    **트랜잭션 종료 후 웹훅이 발송 될 고객사 서버 URL**
-
-    설정시 콘솔에 설정된 웹훅 URL은 override 되며 해당 주소로만 웹훅이 발송됩니다.
 
   - `appScheme`
 
-    **IOS 앱에서 결제시 카드/은행 앱에서 인증 후 복귀 될 고객사 커스텀 앱 URL Scheme**
-
-    - 예: `portone://`
-    - 주의: **IOS 앱 결제시 필수** 입력이며 **앱이 아닌 모바일 웹 결제시에는 입력하지 마세요.**
-
   - `isEscrow`
 
-    **에스크로 결제 여부** (기본값: false)
-
-    갤럭시아머니트리의 경우, 계좌이체/가상계좌 결제시 에스크로 결제가 허용됩니다.
-
   - `virtualAccount`
-
-    **가상계좌 결제 관련 설정**
 
     <Parameter.Details>
       - `accountExpiry`
 
-        **입금 만료 기한**
-
-        갤럭시아머니트리의 경우 가상계좌 결제시 **필수 입력**입니다.
-
         <Parameter.Details>
           - validHours?: integer
-
-            **유효 시간**
-
           - dueDate?: string
-
-            **만료 시점**
-
-            시간은 RFC 3339 date-time 형식으로 입력해야 합니다.
         </Parameter.Details>
     </Parameter.Details>
 
   - `card`
 
-    **카드 결제 관련 설정**
-
     <Parameter.Details>
       - `cardCompany`
 
-        **카드사 다이렉트 호출 시 카드사 코드**
-
-        [카드사 코드](/opi/ko/support/code-info/card-code) 참조
-
       - `installment`
-
-        **할부 설정**
 
         <Parameter.Details>
           - `monthOption`
 
             <Parameter.Details>
               - `fixedMonth`
-
-                **고정 할부 개월 수**
-
-                일시불일 시 0으로 설정합니다.
-
               - `availableMonthList`
-
-                **선택 가능한 할부 개월 수 목록**
-
-                예시: `[0, 2, 3, 4, 5, 6]` - 일시불을 포함한 2, 3, 4, 5, 6개월까지 할부개월 선택 가능
             </Parameter.Details>
         </Parameter.Details>
     </Parameter.Details>
 
   - `mobile`
 
-    **휴대폰 결제 관련 설정**
-
     <Parameter.Details>
       - `carrier`
-
-        **휴대폰 통신사 코드**
-
-        `SKT`, `KT`, `LGU`, `HELLO`, `KCT`, `SK7`
     </Parameter.Details>
 
   - `giftCertificate`
 
-    **상품권 결제 관련 설정**
-
     <Parameter.Details>
       - `giftCertificateType`
-
-        **상품권 종류**
-
-        - 컬쳐랜드: `CULTURELAND`
-        - 스마트문상: `SMART_MUNSANG`
-        - 도서문화상품권: `BOOKNLIFE`
-        - 해피머니: `HAPPYMONEY`
     </Parameter.Details>
 
   - `easyPay`
 
-    **간편결제 관련 설정**
-
     <Parameter.Details>
       - `easyPayProvider`
-
-        **간편결제사 코드**
-
-        - 카카오페이: `KAKAOPAY`
-        - 네이버페이: `NAVERPAY`
-        - 토스페이: `TOSSPAY`
-        - 삼성페이: `SAMSUNGPAY`
-        - 애플페이: `APPLEPAY`
-        - 페이코: `PAYCO`
-        - 머니트리: `MONEYTREE`
     </Parameter.Details>
 
 </Parameter>
@@ -304,7 +178,6 @@ import Parameter from "~/components/parameter/Parameter";
       - CULTURELAND (컬쳐랜드)
       - SMART\_MUNSANG (스마트문상)
       - BOOKNLIFE (도서문화상품권)
-      - HAPPYMONEY (해피머니)
 
     - EASY\_PAY (간편결제)
       - KAKAOPAY (카카오페이)
@@ -313,7 +186,6 @@ import Parameter from "~/components/parameter/Parameter";
       - SAMSUNGPAY (삼성페이)
       - APPLEPAY (애플페이)
       - PAYCO (페이코)
-      - MONEYTREE (머니트리)
   </Details.Content>
 </Details>
 
@@ -365,71 +237,28 @@ import Parameter from "~/components/parameter/Parameter";
 
   - channelKey: string
 
-    **채널 키**
-
-    포트원 콘솔 내 \[연동 관리] > \[연동 정보] > \[채널 관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
-
   - billingKeyMethod: string
-
-    **빌링키 발급수단**
-
-    갤럭시아머니트리는 빌링키 발급 수단으로 카드만을 지원하므로 해당 파라미터는 `CARD`로 고정해야 합니다.
 
   - issueId: string
 
-    **빌링키 발급 건 고유 ID**
-
-    고객사에서 채번하여 사용해야 합니다.
-
   - issueName: string
-
-    **빌링키 발급 시 결제창에 표시되는 제목**
-
-    갤럭시아머니트리의 경우 필수로 입력해야 합니다.
 
   - `displayAmount`
 
-    **결제창에 표시될 금액**
-
-    빌링키 발급 시 amount가 0이거나 미입력시 1000원으로 노출됩니다. (결제 발생하지 않음)
-
   - `currency`
-
-    **결제 통화**
-
-    갤럭시아머니트리의 경우 `KRW`만 지원됩니다.
 
   - customer: object
 
-    **고객 정보**
-
     <Parameter.Details>
       - customerId: string
-
-        **구매자 고유 ID**
-
-        고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다. 갤럭시아머니트리의 경우 필수 입력입니다.
-
       - `fullName`
-
       - `firstName`
-
-        **구매자 이름**
-
       - `lastName`
-
-        **구매자 성**
-
       - `phoneNumber`
-
       - `email`
     </Parameter.Details>
 
   - `redirectUrl`
-
-    **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
-
-    갤럭시아머니트리의 경우 **모바일 환경에서 필수 입력**입니다.
 
 </Parameter>
 
@@ -505,82 +334,33 @@ import Parameter from "~/components/parameter/Parameter";
 
   - channelKey: string
 
-    **채널 키**
-
-    포트원 콘솔 내 \[연동 관리] > \[연동 정보] > \[채널 관리] 화면에서 채널 추가 시 생성되는 값입니다. 결제 호출 시 채널을 지정할 때 사용됩니다.
-
   - `billingKeyAndPayMethod`
-
-    **빌링키 발급 및 결제수단**
-
-    갤럭시아머니트리의 경우, 빌링키 발급과 동시에 결제 수단은 `MOBILE`만 허용되며 **반드시 `MOBILE`을 필수로 입력해주셔야** 합니다.
 
   - `paymentId`
 
-    **주문 번호**
-
-    매번 고유하게 채번되어야 합니다.
-
   - `orderName`
-
-    **주문명**
-
-    갤럭시아머니트리의 경우 필수로 입력해야 합니다.
 
   - `totalAmount`
 
-    **결제 금액**
-
-    **string** 이 아닌 점에 유의하세요. 전달한 금액 만큼 실제로 승인이 됩니다.
-
   - currency?: string
-
-    **결제 통화**
-
-    갤럭시아머니트리의 경우 `KRW`만 지원됩니다.
 
   - customer: object
 
-    **고객 정보**
-
     <Parameter.Details>
       - customerId: string
-
-        **구매자 고유 ID**
-
-        고객사가 구매자를 특정하기 위해 채번한 고유 번호입니다. 갤럭시아머니트리의 경우 필수 입력이며 최대 20자까지 허용됩니다.
-
       - `fullName`
-
       - `firstName`
-
-        **구매자 이름**
-
       - `lastName`
-
-        **구매자 성**
-
       - `phoneNumber`
-
       - `email`
     </Parameter.Details>
 
   - `redirectUrl`
 
-    **모바일 환경에서 트랜잭션 종료 후 302 리디렉션 될 URL**
-
-    갤럭시아머니트리의 경우 **모바일 환경에서 필수 입력**입니다.
-
   - `mobile`
-
-    **휴대폰 결제 관련 설정**
 
     <Parameter.Details>
       - `carrier`
-
-        **휴대폰 통신사 코드**
-
-        `SKT`, `KT`, `LGU`, `HELLO`, `KCT`, `SK7`
     </Parameter.Details>
 
 </Parameter>
