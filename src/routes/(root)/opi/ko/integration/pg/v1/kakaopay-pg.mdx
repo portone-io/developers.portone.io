@@ -1,0 +1,280 @@
+---
+title: 카카오페이 통합결제
+description: 카카오페이 통합결제 연동 방법을 안내합니다.
+targetVersions: ["v1"]
+---
+
+import Tabs from "~/components/gitbook/Tabs";
+import Hint from "~/components/Hint";
+import Parameter from "~/components/parameter/Parameter";
+
+카카오페이 통합결제는 카카오페이가 결제대행사로서 카드, 가상계좌, 휴대폰 소액결제, 카카오페이 간편결제를 제공하는 상품입니다.
+카카오페이 간편결제만 직접 연동하는 [카카오페이](/opi/ko/integration/pg/v1/kakaopay)와는 별개의 채널이며, `pg` 값과 계약이 다릅니다.
+
+## 채널 설정하기
+
+- [결제대행사 채널 설정하기](/opi/ko/integration/ready/readme#3-결제대행사-채널-설정하기) 페이지의 안내에 따라 카카오페이 통합결제 채널을 설정합니다.
+- 일반결제와 정기결제는 카카오페이에서 발급하는 CID가 서로 다릅니다. 정기결제를 사용하려면 정기결제용 CID로 채널을 따로 추가해 주세요.
+
+<Hint style="warning">
+  카카오페이 통합결제는 **최신 JavaScript SDK**에서만 사용할 수 있습니다.
+
+  SDK 스크립트의 주소가 `https://cdn.iamport.kr/v1/iamport.js` 인지 확인해 주세요.
+</Hint>
+
+## 가능한 결제 수단
+
+- 결제창 일반결제: 카드, 가상계좌, 휴대폰 소액결제, 간편결제(카카오페이)
+- 결제창 빌링키 발급: 카드
+- API 빌링키 결제: 결제창에서 발급한 빌링키를 사용한 일반 결제, 예약 결제
+
+## 결제 요청하기
+
+[JavaScript SDK](/sdk/ko/v1-sdk/javascript-sdk/readme) `IMP.request_pay(param, callback)`을 호출하여 카카오페이 통합결제 결제창을 호출할 수 있습니다.
+**결제 결과**는 PC의 경우 `IMP.request_pay(param, callback)` 호출 후 **callback** 으로 수신되고,
+모바일의 경우 **m\_redirect\_url**로 리디렉션됩니다.
+
+결제창을 열 때 결제수단을 하나 지정해야 합니다. `pay_method`를 입력하지 않으면 `card`로 처리됩니다.
+
+### 지원 결제환경
+
+- **PC** (popup)
+- **모바일** (리디렉션)
+
+<Tabs>
+  <Tabs.Tab title="카드">
+    ```ts title="Javascript SDK"
+    IMP.request_pay(
+      {
+        channelKey: "{콘솔 내 연동 정보의 채널키}",
+        pay_method: "card",
+        merchant_uid: "orderNo0001",
+        name: "주문명:결제테스트",
+        amount: 1000,
+        buyer_name: "홍길동",
+        buyer_email: "buyer@example.com",
+        m_redirect_url: "{모바일에서 결제 완료 후 리디렉션 될 URL}",
+      },
+      function (rsp) {
+        // callback 로직
+      },
+    );
+    ```
+  </Tabs.Tab>
+
+  <Tabs.Tab title="가상계좌">
+    ```ts title="Javascript SDK"
+    IMP.request_pay(
+      {
+        channelKey: "{콘솔 내 연동 정보의 채널키}",
+        pay_method: "vbank",
+        merchant_uid: "orderNo0001",
+        name: "주문명:결제테스트",
+        amount: 1000,
+        buyer_name: "홍길동",
+        vbank_due: "20261231", // 입금 기한
+        storeDetails: {
+          businessName: "주식회사 포트원", // 필수 입력입니다.
+          businessRegistrationNumber: "1234567890", // 필수 입력입니다.
+        },
+        m_redirect_url: "{모바일에서 결제 완료 후 리디렉션 될 URL}",
+      },
+      function (rsp) {
+        // callback 로직
+      },
+    );
+    ```
+  </Tabs.Tab>
+
+  <Tabs.Tab title="휴대폰 소액결제">
+    ```ts title="Javascript SDK"
+    IMP.request_pay(
+      {
+        channelKey: "{콘솔 내 연동 정보의 채널키}",
+        pay_method: "phone",
+        merchant_uid: "orderNo0001",
+        name: "주문명:결제테스트",
+        amount: 1000,
+        buyer_name: "홍길동",
+        buyer_tel: "010-1234-5678",
+        m_redirect_url: "{모바일에서 결제 완료 후 리디렉션 될 URL}",
+      },
+      function (rsp) {
+        // callback 로직
+      },
+    );
+    ```
+  </Tabs.Tab>
+
+  <Tabs.Tab title="카카오페이">
+    ```ts title="Javascript SDK"
+    IMP.request_pay(
+      {
+        channelKey: "{콘솔 내 연동 정보의 채널키}",
+        pay_method: "kakaopay",
+        merchant_uid: "orderNo0001",
+        name: "주문명:결제테스트",
+        amount: 1000,
+        buyer_name: "홍길동",
+        m_redirect_url: "{모바일에서 결제 완료 후 리디렉션 될 URL}",
+      },
+      function (rsp) {
+        // callback 로직
+      },
+    );
+    ```
+  </Tabs.Tab>
+</Tabs>
+
+### 주요 파라미터 설명
+
+<Parameter sdk="v1/request/PaymentRequest" flatten>
+  - channelKey: string
+
+    **채널키**
+
+    결제를 진행할 채널을 지정합니다.
+
+    포트원 콘솔 내 \[결제 연동] - \[연동 정보] - \[채널 관리] 에서 확인 가능합니다.
+
+  - pay\_method: string
+
+    **결제수단 구분코드**
+
+    결제에 사용할 수단을 지정합니다. 미입력 시 `card`로 처리됩니다.
+
+    - `card` (카드)
+    - `vbank` (가상계좌)
+    - `phone` (휴대폰 소액결제)
+    - `kakaopay` (카카오페이)
+
+  - merchant\_uid: string
+
+    **주문번호**
+
+    매번 고유하게 채번되어야 합니다.
+
+  - `name`
+
+    **주문명**
+
+    100자 이내로 입력해야 합니다. 100자를 넘으면 결제 요청이 거절됩니다.
+
+  - amount: number
+
+    **결제금액**
+
+    **string** 이 아닌 점에 유의하세요. 원화(KRW) 결제만 지원합니다.
+
+  - `tax_free`
+
+  - `buyer_name`
+
+    **구매자 이름**
+
+    16자 이내로 입력해야 합니다. 16자를 넘으면 결제 요청이 거절됩니다.
+
+  - `buyer_tel`
+
+    **구매자 연락처**
+
+    휴대폰 소액결제에서 결제창에 미리 입력됩니다.
+
+  - `vbank_due`
+
+    **가상계좌 입금 기한**
+
+    `YYYYMMDD` 또는 `YYYY-MM-DD` 형식으로 입력합니다.
+
+  - `m_redirect_url`
+
+    **모바일 결제 후 리디렉션 될 URL**
+
+  - `notice_url`
+
+  - `app_scheme`
+
+    **모바일 앱 스킴**
+
+    모바일 앱 안에서 결제할 때, 외부 앱 인증을 마친 뒤 돌아올 앱의 스킴을 입력합니다.
+
+  - `storeDetails`
+
+    <Parameter.Details>
+      - `businessName`
+
+        **상점 사업자명**
+
+        **가상계좌 결제 시 필수 입력**입니다. 실제 판매자의 상호를 50자 이내로 입력합니다.
+
+      - `businessRegistrationNumber`
+
+        **상점 사업자 등록 번호**
+
+        **가상계좌 결제 시 필수 입력**입니다. 실제 판매자의 사업자 등록 번호를 20자 이내로 입력합니다.
+    </Parameter.Details>
+</Parameter>
+
+### 결제수단별 유의사항
+
+#### 카드
+
+- 카드사를 지정하면(`card.direct`) 결제수단 선택 화면 없이 해당 카드사의 결제 화면으로 이동합니다.
+- 부가세 금액(`vat_amount`)은 카카오페이로 전달되지 않으며, 면세 금액을 제외한 금액을 기준으로 자동 계산됩니다.
+
+#### 가상계좌
+
+- **`storeDetails.businessName`과 `storeDetails.businessRegistrationNumber`를 반드시 입력해야 합니다.** 입력하지 않으면 결제 요청이 거절됩니다.
+- 입금이 완료되면 [웹훅](/opi/ko/integration/webhook/readme-v1)으로 알려드립니다.
+- 고정식 가상계좌는 지원하지 않습니다.
+
+#### 휴대폰 소액결제
+
+- 통신사를 지정하면(`phone.carrier`) 해당 통신사의 결제 화면으로 이동합니다.
+
+## 빌링키 발급 요청하기
+
+일반 결제창 호출 파라미터에 **`customer_uid`** 값을 추가하면 빌링키 발급 창을 호출할 수 있습니다.
+카카오페이 통합결제는 **카드** 빌링키 발급만 지원하며, 결제와 동시에 빌링키를 발급하는 방식은 지원하지 않습니다.
+
+<Hint style="info">
+  빌링키 발급은 정기결제용 CID로 추가한 채널에서만 사용할 수 있습니다.
+</Hint>
+
+```ts title="Javascript SDK"
+IMP.request_pay(
+  {
+    channelKey: "{콘솔 내 연동 정보의 채널키}", // 정기결제용 CID로 추가한 채널
+    pay_method: "card", // 'card'만 지원합니다.
+    merchant_uid: "issue0001",
+    name: "정기결제 카드 등록",
+    customer_uid: "your-customer-unique-id", // 빌링키와 1:1로 매칭되는 고유 ID입니다. 필수 입력입니다.
+    buyer_name: "홍길동",
+    m_redirect_url: "{모바일에서 빌링키 발급 완료 후 리디렉션 될 URL}",
+  },
+  function (rsp) {
+    // callback 로직
+  },
+);
+```
+
+## API 빌링키 결제 요청하기
+
+발급된 빌링키(`customer_uid`)로 결제하려면 [비인증 결제(일회성) API](/api/rest-v1/nonAuthPayment#post%20%2Fsubscribe%2Fpayments%2Fagain)
+`POST /subscribe/payments/again`을 호출합니다.
+예약 결제는 [비인증 결제(예약) API](/api/rest-v1/nonAuthPayment.subscribe#post%20%2Fsubscribe%2Fpayments%2Fschedule)
+`POST /subscribe/payments/schedule`을 이용합니다.
+
+## API 지원 기능
+
+- 카드 빌링키 결제, 예약 결제
+- 빌링키 삭제
+- 결제 취소: 전액 취소와 부분 취소를 지원합니다.
+
+다음 기능은 카카오페이 통합결제에서 사용할 수 없습니다.
+
+- 카드 정보를 직접 전달하는 비인증 결제 API와 API 빌링키 발급
+- API 가상계좌 발급
+- 실시간 계좌이체
+- 에스크로
+- 현금영수증 발급, 취소 API
