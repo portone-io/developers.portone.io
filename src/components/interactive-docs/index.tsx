@@ -146,7 +146,7 @@ export function createInteractiveDoc<
         ref={ref!}
         onClick={handleClick}
         data-section={props.section}
-        class="cursor-pointer rounded-sm border-l-[5px] border-white px-[19px] py-4 data-[active]:border-[#FC7D46] data-[active]:bg-[#FFF8F5] [&:not([data-active])]:hover:border-slate-2"
+        class="cursor-pointer rounded-sm border-l-[5px] border-white px-[19px] py-4 data-[active]:border-purple-60 data-[active]:bg-purple-10 [&:not([data-active])]:hover:border-slate-2"
       >
         {props.children}
       </div>
@@ -218,7 +218,7 @@ export function createInteractiveDoc<
           }
         >
           <Switch.Input />
-          <Switch.Control class="inline-flex h-6 w-11 items-center rounded-xl border border-[hsl(240_5%_84%)] bg-[hsl(240_6%_90%)] px-0.5 transition-[background-color] duration-[250ms] data-[checked]:border-portone data-[checked]:bg-portone">
+          <Switch.Control class="inline-flex h-6 w-11 items-center rounded-xl border border-[hsl(240_5%_84%)] bg-[hsl(240_6%_90%)] px-0.5 transition-[background-color] duration-[250ms] data-[checked]:border-portone-primary data-[checked]:bg-portone-primary">
             <Switch.Thumb class="h-5 w-5 rounded-[0.625rem] bg-white transition-transform duration-[250ms] data-[checked]:translate-x-[calc(100%-1px)]" />
           </Switch.Control>
           <Switch.Label class="ml-2 text-[17px] leading-[30.6px] font-medium tracking-[-0.001em] select-none">

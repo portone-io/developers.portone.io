@@ -30,7 +30,7 @@ export default function SwaggerResponse(props: Props) {
         </div>
         <div class="text-slate-5">{props.description}</div>
         <div class="chevron" role="img">
-          <i class="icon-[ic--sharp-chevron-right] inline-block group-hover/swagger:text-orange"></i>
+          <i class="icon-[ic--sharp-chevron-right] inline-block group-hover/swagger:text-portone-accent"></i>
         </div>
       </summary>
       {props.children}
