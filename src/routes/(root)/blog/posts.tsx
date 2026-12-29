@@ -160,7 +160,7 @@ export default function PostsLayout(props: { children: JSXElement }) {
                                 {author().role}
                               </div>
                             </div>
-                            <p>{author().bio}</p>
+                            {author().bio && <p>{author().bio}</p>}
                             {(author().contacts?.length ?? 0) > 0 && (
                               <ul class="m-0 flex list-none flex-row gap-6 p-0 text-2xl">
                                 <For each={author().contacts}>
@@ -234,6 +234,16 @@ export default function PostsLayout(props: { children: JSXElement }) {
                                               href={tistory}
                                               aria-label={`Tistory blog of ${author().name}`}
                                               class="icon-[simple-icons--tistory] inline-block"
+                                            />
+                                          ),
+                                        )
+                                        .with(
+                                          { website: P.string },
+                                          ({ website }) => (
+                                            <a
+                                              href={website}
+                                              aria-label={`Website of ${author().name}`}
+                                              class="icon-[mdi--web] inline-block"
                                             />
                                           ),
                                         )
