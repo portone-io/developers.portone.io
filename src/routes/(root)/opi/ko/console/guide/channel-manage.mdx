@@ -237,56 +237,24 @@ import Hint from "~/components/Hint";
 
 ## 본인인증 개인정보 보관기간
 
-포트원에 저장된 본인인증 결과의 개인정보를 보관할 기간을 설정할 수 있습니다.
-인증을 완료한 시점부터 보관기간이 지난 건의 개인정보는 자동으로 삭제됩니다.
+관리자 콘솔의 \[결제 연동] → \[연동 정보] → [보안 설정](https://admin.portone.io/integration/manage?tab=security) 탭에서 포트원에 저장된 본인인증 개인정보의 보관기간을 설정할 수 있습니다.
 
-- 기본값은 `미설정`입니다. 보관기간을 설정하지 않으면 개인정보가 자동으로 삭제되지 않습니다.
-- `1일`, `7일`, `30일`, `90일`, `180일`, `365일` 중에서 선택할 수 있습니다.
-- 보관기간은 상점마다 따로 설정하며, 해당 상점의 V1과 V2 본인인증 건에 함께 적용됩니다.
-
-### 보관기간 설정 방법
-
-1. 관리자 콘솔의 \[결제 연동] → \[연동 정보] → [보안 설정](https://admin.portone.io/integration/manage?tab=security) 탭을 선택합니다.
-2. `본인인증 개인정보 보관기간`에서 보관기간을 선택하고 `저장` 버튼을 클릭합니다.
-3. 확인 창의 내용을 확인한 후 `변경` 버튼을 클릭합니다.
-
-상점 설정을 수정할 권한이 있는 계정만 보관기간을 변경할 수 있습니다.
+- 인증 완료 후 보관기간이 지난 건의 개인정보는 순차적으로 자동 삭제됩니다.
+- `1일`, `7일`, `30일`, `90일`, `180일`, `365일` 중에서 선택할 수 있습니다. 기본값은 `미설정`이며, 이 경우 자동으로 삭제되지 않습니다.
+- 상점별로 설정하며, V1과 V2 본인인증 건에 함께 적용됩니다.
 
 <Hint style="danger">
-  보관기간을 설정하면 **설정하기 전에 인증을 완료한 건에도 적용**됩니다.
-  삭제된 개인정보는 보관기간을 늘리거나 `미설정`으로 되돌려도 복구할 수 없으니, 필요한 정보가 남아 있는지 먼저 확인해 주세요.
+  보관기간은 **설정 전에 인증한 건에도 적용**되며, 삭제된 개인정보는 복구할 수 없습니다.
 </Hint>
-
-<Hint style="info">
-  보관기간이 지난 건은 순차적으로 처리되므로 실제로 삭제되기까지 시차가 있을 수 있습니다.
-</Hint>
-
-### 삭제된 건의 조회 결과
-
-보관기간이 지나도 본인인증 내역은 남아 있으며, 다음 값만 바뀝니다.
 
 <VersionGate v="v1">
-  [본인인증 결과조회 API](/api/rest-v1/certification?v=v1#get%20%2Fcertifications%2F%7Bimp_uid%7D)의 응답 기준입니다.
+  삭제된 건을 [조회](/api/rest-v1/certification?v=v1#get%20%2Fcertifications%2F%7Bimp_uid%7D)하면 `name`, `phone`, `unique_key`, `unique_in_site`는 `[MASKED]`로, `birthday`는 빈 값으로 표시됩니다.
 
-  - `name`, `phone`, `unique_key`(CI), `unique_in_site`(DI): `[MASKED]`로 표시됩니다.
-  - `birthday`: 빈 값으로 표시됩니다.
+  특정 건을 바로 삭제하려면 [본인인증 정보삭제 API](/api/rest-v1/certification?v=v1#delete%20%2Fcertifications%2F%7Bimp_uid%7D)를 이용해 주세요.
 </VersionGate>
 
 <VersionGate v="v2">
-  [본인인증 단건 조회 API](/api/rest-v2/identityVerification?v=v2#get%20%2Fidentity-verifications%2F%7BidentityVerificationId%7D)의 응답에 포함된 `verifiedCustomer` 기준입니다.
+  삭제된 건을 [조회](/api/rest-v2/identityVerification?v=v2#get%20%2Fidentity-verifications%2F%7BidentityVerificationId%7D)하면 `name`, `phoneNumber`, `ci`, `di`는 `[MASKED]`로 표시되고, `birthDate`, `gender`, `operator`, `isForeigner`는 응답에 포함되지 않습니다.
 
-  - `name`, `phoneNumber`, `ci`, `di`: `[MASKED]`로 표시됩니다.
-  - `birthDate`, `gender`, `operator`, `isForeigner`: 응답에 포함되지 않습니다.
-</VersionGate>
-
-### 특정 건을 바로 삭제하기
-
-보관기간과 관계없이 특정 본인인증 건을 바로 삭제하려면 삭제 API를 이용해 주세요. 삭제한 건은 복구할 수 없습니다.
-
-<VersionGate v="v1">
-  [본인인증 정보삭제 API](/api/rest-v1/certification?v=v1#delete%20%2Fcertifications%2F%7Bimp_uid%7D)를 호출합니다.
-</VersionGate>
-
-<VersionGate v="v2">
-  [본인인증 삭제 API](/api/rest-v2/identityVerification?v=v2#delete%20%2Fidentity-verifications%2F%7BidentityVerificationId%7D)를 호출합니다.
+  특정 건을 바로 삭제하려면 [본인인증 삭제 API](/api/rest-v2/identityVerification?v=v2#delete%20%2Fidentity-verifications%2F%7BidentityVerificationId%7D)를 이용해 주세요.
 </VersionGate>
