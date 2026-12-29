@@ -56,8 +56,8 @@ const steps: ProxyStep[] = [
     description: () => (
       <>
         DB Proxy 는 <b>앞단 연결</b>(클라이언트 ↔ Proxy)과 <b>뒷단 연결</b>
-        (Proxy ↔ DB)을 따로 관리합니다. 앞단 연결은 계속 살아 있고, 뒷단 연결은
-        query 를 처리할 때만 배정됩니다.
+        {"(Proxy ↔ DB)"}을 따로 관리합니다. 앞단 연결은 계속 살아 있고, 뒷단
+        연결은 query 를 처리할 때만 배정됩니다.
       </>
     ),
     ...normal,

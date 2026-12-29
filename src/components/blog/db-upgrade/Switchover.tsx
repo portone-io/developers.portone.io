@@ -83,8 +83,27 @@ function heldColor(step: SwitchStep) {
   return step.destination ? green : undefined;
 }
 
+const layouts = {
+  ProxySQL: {
+    offset: 20,
+    noteY: 310,
+    oldDbHeight: 124,
+    replicationPath: "M596 160 V210",
+    replicationY: 190,
+    newDbY: 216,
+  },
+  PgBouncer: {
+    offset: 0,
+    noteY: 320,
+    oldDbHeight: 146,
+    replicationPath: "M596 182 V226",
+    replicationY: 210,
+    newDbY: 232,
+  },
+};
+
 interface Props<T extends SwitchStep> {
-  proxy: "ProxySQL" | "PgBouncer";
+  proxy: keyof typeof layouts;
   settingNames: [string, string];
   checks: [string, string, string];
   steps: SwitchSteps<T>;
@@ -96,7 +115,8 @@ export default function Switchover<T extends SwitchStep>(
 ) {
   const arrow = createUniqueId();
   const pg = props.proxy === "PgBouncer";
-  const offset = pg ? 0 : 20;
+  const { offset, noteY, oldDbHeight, replicationPath, replicationY, newDbY } =
+    layouts[props.proxy];
   const { start, finish, failure } = props.steps;
   const modes = [
     { label: "성공", steps: [...start, ...finish] },
@@ -220,14 +240,14 @@ export default function Switchover<T extends SwitchStep>(
                   {step().command}
                 </Label>
               </Show>
-              <Label x={285} y={pg ? 320 : 310} kind="note">
+              <Label x={285} y={noteY} kind="note">
                 {step().note}
               </Label>
               <Box
                 x={470}
                 y={30}
                 width={252}
-                height={pg ? 146 : 124}
+                height={oldDbHeight}
                 kind={empty() ? "off" : "blue"}
               />
               <Label x={596} y={58} kind="title" color={blue}>
@@ -246,20 +266,20 @@ export default function Switchover<T extends SwitchStep>(
               </Label>
               <path
                 class={step().catchingUp ? "flow recv fast" : "flow recv"}
-                d={pg ? "M596 182 V226" : "M596 160 V210"}
+                d={replicationPath}
                 marker-end={`url(#${arrow})`}
               />
-              <Label x={608} y={pg ? 210 : 190} anchor="start" color={green}>
+              <Label x={608} y={replicationY} anchor="start" color={green}>
                 {pg ? "logical" : "binlog"} replication
               </Label>
               <Box
                 x={470}
-                y={pg ? 232 : 216}
+                y={newDbY}
                 width={252}
-                height={pg ? 104 : 120}
+                height={336 - newDbY}
                 kind="green"
               />
-              <Label x={596} y={pg ? 260 : 244} kind="title" color={green}>
+              <Label x={596} y={newDbY + 28} kind="title" color={green}>
                 새 DB{pg ? "" : " · 8.0"}
               </Label>
               {props.children(step)}
