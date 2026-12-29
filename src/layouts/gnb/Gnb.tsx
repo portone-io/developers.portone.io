@@ -205,7 +205,7 @@ export default function Gnb(props: Props) {
                 return (
                   <div
                     class={clsx(
-                      "absolute inset-x-0 bottom-0 flex transform flex-col items-start gap-6 rounded-b-md bg-white px-12 py-6 transition-transform duration-300 md:hidden",
+                      "absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-3.5rem)] transform flex-col items-start gap-6 overflow-y-auto rounded-b-md bg-white px-12 py-6 transition-transform duration-300 md:hidden",
                       sidebarContext.get() && "translate-y-full shadow-lg",
                     )}
                   >

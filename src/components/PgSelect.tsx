@@ -141,7 +141,7 @@ export function PgSelect(props: PgSelectProps) {
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content class="max-h-md z-dropdown-link overflow-y-auto rounded-md border bg-white p-1.5 shadow-md">
+        <Select.Content class="z-dropdown-link max-h-[min(28rem,var(--kb-popper-content-available-height))] overflow-y-auto rounded-md border bg-white p-1.5 shadow-md">
           <Select.Listbox class="flex flex-col gap-0.5" />
         </Select.Content>
       </Select.Portal>

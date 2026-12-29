@@ -46,7 +46,7 @@ export default function DropdownLink(props: DropdownLinkProps) {
       </button>
       <div class="relative z-dropdown-link w-full">
         <Show when={showItems()}>
-          <div class="absolute flex w-full flex-col border bg-white py-2 shadow-lg">
+          <div class="absolute flex max-h-[calc(100dvh-8rem)] w-full flex-col overflow-y-auto border bg-white py-2 shadow-lg">
             <For each={props.items}>
               {(item) => (
                 <A

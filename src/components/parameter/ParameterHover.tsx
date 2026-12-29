@@ -85,7 +85,7 @@ export function ParameterHover(props: ParameterHoverProps) {
           {props.children}
         </HoverCard.Trigger>
         <HoverCard.Portal mount={document.querySelector("article")!}>
-          <HoverCard.Content class="max-h-xs z-parameter-hover grid max-w-sm overflow-auto rounded-md border bg-white p-4 shadow-xs [&::-webkit-scrollbar]:hidden">
+          <HoverCard.Content class="z-parameter-hover grid max-h-[min(20rem,var(--kb-popper-content-available-height))] max-w-sm overflow-auto rounded-md border bg-white p-4 shadow-xs">
             <Parameter flatten forceDepth={2}>
               {props.content()}
             </Parameter>

@@ -80,7 +80,7 @@ export function PayMethodSelect(props: PayMethodSelectProps) {
         <Select.Icon class="flex items-center text-xl data-[closed]:icon-[ic--baseline-keyboard-arrow-down] data-[expanded]:icon-[ic--baseline-keyboard-arrow-up]"></Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content class="z-dropdown-link rounded-md border bg-white p-3 shadow-md">
+        <Select.Content class="z-dropdown-link max-h-[min(28rem,var(--kb-popper-content-available-height))] overflow-y-auto rounded-md border bg-white p-3 shadow-md">
           <Select.Listbox class="flex flex-col gap-0.5" />
         </Select.Content>
       </Select.Portal>
