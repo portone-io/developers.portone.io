@@ -80,7 +80,7 @@ export default function Dropdown(props: DropdownProps) {
       </Show>
       <Show when={showItems() && items() && items().length > 0}>
         <div class="relative w-full max-md:hidden">
-          <div class="absolute flex w-max min-w-30 flex-col gap-0.5 rounded-lg border bg-white p-2 shadow-lg">
+          <div class="absolute flex max-h-[calc(100dvh-6.5rem)] w-max min-w-30 flex-col gap-0.5 overflow-y-auto rounded-lg border bg-white p-2 shadow-lg">
             <For each={items()}>
               {(item) => {
                 return (

@@ -130,7 +130,7 @@ export default function Search() {
 
       <KobalteSearch.Portal>
         <KobalteSearch.Content
-          class="z-sticky-layout mt-2 max-h-96 max-w-[var(--kb-popper-anchor-width)] overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+          class="z-sticky-layout max-h-[min(24rem,var(--kb-popper-content-available-height))] max-w-[var(--kb-popper-anchor-width)] overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
           <Switch>
