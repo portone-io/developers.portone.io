@@ -127,7 +127,7 @@ function TopLevelItem(props: TopLevelItemProps) {
         class={clsx(
           "flex rounded-[0.375rem] tracking-tight hover:bg-slate-1",
           props.id === props.currentSection &&
-            "bg-slate-1 font-bold text-orange-5",
+            "bg-slate-1 font-bold text-portone-accent",
         )}
       >
         <NavMenuLink
@@ -185,7 +185,7 @@ function ChildItem(props: ChildItemProps) {
       class={clsx(
         "rounded-[0.375rem] tracking-tight hover:bg-slate-1",
         props.id === props.currentSection &&
-          "bg-slate-1 font-bold text-orange-5",
+          "bg-slate-1 font-bold text-portone-accent",
       )}
     >
       <NavMenuLink

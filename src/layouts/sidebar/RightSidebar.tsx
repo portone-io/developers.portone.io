@@ -63,7 +63,7 @@ function SidebarItem(props: LinkProps) {
           document.getElementById(slug)?.scrollIntoView({ behavior: "smooth" });
         }}
       >
-        <div class="overflow-hidden rounded-xs px-2 py-1 text-[0.8125rem] leading-5 text-ellipsis whitespace-nowrap text-slate-4 hover:text-portone">
+        <div class="overflow-hidden rounded-xs px-2 py-1 text-[0.8125rem] leading-5 text-ellipsis whitespace-nowrap text-slate-4 hover:text-portone-accent">
           <Show when={props.icon}>
             <>
               <i

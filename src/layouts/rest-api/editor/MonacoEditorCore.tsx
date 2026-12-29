@@ -31,7 +31,7 @@ export default function MonacoEditor(props: MonacoEditorProps) {
           inherit: true,
           rules: [],
           colors: {
-            "editorGutter.background": "#f1f5f9",
+            "editorGutter.background": "#f1f2f4",
           },
         });
         monaco.editor.setTheme("portone");

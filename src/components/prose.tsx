@@ -141,7 +141,7 @@ function a(props: JSX.IntrinsicElements["a"]) {
     <ProseAnchor
       {...others}
       class={clsx(
-        "cursor-pointer text-orange-5 hover:text-orange-7 hover:underline",
+        "cursor-pointer text-portone-accent hover:text-portone-accent-hover hover:underline",
         local.class,
       )}
       style={styles.a}

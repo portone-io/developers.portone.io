@@ -34,7 +34,7 @@ export function CodeRenderer() {
         lang: currentTab()?.language ?? "javascript",
         colorReplacements: {
           "one-dark-pro": {
-            "#282c34": "#1e293b",
+            "#282c34": "#1f2937",
           },
         },
         transformers: [lineHighlighter].filter(Boolean),

@@ -40,7 +40,7 @@ export default function EndpointDoc(props: EndpointDocProps) {
     <div class="flex flex-col gap-1">
       <prose.h3
         id={endpointId()}
-        class="!mt-0 !mb-0 !text-base target:text-orange-5"
+        class="!mt-0 !mb-0 !text-base target:text-portone-accent"
       >
         <div class="flex items-center gap-2">
           <span>{props.endpoint.title}</span>
@@ -107,7 +107,7 @@ export default function EndpointDoc(props: EndpointDocProps) {
       <Show when={description()}>
         <div
           data-search-description
-          class="mt-1 text-sm text-slate-5 [&_a]:text-orange-5 [&_a]:hover:underline"
+          class="mt-1 text-sm text-slate-5 [&_a]:text-portone-accent [&_a]:hover:underline"
           innerHTML={description()}
         />
       </Show>

@@ -58,6 +58,6 @@ function getVersionClass(
   systemVersion: SystemVersion,
 ) {
   return `px-2 py-1 max-md:py-0.5 max-md:px-2 flex-1 rounded-[4px] ${
-    systemVersion === thisVersion ? "bg-portone text-white" : ""
+    systemVersion === thisVersion ? "bg-portone-primary text-white" : ""
   }`;
 }

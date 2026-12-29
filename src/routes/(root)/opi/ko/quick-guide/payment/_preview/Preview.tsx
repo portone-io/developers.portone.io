@@ -116,7 +116,7 @@ export function Preview() {
           disabled={isChannelUnavailable()}
           onClick={() => void requestPayment()}
           type="button"
-          class="flex justify-center rounded-md bg-portone px-4 py-2 disabled:opacity-50"
+          class="flex justify-center rounded-md bg-portone-primary px-4 py-2 disabled:opacity-50"
         >
           <span class="text-[15px] leading-[1.375rem] font-medium text-white">
             결제
