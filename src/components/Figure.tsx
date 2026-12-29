@@ -1,18 +1,23 @@
-import { Show } from "solid-js";
+import { type JSX, Show } from "solid-js";
 import type { Picture as PictureDef } from "vite-imagetools";
 
 import Picture from "./Picture";
 
-interface Props {
-  src: string | PictureDef;
-  caption?: string;
-  width?: string | number;
-}
+type Props =
+  | {
+      src: string | PictureDef;
+      caption?: string;
+      width?: string | number;
+      children?: never;
+    }
+  | { src?: never; caption: string; children: JSX.Element };
 
 export default function Figure(props: Props) {
   return (
     <figure class="my-4 flex flex-col items-center gap-2">
-      {typeof props.src === "string" ? (
+      {props.src === undefined ? (
+        props.children
+      ) : typeof props.src === "string" ? (
         <img
           class="border"
           src={props.src}
