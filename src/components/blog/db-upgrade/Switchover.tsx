@@ -1,7 +1,22 @@
 import { type Accessor, createUniqueId, For, type JSX, Show } from "solid-js";
 
 import Diagram, { type Step } from "./Diagram";
-import { amber, Arrow, blue, Box, green, Label, Pill, red } from "./Shapes";
+import {
+  amber,
+  Arrow,
+  blue,
+  Box,
+  green,
+  Label,
+  Pill,
+  type PillKind,
+  red,
+} from "./Shapes";
+
+interface Setting {
+  label: string;
+  kind: PillKind;
+}
 
 export interface SwitchStep extends Step {
   connections: number;
@@ -10,9 +25,8 @@ export interface SwitchStep extends Step {
   note?: string;
   destination?: "old" | "new";
   catchingUp?: boolean;
-  reloaded?: boolean;
   command?: string;
-  settings: [string, string];
+  settings: [Setting, Setting];
 }
 export const draining = {
   tone: "warn",
@@ -45,22 +59,48 @@ export const success = {
   note: "보류한 query 를 새 DB 로 전달",
 } satisfies Partial<SwitchStep>;
 
-interface Props<T extends SwitchStep> {
-  proxy: "ProxySQL" | "PgBouncer";
-  settings: [string, string];
-  checks: [string, string, string];
+export interface SwitchSteps<T extends SwitchStep> {
   start: [T, T];
   finish: T[];
   failure: [T, T];
+}
+
+function clientFlow(step: SwitchStep, index: number) {
+  if (step.destination === "new") return "flow recv";
+  return index >= 3 - step.held ? "flow hold" : "flow run";
+}
+
+function connectionStatus(step: SwitchStep, pg: boolean) {
+  if (step.connections === 0) return { label: "✓ app 없음", color: green };
+  if (step.tone === "bad" || step.destination === "old") {
+    return { label: pg ? "✗ idle in tx 1개" : "✗ app 1개", color: red };
+  }
+  return { label: `app ${step.connections}개`, color: undefined };
+}
+
+function heldColor(step: SwitchStep) {
+  if (step.held) return amber;
+  return step.destination ? green : undefined;
+}
+
+interface Props<T extends SwitchStep> {
+  proxy: "ProxySQL" | "PgBouncer";
+  settingNames: [string, string];
+  checks: [string, string, string];
+  steps: SwitchSteps<T>;
   children: (step: Accessor<T>) => JSX.Element;
 }
-export default function Switchover<T extends SwitchStep>(props: Props<T>) {
+
+export default function Switchover<T extends SwitchStep>(
+  props: Readonly<Props<T>>,
+) {
   const arrow = createUniqueId();
   const pg = props.proxy === "PgBouncer";
   const offset = pg ? 0 : 20;
+  const { start, finish, failure } = props.steps;
   const modes = [
-    { label: "성공", steps: [...props.start, ...props.finish] },
-    { label: "타임아웃 → 롤백", steps: [...props.start, ...props.failure] },
+    { label: "성공", steps: [...start, ...finish] },
+    { label: "타임아웃 → 롤백", steps: [...start, ...failure] },
   ];
   return (
     <Diagram
@@ -71,9 +111,7 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
       {(step) => {
         const switched = () => step().destination === "new";
         const empty = () => step().connections === 0;
-        const timedOut = () =>
-          step().tone === "bad" || step().destination === "old";
-        const active = () => step().held === 0;
+        const connections = () => connectionStatus(step(), pg);
         function checkResult(index: number) {
           const passed = step().passed;
           return passed === undefined ? undefined : String(index < passed);
@@ -93,13 +131,7 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
                 {(y, i) => (
                   <>
                     <path
-                      class={
-                        switched()
-                          ? "flow recv"
-                          : i() >= 3 - step().held
-                            ? "flow hold"
-                            : "flow run"
-                      }
+                      class={clientFlow(step(), i())}
                       d={`M108 ${y} H140`}
                     />
                     <Box x={8} y={y - 20} width={100} height={40} />
@@ -136,44 +168,27 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
                   mysql_servers
                 </Label>
               </Show>
-              <Label x={156} y={101 + offset} kind="sub" anchor="start">
-                {props.settings[0]}
-              </Label>
-              <Pill
-                x={272}
-                y={83 + offset}
-                width={146}
-                kind={
-                  pg
-                    ? step().reloaded
-                      ? "green"
-                      : "blue"
-                    : !active() || switched()
-                      ? "amber"
-                      : "blue"
-                }
-              >
-                {step().settings[0]}
-              </Pill>
-              <Label x={156} y={141 + offset} kind="sub" anchor="start">
-                {props.settings[1]}
-              </Label>
-              <Pill
-                x={272}
-                y={123 + offset}
-                width={146}
-                kind={
-                  switched()
-                    ? "green"
-                    : !pg
-                      ? "off"
-                      : active()
-                        ? "blue"
-                        : "amber"
-                }
-              >
-                {step().settings[1]}
-              </Pill>
+              <For each={[0, 1] as const}>
+                {(i) => {
+                  const y = 101 + offset + 40 * i;
+                  const setting = () => step().settings[i];
+                  return (
+                    <>
+                      <Label x={156} y={y} kind="sub" anchor="start">
+                        {props.settingNames[i]}
+                      </Label>
+                      <Pill
+                        x={272}
+                        y={y - 18}
+                        width={146}
+                        kind={setting().kind}
+                      >
+                        {setting().label}
+                      </Pill>
+                    </>
+                  );
+                }}
+              </For>
               <path d={`M156 ${168 + offset} H418`} stroke="#e7e9eb" />
               <Label x={156} y={196 + offset} kind="sub" anchor="start">
                 이전 DB 로의 뒷단 연결
@@ -182,7 +197,7 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
                 x={418}
                 y={196 + offset}
                 anchor="end"
-                color={empty() ? green : timedOut() ? red : undefined}
+                color={connections().color}
               >
                 {step().connections}개
               </Label>
@@ -193,9 +208,7 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
                 x={418}
                 y={224 + offset}
                 anchor="end"
-                color={
-                  step().held ? amber : step().destination ? green : undefined
-                }
+                color={heldColor(step())}
               >
                 {step().held}개
               </Label>
@@ -227,15 +240,9 @@ export default function Switchover<T extends SwitchStep>(props: Props<T>) {
                 x={706}
                 y={90}
                 anchor="end"
-                color={empty() ? green : timedOut() ? red : "#444"}
+                color={connections().color ?? "#444"}
               >
-                {empty()
-                  ? "✓ app 없음"
-                  : timedOut()
-                    ? pg
-                      ? "✗ idle in tx 1개"
-                      : "✗ app 1개"
-                    : `app ${step().connections}개`}
+                {connections().label}
               </Label>
               <path
                 class={step().catchingUp ? "flow recv fast" : "flow recv"}

@@ -81,7 +81,7 @@ export default function Diagram<T extends Step>(props: Props<T>) {
             STEP {index() + 1} / {mode().steps.length}
           </span>
           <Show when={props.modes}>
-            <div role="group" aria-label={props.modeLabel}>
+            <fieldset aria-label={props.modeLabel}>
               <For each={modes}>
                 {(scenario, i) => (
                   <button
@@ -95,7 +95,7 @@ export default function Diagram<T extends Step>(props: Props<T>) {
                   </button>
                 )}
               </For>
-            </div>
+            </fieldset>
           </Show>
           <Show when={(step().status ?? props.defaultStatus) !== ""}>
             <span class="diagram-status">

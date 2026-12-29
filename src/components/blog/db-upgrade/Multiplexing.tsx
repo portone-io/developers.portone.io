@@ -146,6 +146,13 @@ export default function Multiplexing() {
     <Diagram modes={modes} modeLabel="Multiplexing 설정" restartOnModeChange>
       {(step) => {
         const exclusive = () => step().exclusive;
+        const connectionKind = () => (exclusive() ? "green" : "blue");
+        const connectionColor = () => (exclusive() ? green : blue);
+        function result(index: number) {
+          if (index === 0) return "NULL";
+          if (index === 1) return "OK";
+          return exclusive() ? "1 row (id = 123)" : "0 rows";
+        }
         const flow = () => (exclusive() ? "recv" : "run");
         const connection = (query: number) => (exclusive() ? 0 : query);
         return (
@@ -170,12 +177,7 @@ export default function Multiplexing() {
               <Label x={291} y={96} kind="title">
                 ProxySQL
               </Label>
-              <Pill
-                x={222}
-                y={110}
-                width={138}
-                kind={exclusive() ? "green" : "blue"}
-              >
+              <Pill x={222} y={110} width={138} kind={connectionKind()}>
                 Multiplexing {exclusive() ? "꺼짐" : "켜짐"}
               </Pill>
               <Label x={291} y={162} kind="sub">
@@ -201,9 +203,7 @@ export default function Multiplexing() {
                         y={y - 19}
                         width={180}
                         height={38}
-                        kind={
-                          !active() ? undefined : exclusive() ? "green" : "blue"
-                        }
+                        kind={active() ? connectionKind() : undefined}
                       />
                       <Label anchor="start" x={430} y={y - 2}>
                         뒷단 연결 {name}
@@ -258,7 +258,7 @@ export default function Multiplexing() {
                         </td>
                         <td
                           style={{
-                            color: !sent() ? gray : exclusive() ? green : blue,
+                            color: sent() ? connectionColor() : gray,
                           }}
                         >
                           {sent()
@@ -267,13 +267,7 @@ export default function Multiplexing() {
                         </td>
                         <td>
                           <Show when={sent()}>
-                            {i() === 0
-                              ? "NULL"
-                              : i() === 1
-                                ? "OK"
-                                : exclusive()
-                                  ? "1 row (id = 123)"
-                                  : "0 rows"}
+                            {result(i())}
                             <Show when={i() === 2 && !exclusive()}>
                               <small>기대한 값: 1 row (id = 123)</small>
                             </Show>

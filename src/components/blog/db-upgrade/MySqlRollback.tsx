@@ -91,6 +91,11 @@ export default function MySqlRollback() {
               const x = 140 + i() * 290;
               const active = () => step().active === i();
               const retired = () => step().active > i();
+              const status = () => {
+                if (active()) return { color: db.color, label: "사용중" };
+                if (retired()) return { color: gray, label: "사용 안함" };
+                return { color: "#6b7076", label: "read_only (복제중)" };
+              };
               return (
                 <>
                   <path
@@ -111,16 +116,8 @@ export default function MySqlRollback() {
                   <Label x={x} y={202} kind="sub">
                     {db.role}
                   </Label>
-                  <Label
-                    x={x}
-                    y={222}
-                    color={active() ? db.color : retired() ? gray : "#6b7076"}
-                  >
-                    {active()
-                      ? "사용중"
-                      : retired()
-                        ? "사용 안함"
-                        : "read_only (복제중)"}
+                  <Label x={x} y={222} color={status().color}>
+                    {status().label}
                   </Label>
                 </>
               );

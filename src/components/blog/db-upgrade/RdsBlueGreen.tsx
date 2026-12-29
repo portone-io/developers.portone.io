@@ -107,6 +107,14 @@ export default function RdsBlueGreen() {
         const cut = () => step().connection === "cut";
         const switched = () => step().connection === "green";
         const dns = () => step().dnsChanged;
+        const blueFlow = () => {
+          if (cut()) return "flow cut";
+          return switched() ? "flow faded" : "flow run";
+        };
+        const greenFlow = () => {
+          if (switched()) return "flow recv";
+          return dns() ? "flow inactive" : "flow faded";
+        };
         return (
           <svg
             viewBox="0 0 760 380"
@@ -122,23 +130,11 @@ export default function RdsBlueGreen() {
               {(y, i) => (
                 <>
                   <path
-                    class={
-                      cut()
-                        ? "flow cut"
-                        : switched()
-                          ? "flow faded"
-                          : "flow run"
-                    }
+                    class={blueFlow()}
                     d={`M140 ${y} C260 ${y},330 88,472 88`}
                   />
                   <path
-                    class={
-                      switched()
-                        ? "flow recv"
-                        : dns()
-                          ? "flow inactive"
-                          : "flow faded"
-                    }
+                    class={greenFlow()}
                     d={`M140 ${y} C260 ${y},330 292,472 292`}
                   />
                   <Box x={14} y={y - 23} width={126} height={46} />

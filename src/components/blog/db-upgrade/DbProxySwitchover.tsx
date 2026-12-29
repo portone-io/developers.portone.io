@@ -194,6 +194,10 @@ export default function DbProxySwitchover() {
     <Diagram meterLabel="요청 latency" steps={steps}>
       {(step) => {
         const switched = () => step().switched;
+        const oldStatus = () => {
+          if (switched() || step().catchingUp) return "off";
+          return step().draining ? "amber" : "blue";
+        };
         const count = () =>
           step().clients.filter((c) => c !== "waiting" && c !== "idle").length;
         return (
@@ -235,6 +239,16 @@ export default function DbProxySwitchover() {
                 const active = () =>
                   client() !== "waiting" && client() !== "idle";
                 const target = () => (switched() ? 296 : 102);
+                const backend = () => {
+                  if (!active()) return { label: "—", color: gray };
+                  return switched()
+                    ? { label: "Green DB", color: green }
+                    : { label: "Blue DB", color: blue };
+                };
+                const slot = () => {
+                  if (active()) return undefined;
+                  return client() === "waiting" ? "wait" : "empty";
+                };
                 return (
                   <>
                     <path class={`flow ${row().flow}`} d={`M112 ${y} H166`} />
@@ -272,20 +286,10 @@ export default function DbProxySwitchover() {
                       y={y - 26}
                       width={164}
                       height={52}
-                      kind={
-                        active()
-                          ? undefined
-                          : client() === "waiting"
-                            ? "wait"
-                            : "empty"
-                      }
+                      kind={slot()}
                     />
-                    <Label
-                      x={432}
-                      y={y - 6}
-                      color={!active() ? gray : switched() ? green : blue}
-                    >
-                      {!active() ? "—" : switched() ? "Green DB" : "Blue DB"}
+                    <Label x={432} y={y - 6} color={backend().color}>
+                      {backend().label}
                     </Label>
                     <Label
                       kind="sub"
@@ -309,18 +313,7 @@ export default function DbProxySwitchover() {
             <Label kind="title" x={700} y={88} color={switched() ? gray : blue}>
               Blue DB
             </Label>
-            <Pill
-              x={622}
-              y={102}
-              width={156}
-              kind={
-                switched() || step().catchingUp
-                  ? "off"
-                  : step().draining
-                    ? "amber"
-                    : "blue"
-              }
-            >
+            <Pill x={622} y={102} width={156} kind={oldStatus()}>
               {step().oldDb}
             </Pill>
             <Label

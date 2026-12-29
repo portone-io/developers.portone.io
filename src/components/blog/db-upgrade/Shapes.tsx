@@ -52,10 +52,12 @@ export function Box(
   );
 }
 
+export type PillKind = "blue" | "green" | "amber" | "off";
+
 export function Pill(
   props: Point & {
     width: number;
-    kind?: "blue" | "green" | "amber" | "off";
+    kind?: PillKind;
     children: JSX.Element;
   },
 ) {
@@ -69,7 +71,7 @@ export function Pill(
   );
 }
 
-export function Arrow(props: { id: string; color?: string }) {
+export function Arrow(props: Readonly<{ id: string; color?: string }>) {
   return (
     <marker
       id={props.id}

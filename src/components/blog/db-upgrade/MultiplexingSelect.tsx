@@ -2,10 +2,22 @@ import { For } from "solid-js";
 
 import Diagram, { type Step } from "./Diagram";
 import { blue, Box, gray, green, Label } from "./Shapes";
+
 interface SelectStep extends Step {
-  action: "setX" | "readA" | "readC" | "setY" | "disconnect";
+  target: "A" | "B" | "C" | "D";
+  disconnected?: boolean;
+  query?: string;
+  value?: string;
+  notes: [string, string];
   result?: string;
 }
+
+const write = { query: "SET @order_id", value: "= 123" };
+const read = {
+  query: "SELECT @order_id",
+  notes: ["mysql_query_rules: multiplex = 2", "→ Multiplexing 유지"],
+} satisfies Partial<SelectStep>;
+
 const steps: SelectStep[] = [
   {
     title: "시작",
@@ -17,7 +29,9 @@ const steps: SelectStep[] = [
         초기값입니다.
       </>
     ),
-    action: "setX",
+    ...write,
+    target: "D",
+    notes: ["user variable 변경", "→ X 의 Multiplexing 을 끔"],
   },
   {
     title: "값을 SELECT 만 하면",
@@ -28,7 +42,8 @@ const steps: SelectStep[] = [
         갑니다.
       </>
     ),
-    action: "readA",
+    ...read,
+    target: "A",
     result: "결과: NULL (연결 초기값)",
   },
   {
@@ -40,7 +55,8 @@ const steps: SelectStep[] = [
         때문에, 어느 연결로 가도 SELECT 결과는 바뀌지 않습니다.
       </>
     ),
-    action: "readC",
+    ...read,
+    target: "C",
     result: "결과: NULL (똑같음)",
   },
   {
@@ -52,7 +68,9 @@ const steps: SelectStep[] = [
         다른 앞단 연결로 새지 않습니다.
       </>
     ),
-    action: "setY",
+    ...write,
+    target: "B",
+    notes: ["user variable 변경", "→ Y 의 Multiplexing 을 끔"],
     result: "연결 B 를 Y 에 독점 배정",
   },
   {
@@ -65,7 +83,9 @@ const steps: SelectStep[] = [
         <b>SELECT 만 하는 query 는 Multiplexing 을 꺼지 않아도 됩니다.</b>
       </>
     ),
-    action: "disconnect",
+    target: "B",
+    disconnected: true,
+    notes: ["독점 배정된 뒷단 연결은", "pool 로 돌아가지 않고 같이 닫힘"],
     result: "pool 에는 초기값만 남음",
     tone: "ok",
     status: "SELECT 는 Multiplexing 유지해도 안전",
@@ -76,10 +96,20 @@ export default function MultiplexingSelect() {
   return (
     <Diagram steps={steps} defaultStatus="">
       {(step) => {
-        const action = () => step().action;
-        const closed = () => action() === "disconnect";
-        const owned = () => action() === "setY" || closed();
-        const read = () => action() === "readA" || action() === "readC";
+        const closed = () => step().disconnected;
+        const owned = () => step().target === "B";
+        const xFlow = () => {
+          if (closed()) return "flow faded";
+          return step().target === "D" ? "flow recv" : "flow inactive";
+        };
+        const yFlow = () => {
+          if (step().target === "D") return "flow faded";
+          return owned() ? "flow recv" : "flow run";
+        };
+        const yKind = () => {
+          if (step().target === "D") return undefined;
+          return owned() ? "green" : "blue";
+        };
         return (
           <svg
             viewBox="0 0 760 290"
@@ -87,19 +117,10 @@ export default function MultiplexingSelect() {
             aria-label="독점 배정된 연결과 공용 pool 의 user variable 값"
           >
             <path
-              class={
-                closed()
-                  ? "flow faded"
-                  : action() === "setX"
-                    ? "flow recv"
-                    : "flow inactive"
-              }
+              class={xFlow()}
               d="M150 89 H176 M404 89 C428 89,426 58,450 58"
             />
-            <path
-              class={owned() ? "flow recv" : read() ? "flow run" : "flow faded"}
-              d="M150 219 H176"
-            />
+            <path class={yFlow()} d="M150 219 H176" />
             <path
               class="flow"
               d="M640 58 C655 58,655 150,670 150 M640 138 L670 150 M640 190 L670 150 M640 242 C655 242,655 150,670 150"
@@ -117,13 +138,7 @@ export default function MultiplexingSelect() {
             <Label x={79} y={104} kind="sub" color={closed() ? gray : green}>
               {closed() ? "연결 끊김" : "Multiplexing 꺼짐"}
             </Label>
-            <Box
-              x={8}
-              y={190}
-              width={142}
-              height={58}
-              kind={owned() ? "green" : read() ? "blue" : undefined}
-            />
+            <Box x={8} y={190} width={142} height={58} kind={yKind()} />
             <Label x={79} y={214}>
               앞단 연결 Y
             </Label>
@@ -138,24 +153,16 @@ export default function MultiplexingSelect() {
               받은 query
             </Label>
             <Label kind="mono" x={290} y={126}>
-              {closed() ? "" : read() ? "SELECT @order_id" : "SET @order_id"}
+              {step().query}
             </Label>
             <Label kind="mono" x={290} y={144}>
-              {!closed() && !read() ? "= 123" : ""}
+              {step().value}
             </Label>
             <Label kind="note" x={290} y={182}>
-              {closed()
-                ? "독점 배정된 뒷단 연결은"
-                : read()
-                  ? "mysql_query_rules: multiplex = 2"
-                  : "user variable 변경"}
+              {step().notes[0]}
             </Label>
             <Label kind="note" x={290} y={200}>
-              {closed()
-                ? "pool 로 돌아가지 않고 같이 닫힘"
-                : read()
-                  ? "→ Multiplexing 유지"
-                  : `→ ${owned() ? "Y" : "X"} 의 Multiplexing 을 끔`}
+              {step().notes[1]}
             </Label>
             <Label x={290} y={246} color={owned() ? green : blue}>
               {step().result}
@@ -188,13 +195,7 @@ export default function MultiplexingSelect() {
                 return (
                   <>
                     <path
-                      class={
-                        reserved()
-                          ? "flow recv"
-                          : action() === "read" + name
-                            ? "flow run"
-                            : "flow faded"
-                      }
+                      class={step().target === name ? yFlow() : "flow faded"}
                       d={`M404 219 C428 219,426 ${y},450 ${y}`}
                     />
                     <Box

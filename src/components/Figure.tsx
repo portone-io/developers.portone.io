@@ -13,30 +13,30 @@ type Props =
   | { src?: never; caption: string; children: JSX.Element };
 
 export default function Figure(props: Props) {
-  return (
-    <figure class="my-4 flex flex-col items-center gap-2">
-      {props.src === undefined ? (
-        props.children
-      ) : typeof props.src === "string" ? (
+  function content() {
+    if (props.src === undefined) return props.children;
+    if (typeof props.src === "string") {
+      return (
         <img
           class="border"
           src={props.src}
           alt={props.caption}
           width={props.width}
         />
-      ) : (
-        <Picture
-          picture={props.src}
-          alt={props.caption ?? ""}
-          width={
-            typeof props.width === "number"
-              ? props.width
-              : props.width != null
-                ? Number(props.width)
-                : undefined
-          }
-        />
-      )}
+      );
+    }
+    return (
+      <Picture
+        picture={props.src}
+        alt={props.caption ?? ""}
+        width={props.width == null ? undefined : Number(props.width)}
+      />
+    );
+  }
+
+  return (
+    <figure class="my-4 flex flex-col items-center gap-2">
+      {content()}
       <Show when={props.caption}>
         <figcaption class="text-sm text-slate-5">{props.caption}</figcaption>
       </Show>
