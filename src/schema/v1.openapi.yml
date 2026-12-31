@@ -4220,6 +4220,20 @@ paths:
           x-portone-description: >-
             프로모션이 적용된 결제일 경우 결제 취소 이후 잔여 금액이 프로모션 정책에 위반되더라도 프로모션을 유지할지에 대한 여부
             (default: false)
+        - name: uncaptured_only
+          in: formData
+          description: >-
+            (페이팔 수동 매입 결제건 전용) 남은 미매입 금액만 승인 취소할지 여부 (default: false). true이면
+            amount 없이 요청합니다.
+          required: false
+          type: boolean
+          x-portone-name: 미매입 금액 승인 취소 여부
+          x-portone-description: >-
+            페이팔 수동 매입 결제건에서 남은 미매입 금액만 승인 취소할지 여부 (default: false)<br>true이면
+            amount 없이 요청하며, 이미 매입된 금액은 취소되지 않습니다.<br>수동 매입 결제건의 부분 취소(amount
+            지정)는 미매입 금액이 남아 있지 않을 때만 가능합니다.
+          x-portone-supported-pgs:
+            - paypal
         - name: enable_webhook
           in: formData
           description: >-
@@ -4730,6 +4744,84 @@ paths:
       x-portone-supported-pgs:
         - paymentwall
       x-portone-category: pg.paymentwall
+  '/payments/{imp_uid}/paypal/capture':
+    post:
+      tags:
+        - paypal
+      summary: (페이팔) 수동 매입 API
+      description: |-
+        (페이팔) 수동 매입으로 승인된 결제건의 승인 금액을 매입합니다.<br>
+             미매입 금액 안에서 여러 번 나눠 매입할 수 있으며, amount를 생략하면 남은 미매입 금액 전부를 매입합니다. 남은 금액 전부를 매입하면 더 매입할 수 없습니다.<br>
+             남은 금액을 매입하지 않으려면 결제 취소 API에 uncaptured_only를 true로 지정해 승인 취소합니다.
+      operationId: paypalCapture
+      consumes:
+        - application/json
+        - application/x-www-form-urlencoded
+      produces:
+        - application/json
+      parameters:
+        - name: imp_uid
+          in: path
+          description: 매입할 결제건의 포트원 거래고유번호
+          required: true
+          type: string
+          x-portone-name: 포트원 거래고유번호
+          x-portone-description: 매입할 결제건의 포트원 거래고유번호
+        - name: amount
+          in: formData
+          description: 매입할 금액. 생략하면 남은 미매입 금액 전부를 매입합니다.
+          required: false
+          type: number
+          x-portone-name: 매입 금액
+          x-portone-description: '매입할 금액. 소수점 둘째 자리까지 지정할 수 있으며, 생략하면 남은 미매입 금액 전부를 매입합니다.'
+      responses:
+        '200':
+          description: 매입 성공
+          schema:
+            $ref: '#/definitions/PaypalCaptureResponse'
+        '400':
+          description: 페이팔 수동 매입 결제건이 아니거나 amount가 올바르지 않거나 미매입 금액을 초과한 경우
+        '401':
+          description: 인증 Token이 전달되지 않았거나 유효하지 않은 경우
+        '404':
+          description: imp_uid에 해당되는 거래건을 찾을 수 없거나 접근 권한이 없는 계정인 경우
+      x-portone-supported-pgs:
+        - paypal
+      x-portone-category: pg.paypal
+  '/payments/{imp_uid}/paypal/captures':
+    get:
+      tags:
+        - paypal
+      summary: (페이팔) 수동 매입 내역 조회 API
+      description: |-
+        (페이팔) 수동 매입으로 승인된 결제건의 매입 내역과 남은 미매입 금액을 조회합니다.<br>
+             매입 내역은 매입한 순서로 반환되며, 부분 취소는 목록의 마지막 매입 건부터 환불합니다.<br>
+             uncaptured_amount가 0이면 더 매입할 수 없습니다.
+      operationId: paypalGetCaptures
+      produces:
+        - application/json
+      parameters:
+        - name: imp_uid
+          in: path
+          description: 조회할 결제건의 포트원 거래고유번호
+          required: true
+          type: string
+          x-portone-name: 포트원 거래고유번호
+          x-portone-description: 조회할 결제건의 포트원 거래고유번호
+      responses:
+        '200':
+          description: 정상 조회
+          schema:
+            $ref: '#/definitions/PaypalCaptureListResponse'
+        '400':
+          description: 페이팔 수동 매입 결제건이 아닌 경우
+        '401':
+          description: 인증 Token이 전달되지 않았거나 유효하지 않은 경우
+        '404':
+          description: imp_uid에 해당되는 거래건을 찾을 수 없거나 접근 권한이 없는 계정인 경우
+      x-portone-supported-pgs:
+        - paypal
+      x-portone-category: pg.paypal
   '/receipts/{imp_uid}':
     get:
       tags:
@@ -10045,6 +10137,69 @@ definitions:
           type: string
         x-portone-name: 자세한 에러메세지
         x-portone-description: '`error_code` 값이 없는 경우 확인이 필요한 상세 에러메세지'
+  PaypalCaptureAnnotation:
+    required:
+      - capture_id
+      - amount
+      - captured_at
+    properties:
+      capture_id:
+        description: 페이팔 매입 거래 ID
+        type: string
+        x-portone-name: 매입 거래 ID
+        x-portone-description: 페이팔이 매입마다 새로 발급하는 거래 ID
+      amount:
+        description: 매입 금액
+        type: number
+        x-portone-name: 매입 금액
+        x-portone-description: 매입 금액
+      captured_at:
+        description: 매입 시각 UNIX timestamp
+        type: integer
+        x-portone-name: 매입 시각
+        x-portone-description: 매입 시각 UNIX timestamp
+  PaypalCaptureResultAnnotation:
+    required:
+      - capture
+      - uncaptured_amount
+    properties:
+      capture:
+        x-portone-name: 매입 건
+        x-portone-description: 이번 요청으로 매입된 건
+        $ref: '#/definitions/PaypalCaptureAnnotation'
+      uncaptured_amount:
+        description: 남은 미매입 금액
+        type: number
+        x-portone-name: 미매입 금액
+        x-portone-description: 이번 매입 후 남은 미매입 금액. 0이면 더 매입할 수 없습니다.
+  PaypalCaptureListAnnotation:
+    required:
+      - uncaptured_amount
+      - captures
+    properties:
+      uncaptured_amount:
+        description: 남은 미매입 금액
+        type: number
+        x-portone-name: 미매입 금액
+        x-portone-description: '남은 미매입 금액. 0이면 더 매입할 수 없습니다(전부 매입 또는 승인 취소). 승인이 만료되어도 결제 취소를 요청하기 전까지는 0이 되지 않습니다.'
+      captures:
+        type: array
+        items:
+          $ref: '#/definitions/PaypalCaptureAnnotation'
+        x-portone-name: 매입 내역
+        x-portone-description: 매입한 순서로 정렬된 매입 내역
+  PaypalCaptureResponse:
+    allOf:
+      - $ref: '#/definitions/ResponseAnnotation'
+      - properties:
+          response:
+            $ref: '#/definitions/PaypalCaptureResultAnnotation'
+  PaypalCaptureListResponse:
+    allOf:
+      - $ref: '#/definitions/ResponseAnnotation'
+      - properties:
+          response:
+            $ref: '#/definitions/PaypalCaptureListAnnotation'
   Discount:
     required:
       - amount
@@ -11216,6 +11371,8 @@ tags:
     description: 베네피아 포인트 API
   - name: paymentwall
     description: 페이먼트월 전용 API (배송등록 등)
+  - name: paypal
+    description: 페이팔 전용 API (수동 매입 등)
   - name: cvs
     description: 편의점방문 수납결제 API
   - name: kcpquick
@@ -11269,6 +11426,9 @@ x-portone-categories:
       - id: pg.paymentwall
         title: 페이먼트월 관련 API
         description: 페이먼트월에서 지원하는 기능을 제공합니다.
+      - id: pg.paypal
+        title: 페이팔 관련 API
+        description: 페이팔에서 지원하는 기능을 제공합니다.
   - id: certification
     title: 본인인증 관련 API
     description: 본인인증 요청 및 결과 조회와 관련된 기능을 제공합니다.
